@@ -22,7 +22,7 @@ const uid = () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString
 
 function createDefaultState() {
   return {
-    version: 1,
+    version: 2,
     totalBudget: PROJECT_INFO.defaultTotalBudget,
     budgetGroups: clone(DEFAULT_BUDGET_GROUPS),
     completedTasks: {},
@@ -36,6 +36,7 @@ function createDefaultState() {
 let state = createDefaultState();
 let activeTab = 'pano';
 let activePanoId = PANORAMA_SCENES[0].id;
+let budgetGroupFilter = 'all';
 let budgetFilter = 'all';
 let budgetQuery = '';
 let processFilter = 'all';
@@ -71,11 +72,43 @@ function setSyncBadge(mode, text) {
 function mergeWithDefaults(loaded) {
   const base = createDefaultState();
   if (!loaded || typeof loaded !== 'object') return base;
+
+  // Auto-upgrade v1 (25 bundled items) -> v2 (38 granular items), preserving any recorded entries!
+  let groups = Array.isArray(loaded.budgetGroups) && loaded.budgetGroups.length ? loaded.budgetGroups : base.budgetGroups;
+  if ((loaded.version || 1) < 2) {
+    const oldEntriesById = {};
+    for (const g of groups) {
+      for (const it of g.items || []) {
+        if (it.entries && it.entries.length) oldEntriesById[it.id] = it.entries;
+      }
+    }
+    const idMap = {
+      'b-door': 'b-door-wood',
+      'b-smart': 'b-smarthome',
+      'b-kitchen-app': 'b-hood-stove',
+      'b-laundry-app': 'b-laundry-robot',
+      'b-living-furn': 'b-sofa-chair',
+      'b-dining-furn': 'b-dining-table',
+      'b-bed-furn': 'b-beds',
+      'b-curtain-misc': 'b-curtains',
+    };
+    const nextGroups = clone(DEFAULT_BUDGET_GROUPS);
+    for (const [oldId, entries] of Object.entries(oldEntriesById)) {
+      const targetId = idMap[oldId] || oldId;
+      for (const ng of nextGroups) {
+        const hit = ng.items.find((x) => x.id === targetId);
+        if (hit) hit.entries = [...(hit.entries || []), ...entries];
+      }
+    }
+    groups = nextGroups;
+  }
+
   return {
     ...base,
     ...loaded,
+    version: 2,
     totalBudget: Number(loaded.totalBudget) > 0 ? Number(loaded.totalBudget) : base.totalBudget,
-    budgetGroups: Array.isArray(loaded.budgetGroups) && loaded.budgetGroups.length ? loaded.budgetGroups : base.budgetGroups,
+    budgetGroups: groups,
     completedTasks: loaded.completedTasks || {},
     bringOverStatus: { ...base.bringOverStatus, ...(loaded.bringOverStatus || {}) },
     collapsedGroups: loaded.collapsedGroups || {},
@@ -364,12 +397,27 @@ function renderBudget() {
     .map((p) => `<span class="payer-badge">${p} ${fmtMoney(payerTotals[p] || 0)}</span>`)
     .join('');
 
+  // Render quick category jump pills
+  const totalItemsCount = state.budgetGroups.reduce((s, g) => s + g.items.length, 0);
+  const groupPillsEl = document.getElementById('budgetGroupPills');
+  if (groupPillsEl) {
+    groupPillsEl.innerHTML =
+      `<button type="button" class="filter-pill group-pill-bar ${budgetGroupFilter === 'all' ? 'active' : ''}" data-gfilter="all">全部大类(${totalItemsCount})</button>` +
+      state.budgetGroups
+        .map(
+          (g) =>
+            `<button type="button" class="filter-pill group-pill-bar ${budgetGroupFilter === g.id ? 'active' : ''}" data-gfilter="${g.id}">${g.shortName || g.title.slice(2, 6)}</button>`
+        )
+        .join('');
+  }
+
   // Render groups & filtered items
   const q = budgetQuery.trim().toLowerCase();
   const container = document.getElementById('budgetGroupList');
   const htmlParts = [];
 
   for (const g of state.budgetGroups) {
+    if (budgetGroupFilter !== 'all' && g.id !== budgetGroupFilter) continue;
     const groupBudget = g.items.reduce((s, i) => s + (Number(i.budget) || 0), 0);
     const groupActual = g.items.reduce((s, i) => s + itemActual(i), 0);
 
@@ -381,7 +429,7 @@ function renderBudget() {
       if (budgetFilter === 'over' && act <= (Number(item.budget) || 0)) return false;
       if (q) {
         const matchText = (
-          item.name + ' ' + (item.hint || '') + ' ' + g.title + ' ' +
+          item.name + ' ' + (item.scope || '') + ' ' + (item.hint || '') + ' ' + g.title + ' ' +
           (item.entries || []).map((e) => `${e.title} ${e.note || ''} ${e.payer || ''}`).join(' ')
         ).toLowerCase();
         if (!matchText.includes(q)) return false;
@@ -390,7 +438,7 @@ function renderBudget() {
     });
 
     if (visibleItems.length === 0) continue;
-    const isCollapsed = !!state.collapsedGroups[g.id] && !q;
+    const isCollapsed = !!state.collapsedGroups[g.id] && !q && budgetGroupFilter === 'all';
 
     htmlParts.push(`
       <div class="budget-group" data-gid="${g.id}">
@@ -414,7 +462,7 @@ function renderBudget() {
             <div class="budget-item-row" data-open-item="${item.id}">
               <div class="item-top-line">
                 <div>
-                  <div class="item-name">${item.name}</div>
+                  <div class="item-name">${item.name}${item.scope ? `<span class="scope-badge">${item.scope}</span>` : ''}</div>
                   ${item.hint ? `<div class="item-note-hint">${item.hint}</div>` : ''}
                 </div>
                 <div class="item-amounts">
@@ -458,6 +506,13 @@ document.getElementById('budgetGroupList').addEventListener('click', (e) => {
 
 document.getElementById('budgetSearch').addEventListener('input', (e) => {
   budgetQuery = e.target.value;
+  renderBudget();
+});
+
+document.getElementById('budgetGroupPills').addEventListener('click', (e) => {
+  const btn = e.target.closest('.filter-pill');
+  if (!btn) return;
+  budgetGroupFilter = btn.dataset.gfilter;
   renderBudget();
 });
 
