@@ -1,6 +1,7 @@
 import {
   PROJECT_INFO,
   FLOORPLAN_DIMS,
+  ROOM_ZONES,
   PANORAMA_SCENES,
   GALLERY_ITEMS,
   DEFAULT_BRING_OVER,
@@ -208,8 +209,135 @@ document.getElementById('bottomNav').addEventListener('click', (e) => {
 });
 
 // ==========================================
+// INTERACTIVE CLICKABLE FLOOR PLAN & ROOM SPOTLIGHT
+// ==========================================
+function getRoomBudgetSummary(room) {
+  const items = [];
+  for (const id of room.budgetIds || []) {
+    const found = findBudgetItem(id);
+    if (found) items.push(found.item);
+  }
+  const budgetSum = items.reduce((s, i) => s + (Number(i.budget) || 0), 0);
+  const actualSum = items.reduce((s, i) => s + itemActual(i), 0);
+  return { items, budgetSum, actualSum };
+}
+
+function renderInteractiveFloorplans() {
+  const layers = [document.getElementById('homePlanPins'), document.getElementById('tabPlanPins')].filter(Boolean);
+  for (const layer of layers) {
+    layer.innerHTML = ROOM_ZONES.map((r) => {
+      const { actualSum } = getRoomBudgetSummary(r);
+      return `<button type="button" class="plan-room-pin ${r.highlight ? 'highlight' : ''} ${r.panoId === activePanoId ? 'active' : ''}" style="left:${r.pin.x}%;top:${r.pin.y}%" data-room-id="${r.id}">
+        <span class="plan-pin-dot"></span>${r.shortPin}${actualSum > 0 ? ` · ${fmtMoney(actualSum)}` : ''}
+      </button>`;
+    }).join('');
+    layer.onclick = (e) => {
+      const btn = e.target.closest('[data-room-id]');
+      if (btn) openRoomSpotlight(btn.dataset.roomId);
+    };
+  }
+}
+
+function openRoomSpotlight(roomId) {
+  const room = ROOM_ZONES.find((r) => r.id === roomId);
+  if (!room) return;
+  const { items, budgetSum, actualSum } = getRoomBudgetSummary(room);
+  const remain = budgetSum - actualSum;
+
+  openSheet(`区域方案与花费 · ${room.area}`, room.name, `
+    <div class="room-hero-gallery" id="roomHeroGallery">
+      ${room.renders.map((rd) => `
+        <div class="room-hero-slide" data-zoom-img="${rd.image}" data-zoom-title="${escapeHtml(rd.label)}">
+          <img src="${rd.image}" alt="${escapeHtml(rd.label)}" />
+          <span class="room-hero-label">${escapeHtml(rd.label)} · 点击放大</span>
+        </div>
+      `).join('')}
+    </div>
+    ${room.renders.length > 1 ? '<div class="item-note-hint" style="text-align:center;margin:-6px 0 10px;">← 左右滑动查看本区多视角高清图 →</div>' : ''}
+    <div class="room-desc-box">${escapeHtml(room.desc)}</div>
+
+    <div class="room-action-bar">
+      <button type="button" class="primary-btn" style="flex:1;" id="btnJumpRoomPano">进入本区 360° 全景 ↻</button>
+      <button type="button" class="outline-btn" id="btnRoomQuickExpense">+ 记本区支出</button>
+    </div>
+
+    <div class="sheet-summary-strip">
+      <div>
+        <div class="sum-label">本区关联预算</div>
+        <div class="sum-val">${fmtMoney(budgetSum)}</div>
+      </div>
+      <div>
+        <div class="sum-label">本区已花费</div>
+        <div class="sum-val ${remain < 0 ? 'over' : ''}">${fmtMoney(actualSum)}</div>
+      </div>
+      <div>
+        <div class="sum-label">${remain < 0 ? '已超出' : '剩余可用'}</div>
+        <div class="sum-val ${remain < 0 ? 'over' : ''}">${fmtMoney(Math.abs(remain))}</div>
+      </div>
+    </div>
+
+    <div class="form-section-title">本区域关联预算与花费细项（点击可记多笔）</div>
+    <div class="entries-list" id="roomBudgetItems">
+      ${items.map((it) => {
+        const act = itemActual(it);
+        const bud = Number(it.budget) || 0;
+        const cnt = (it.entries || []).length;
+        return `
+          <div class="entry-card" data-open-budget-item="${it.id}" style="cursor:pointer;">
+            <div>
+              <div class="entry-title">${escapeHtml(it.name)}${it.scope ? `<span class="scope-badge">${escapeHtml(it.scope)}</span>` : ''}</div>
+              <div class="entry-meta">
+                <span>预算 ${fmtMoney(bud)}</span>
+                <span class="entry-tag">${cnt > 0 ? `${cnt} 笔支出` : '点此记账 ›'}</span>
+              </div>
+            </div>
+            <div class="entry-right">
+              <div class="entry-amt ${act > bud ? 'over' : ''}">${fmtMoney(act)}</div>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>
+  `);
+
+  document.getElementById('roomHeroGallery').onclick = (ev) => {
+    const slide = ev.target.closest('[data-zoom-img]');
+    if (slide) openLightbox(slide.dataset.zoomImg, slide.dataset.zoomTitle, room.desc);
+  };
+
+  document.getElementById('btnJumpRoomPano').onclick = () => {
+    closeSheet();
+    switchTab('pano');
+    selectPanoScene(room.panoId);
+    const panoCard = document.getElementById('panoCard');
+    if (panoCard) panoCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  document.getElementById('btnRoomQuickExpense').onclick = () => {
+    const firstId = items[0]?.id;
+    openQuickAddSheet(firstId);
+  };
+
+  document.getElementById('roomBudgetItems').onclick = (ev) => {
+    const card = ev.target.closest('[data-open-budget-item]');
+    if (card) openItemSheet(card.dataset.openBudgetItem);
+  };
+}
+
+// ==========================================
 // TAB 1: 360° PANORAMA & DESIGN GALLERY
 // ==========================================
+const COMPASS_LABELS = ['正北', '东北', '正东', '东南', '正南', '西南', '正西', '西北'];
+
+function updateCompassLabel(yawDeg) {
+  const badge = document.getElementById('panoCompassBadge');
+  if (!badge) return;
+  const scene = PANORAMA_SCENES.find((s) => s.id === activePanoId);
+  const base = scene?.centerCompassDeg || 0;
+  const heading = ((base + yawDeg) % 360 + 360) % 360;
+  const idx = Math.round(heading / 45) % 8;
+  badge.textContent = `当前朝向 · ${COMPASS_LABELS[idx]}`;
+}
+
 function initPanorama() {
   const stage = document.getElementById('panoStage');
   const hotspotsLayer = document.getElementById('panoHotspots');
@@ -226,6 +354,7 @@ function initPanorama() {
     onHotspotClick: (hs) => {
       if (hs.target) selectPanoScene(hs.target);
     },
+    onViewChange: (yawDeg) => updateCompassLabel(yawDeg),
   });
 
   btnMap.addEventListener('click', () => {
@@ -237,7 +366,6 @@ function initPanorama() {
     btnMap.classList.remove('active');
   });
 
-  btnAuto.classList.add('active');
   btnAuto.addEventListener('click', () => {
     const next = !panoViewer.autoRotate;
     panoViewer.setAutoRotate(next);
@@ -302,7 +430,9 @@ function selectPanoScene(sceneId) {
   document.getElementById('panoTitle').textContent = scene.title;
   document.getElementById('panoCaption').textContent = scene.caption;
   renderPanoPills();
+  renderInteractiveFloorplans();
   if (panoViewer) panoViewer.loadScene(scene);
+  updateCompassLabel(scene.initialYaw || 0);
 }
 
 function renderGallery() {
@@ -681,6 +811,7 @@ function openItemSheet(itemId) {
       });
       persistState();
       renderBudget();
+      renderInteractiveFloorplans();
       renderContent();
       showToast(`已记录 ${fmtMoney(amt)}`);
     };
@@ -692,6 +823,7 @@ function openItemSheet(itemId) {
       item.entries = (item.entries || []).filter((e) => e.id !== eid);
       persistState();
       renderBudget();
+      renderInteractiveFloorplans();
       renderContent();
       showToast('已删除该笔记录');
     };
@@ -712,35 +844,42 @@ function openItemSheet(itemId) {
   renderContent();
 }
 
-function openQuickAddSheet() {
+function openQuickAddSheet(preselectItemId = null) {
+  const defaultFound = preselectItemId ? findBudgetItem(preselectItemId) : null;
+  let activeGroupId = defaultFound ? defaultFound.group.id : state.budgetGroups[0].id;
+  let selectedItemId = defaultFound ? defaultFound.item.id : state.budgetGroups[0].items[0].id;
+  let pickerSearch = '';
   let selectedPayer = '共同';
   let selectedStatus = '已付清';
-  const optionsHtml = state.budgetGroups
-    .map(
-      (g) => `<optgroup label="${escapeHtml(g.title)}">${g.items.map((i) => `<option value="${i.id}">${escapeHtml(i.name)}（预算 ${fmtMoney(i.budget)}）</option>`).join('')}</optgroup>`
-    )
-    .join('');
 
   openSheet('QUICK RECORD', '快速记一笔装修支出', `
-    <form class="entry-form" id="quickAddForm">
+    <form class="entry-form" id="quickAddForm" style="background:transparent;border:none;padding:0;margin-bottom:0;">
       <div class="field-full">
-        <label class="field-label">归属预算细项 *</label>
-        <select id="qItem" class="field-select">${optionsHtml}</select>
+        <label class="field-label">1. 选择归属细项（点大类或直接搜，告别系统下拉框）</label>
+        <input type="search" id="qItemSearch" class="field-input" placeholder="搜关键词：水电 / 灯具 / 开关 / 胡桃木 / 壁炉…" style="margin-bottom:8px;" />
+        <div class="picker-group-pills" id="qPickerGroups"></div>
+        <div class="picker-item-grid" id="qPickerItems"></div>
       </div>
-      <div class="field-grid">
-        <div>
-          <label class="field-label">金额（元）*</label>
-          <input type="number" id="qAmount" class="field-input" placeholder="如 5000" step="0.01" inputmode="decimal" required />
-        </div>
-        <div>
-          <label class="field-label">日期</label>
-          <input type="date" id="qDate" class="field-input" value="${todayStr()}" />
-        </div>
-      </div>
+
       <div class="field-full">
-        <label class="field-label">支出说明 / 商家 *</label>
-        <input type="text" id="qTitle" class="field-input" placeholder="如：系统封窗首付款 / 柔光砖定金" required />
+        <label class="field-label">2. 实际支出金额（元）*</label>
+        <div class="amount-input-hero">
+          <span class="amount-currency">¥</span>
+          <input type="number" id="qAmount" placeholder="0" step="0.01" inputmode="decimal" required />
+        </div>
+        <div class="quick-amt-row" id="qAmtChips">
+          <button type="button" class="quick-amt-chip" data-add="1000">+1千</button>
+          <button type="button" class="quick-amt-chip" data-add="3000">+3千</button>
+          <button type="button" class="quick-amt-chip" data-add="5000">+5千</button>
+          <button type="button" class="quick-amt-chip" data-add="10000">+1万</button>
+        </div>
       </div>
+
+      <div class="field-full">
+        <label class="field-label">3. 支出说明 / 商家 / 型号 *</label>
+        <input type="text" id="qTitle" class="field-input" placeholder="如：水电材料定金 / 柔光砖首付 / 师傅人工尾款" required />
+      </div>
+
       <div class="field-grid">
         <div>
           <label class="field-label">付款人</label>
@@ -749,19 +888,104 @@ function openQuickAddSheet() {
           </div>
         </div>
         <div>
-          <label class="field-label">款项节点</label>
-          <div class="seg-row" id="qSegStatus">
-            ${['定金', '进度款', '已付清'].map((s) => `<button type="button" class="seg-btn ${s === selectedStatus ? 'active' : ''}" data-val="${s}">${s}</button>`).join('')}
-          </div>
+          <label class="field-label">日期</label>
+          <input type="date" id="qDate" class="field-input" value="${todayStr()}" />
         </div>
       </div>
+
       <div class="field-full">
-        <label class="field-label">备注（选填）</label>
-        <input type="text" id="qNote" class="field-input" placeholder="门店、合同号或尾款约定" />
+        <label class="field-label">款项节点</label>
+        <div class="seg-row" id="qSegStatus">
+          ${['定金', '进度款', '已付清'].map((s) => `<button type="button" class="seg-btn ${s === selectedStatus ? 'active' : ''}" data-val="${s}">${s}</button>`).join('')}
+        </div>
       </div>
-      <button type="submit" class="primary-btn full-width">立即入账</button>
+
+      <div class="field-full">
+        <label class="field-label">补充备注（选填）</label>
+        <input type="text" id="qNote" class="field-input" placeholder="门店地址、合同号或质保约定" />
+      </div>
+
+      <button type="submit" class="primary-btn full-width" style="height:48px;">立即入账</button>
     </form>
   `);
+
+  const renderPicker = () => {
+    const grpEl = document.getElementById('qPickerGroups');
+    const itemsEl = document.getElementById('qPickerItems');
+    const q = pickerSearch.trim().toLowerCase();
+
+    grpEl.innerHTML = state.budgetGroups
+      .map(
+        (g) => `<button type="button" class="filter-pill group-pill-bar ${!q && g.id === activeGroupId ? 'active' : ''}" data-pgid="${g.id}">${escapeHtml(g.shortName || g.title.slice(2, 6))}</button>`
+      )
+      .join('');
+
+    let pool = [];
+    if (q) {
+      for (const g of state.budgetGroups) {
+        for (const it of g.items) {
+          if (`${it.name} ${it.hint || ''} ${it.scope || ''} ${g.title}`.toLowerCase().includes(q)) {
+            pool.push(it);
+          }
+        }
+      }
+    } else {
+      const grp = state.budgetGroups.find((g) => g.id === activeGroupId) || state.budgetGroups[0];
+      pool = grp.items;
+    }
+
+    if (pool.length && !pool.some((it) => it.id === selectedItemId)) {
+      selectedItemId = pool[0].id;
+    }
+
+    itemsEl.innerHTML =
+      pool.length === 0
+        ? '<div class="empty-state" style="padding:14px;">没有匹配的细项</div>'
+        : pool
+            .map((it) => {
+              const act = itemActual(it);
+              const sel = it.id === selectedItemId;
+              return `<button type="button" class="picker-item-card ${sel ? 'selected' : ''}" data-pick-item="${it.id}">
+                <div class="picker-item-left">
+                  <div class="picker-item-name">${escapeHtml(it.name)}${it.scope ? `<span class="scope-badge">${escapeHtml(it.scope)}</span>` : ''}</div>
+                  <div class="picker-item-meta">预算 ${fmtMoney(it.budget)} · 已花 ${fmtMoney(act)}</div>
+                </div>
+                <span class="picker-check">✓</span>
+              </button>`;
+            })
+            .join('');
+  };
+
+  renderPicker();
+
+  document.getElementById('qItemSearch').addEventListener('input', (ev) => {
+    pickerSearch = ev.target.value;
+    renderPicker();
+  });
+
+  document.getElementById('qPickerGroups').onclick = (ev) => {
+    const b = ev.target.closest('[data-pgid]');
+    if (!b) return;
+    pickerSearch = '';
+    document.getElementById('qItemSearch').value = '';
+    activeGroupId = b.dataset.pgid;
+    renderPicker();
+  };
+
+  document.getElementById('qPickerItems').onclick = (ev) => {
+    const c = ev.target.closest('[data-pick-item]');
+    if (!c) return;
+    selectedItemId = c.dataset.pickItem;
+    renderPicker();
+  };
+
+  document.getElementById('qAmtChips').onclick = (ev) => {
+    const b = ev.target.closest('[data-add]');
+    if (!b) return;
+    const inp = document.getElementById('qAmount');
+    const cur = Number(inp.value) || 0;
+    inp.value = String(cur + Number(b.dataset.add));
+  };
 
   document.getElementById('qSegPayer').onclick = (ev) => {
     const b = ev.target.closest('.seg-btn');
@@ -777,7 +1001,6 @@ function openQuickAddSheet() {
   };
   document.getElementById('quickAddForm').onsubmit = (ev) => {
     ev.preventDefault();
-    const itemId = document.getElementById('qItem').value;
     const amt = Number(document.getElementById('qAmount').value);
     const title = document.getElementById('qTitle').value.trim();
     const date = document.getElementById('qDate').value || todayStr();
@@ -785,8 +1008,8 @@ function openQuickAddSheet() {
     if (!amt || amt <= 0) return showToast('请输入大于 0 的金额');
     if (!title) return showToast('请填写支出说明');
 
-    const found = findBudgetItem(itemId);
-    if (!found) return;
+    const found = findBudgetItem(selectedItemId);
+    if (!found) return showToast('请选择归属预算细项');
     found.item.entries = found.item.entries || [];
     found.item.entries.unshift({
       id: uid(),
@@ -799,6 +1022,7 @@ function openQuickAddSheet() {
     });
     persistState();
     renderBudget();
+    renderInteractiveFloorplans();
     closeSheet();
     showToast(`已计入「${found.item.name}」 ${fmtMoney(amt)}`);
   };
@@ -855,12 +1079,14 @@ function openAllEntriesSheet() {
 }
 
 function openNewBudgetItemSheet() {
-  const groupOpts = state.budgetGroups.map((g) => `<option value="${g.id}">${escapeHtml(g.title)}</option>`).join('');
+  let pickedGroupId = state.budgetGroups[0].id;
   openSheet('CUSTOM ITEM', '新增自定义预算细项', `
-    <form class="entry-form" id="newItemForm">
+    <form class="entry-form" id="newItemForm" style="background:transparent;border:none;padding:0;margin-bottom:0;">
       <div class="field-full">
         <label class="field-label">所属大类</label>
-        <select id="niGroup" class="field-select">${groupOpts}</select>
+        <div class="picker-group-pills" id="niGroupPills">
+          ${state.budgetGroups.map((g) => `<button type="button" class="filter-pill group-pill-bar ${g.id === pickedGroupId ? 'active' : ''}" data-ngid="${g.id}">${escapeHtml(g.shortName || g.title.slice(2, 6))}</button>`).join('')}
+        </div>
       </div>
       <div class="field-full">
         <label class="field-label">细项名称 *</label>
@@ -874,20 +1100,27 @@ function openNewBudgetItemSheet() {
         <label class="field-label">说明备注（选填）</label>
         <input type="text" id="niHint" class="field-input" placeholder="规格、品牌或注意事项" />
       </div>
-      <button type="submit" class="primary-btn full-width">添加到预算表</button>
+      <button type="submit" class="primary-btn full-width" style="height:48px;">添加到预算表</button>
     </form>
   `);
 
+  document.getElementById('niGroupPills').onclick = (ev) => {
+    const b = ev.target.closest('[data-ngid]');
+    if (!b) return;
+    pickedGroupId = b.dataset.ngid;
+    document.querySelectorAll('#niGroupPills [data-ngid]').forEach((x) => x.classList.toggle('active', x === b));
+  };
+
   document.getElementById('newItemForm').onsubmit = (ev) => {
     ev.preventDefault();
-    const gid = document.getElementById('niGroup').value;
+    const gid = pickedGroupId;
     const name = document.getElementById('niName').value.trim();
     const budget = Math.max(0, Math.round(Number(document.getElementById('niBudget').value) || 0));
     const hint = document.getElementById('niHint').value.trim();
     if (!name) return showToast('请填写细项名称');
     const g = state.budgetGroups.find((x) => x.id === gid);
     if (!g) return;
-    g.items.push({ id: uid(), name, budget, hint, entries: [] });
+    g.items.push({ id: uid(), name, scope: '自定义', budget, hint, entries: [] });
     persistState();
     renderBudget();
     closeSheet();
@@ -1036,7 +1269,8 @@ const openFloorplanLightbox = () =>
     '点击图片可放大查看毫米级精确尺寸标注（双指或滚动查看细节）'
   );
 
-document.getElementById('floorplanPreview').addEventListener('click', openFloorplanLightbox);
+const btnHomeZoom = document.getElementById('btnHomeZoomPlan');
+if (btnHomeZoom) btnHomeZoom.addEventListener('click', openFloorplanLightbox);
 document.getElementById('btnZoomFloorplan').addEventListener('click', openFloorplanLightbox);
 
 function csvCell(val) {
@@ -1187,6 +1421,7 @@ function escapeHtml(str) {
 }
 
 function renderAll() {
+  renderInteractiveFloorplans();
   renderGallery();
   renderBudget();
   renderProcess();

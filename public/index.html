@@ -25,8 +25,44 @@
 
     <!-- Main scrollable content -->
     <main class="main-scroll" id="mainScroll">
-      <!-- TAB 1: 360° 全景与效果图 -->
+      <!-- TAB 1: 首页（可点击交互户型图 + 修复版 360° 全景 + 全屋实景方案） -->
       <section class="tab-panel active" id="tab-pano">
+        <!-- Home Interactive Floor Plan Card -->
+        <div class="card floorplan-home-card">
+          <div class="card-head" style="margin-bottom:10px;">
+            <div>
+              <div class="section-eyebrow">INTERACTIVE FLOOR PLAN · 232㎡</div>
+              <h2 class="section-title">点选户型区域 · 看效果图 &amp; 查本区花费</h2>
+            </div>
+            <button type="button" class="ghost-chip dark" id="btnHomeZoomPlan">放大标尺</button>
+          </div>
+          <p class="card-sub" style="margin-bottom:10px;">点击下方户型图上任意房间标签，即可直接查看该方位高清实景图、跳转 360° 全景，以及该区域的预算分配与实际花费明细。</p>
+          <div class="interactive-plan-wrap" id="homeFloorplanWrap">
+            <img src="./assets/floorplan_original.jpg" alt="乾道湘江湾 232㎡ 改造平面方案" />
+            <!-- Architectural overlay reflecting extended Bathroom A wall, 4-chamfer foyer rotunda & curved SE glass -->
+            <svg class="plan-arch-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <!-- Extended wall north of Bathroom A -->
+              <rect x="48.5" y="42.5" width="9.2" height="10.2" rx="0.6" fill="rgba(163,130,91,0.18)" stroke="#9C7A54" stroke-width="0.65" stroke-dasharray="1.4 0.9" />
+              <!-- Four-chamfer ceremonial foyer diamond motif -->
+              <polygon points="43.5,35.5 48.2,40.2 43.5,44.9 38.8,40.2" fill="rgba(176,91,59,0.16)" stroke="#B05B3B" stroke-width="0.65" />
+            </svg>
+            <div class="plan-pins-layer" id="homePlanPins"></div>
+          </div>
+          <div class="plan-legend-row">
+            <span class="legend-chip"><i class="dot-cognac"></i> 四斜角入户仪式厅（地面拼花+4壁灯）</span>
+            <span class="legend-chip"><i class="dot-bronze"></i> 卫生间 A 北延新墙</span>
+          </div>
+        </div>
+
+        <!-- 360° VR Panorama Viewer -->
+        <div class="section-head" style="margin-top:18px;">
+          <div>
+            <div class="section-eyebrow">360° SPATIAL VR · FULL HOUSE</div>
+            <h2 class="section-title">全屋 360° 全景漫游</h2>
+          </div>
+          <span class="section-meta" id="panoCompassBadge">方位 · 正南</span>
+        </div>
+
         <div class="pano-card" id="panoCard">
           <div class="pano-stage" id="panoStage">
             <div class="pano-hotspots" id="panoHotspots"></div>
@@ -34,7 +70,7 @@
               <span class="live-dot"></span>
               <span id="panoTitle">江景影院大客厅 · 360°</span>
             </div>
-            <div class="pano-hint" id="panoHint">拖动环视 · 双指缩放</div>
+            <div class="pano-hint" id="panoHint">单指自然拖动环视 · 双指缩放</div>
             <div class="pano-tools">
               <button type="button" class="pano-tool-btn" id="btnMinimap" aria-label="户型点选">户型</button>
               <button type="button" class="pano-tool-btn" id="btnAutoRotate" aria-label="自动旋转">自转</button>
@@ -43,7 +79,7 @@
             </div>
             <div class="pano-minimap hidden" id="panoMinimap">
               <div class="minimap-head">
-                <span>点击任意房间进入 360° 全景</span>
+                <span>点击任意房间切换 360° 全景</span>
                 <button type="button" class="minimap-close" id="btnCloseMinimap">✕</button>
               </div>
               <div class="minimap-canvas">
@@ -58,10 +94,10 @@
 
         <div class="section-head">
           <div>
-            <div class="section-eyebrow">DESIGN GALLERY</div>
-            <h2 class="section-title">全屋黑胡桃木实景方案</h2>
+            <div class="section-eyebrow">DESIGN GALLERY · ALL ROOMS</div>
+            <h2 class="section-title">全屋各区高清实景方案</h2>
           </div>
-          <span class="section-meta" id="galleryCount">9 张高清</span>
+          <span class="section-meta" id="galleryCount">12 张高清</span>
         </div>
 
         <div class="gallery-grid" id="galleryGrid"></div>
@@ -163,8 +199,13 @@
             </div>
             <button type="button" class="ghost-chip dark" id="btnZoomFloorplan">放大标尺</button>
           </div>
-          <div class="floorplan-frame" id="floorplanPreview">
+          <div class="interactive-plan-wrap" id="tabFloorplanWrap">
             <img src="./assets/floorplan_original.jpg" alt="乾道湘江湾 232㎡ 改造平面方案" />
+            <svg class="plan-arch-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <rect x="48.5" y="42.5" width="9.2" height="10.2" rx="0.6" fill="rgba(163,130,91,0.18)" stroke="#9C7A54" stroke-width="0.65" stroke-dasharray="1.4 0.9" />
+              <polygon points="43.5,35.5 48.2,40.2 43.5,44.9 38.8,40.2" fill="rgba(176,91,59,0.16)" stroke="#B05B3B" stroke-width="0.65" />
+            </svg>
+            <div class="plan-pins-layer" id="tabPlanPins"></div>
           </div>
           <div class="dim-grid" id="dimGrid"></div>
         </div>
