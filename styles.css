@@ -1631,3 +1631,261 @@ html, body { font-size: 16px; }
 .lightbox-title { font-size: 16px; }
 .lightbox-caption { font-size: 14px; }
 .toast { font-size: 14.5px; padding: 10px 18px; }
+
+/* =========================================================
+   Interactive Clickable Floor Plan + Room Spotlight + Custom Picker
+   ========================================================= */
+.interactive-plan-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #FAF8F4;
+}
+.interactive-plan-wrap img {
+  width: 100%;
+  display: block;
+}
+.plan-arch-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.plan-pins-layer {
+  position: absolute;
+  inset: 0;
+}
+.plan-room-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  background: rgba(36, 27, 22, 0.86);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(36, 27, 22, 0.3);
+  transition: transform 0.16s ease, background 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.plan-room-pin:active {
+  transform: translate(-50%, -50%) scale(0.95);
+}
+.plan-room-pin.highlight {
+  background: var(--cognac);
+}
+.plan-room-pin.active {
+  background: var(--bronze);
+  transform: translate(-50%, -50%) scale(1.08);
+  z-index: 4;
+}
+.plan-pin-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #F4CFA3;
+  flex-shrink: 0;
+}
+
+.plan-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--walnut-soft);
+}
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.dot-cognac, .dot-bronze {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.dot-cognac { background: var(--cognac); }
+.dot-bronze { background: var(--bronze); }
+
+/* Room Spotlight Sheet */
+.room-hero-gallery {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin-bottom: 12px;
+}
+.room-hero-gallery::-webkit-scrollbar { display: none; }
+.room-hero-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  position: relative;
+  cursor: zoom-in;
+}
+.room-hero-slide img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+.room-hero-label {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: rgba(24, 18, 15, 0.72);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+.room-desc-box {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--walnut-soft);
+  margin-bottom: 14px;
+}
+.room-action-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* Bespoke Custom Quick-Record Picker (Replaces native OS select!) */
+.picker-group-pills {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+.picker-group-pills::-webkit-scrollbar { display: none; }
+
+.picker-item-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 196px;
+  overflow-y: auto;
+  padding: 2px 2px 4px;
+  margin-bottom: 12px;
+}
+.picker-item-card {
+  width: 100%;
+  text-align: left;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.picker-item-card.selected {
+  border-color: var(--walnut);
+  background: #FAF6F0;
+  box-shadow: 0 2px 10px rgba(36, 27, 22, 0.08);
+}
+.picker-item-left {
+  min-width: 0;
+}
+.picker-item-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--walnut);
+  line-height: 1.35;
+}
+.picker-item-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.picker-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: transparent;
+  flex-shrink: 0;
+}
+.picker-item-card.selected .picker-check {
+  background: var(--walnut);
+  border-color: var(--walnut);
+  color: #FFFFFF;
+}
+
+.amount-input-hero {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 6px 14px;
+  margin-bottom: 8px;
+}
+.amount-input-hero:focus-within {
+  border-color: var(--bronze);
+}
+.amount-currency {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--walnut);
+  margin-right: 6px;
+}
+.amount-input-hero input {
+  border: none;
+  background: transparent;
+  width: 100%;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--walnut);
+  outline: none;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 0;
+}
+.quick-amt-row {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.quick-amt-chip {
+  flex: 1;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--walnut-soft);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.quick-amt-chip:active {
+  background: var(--surface-muted);
+}
+

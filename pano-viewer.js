@@ -1,5 +1,5 @@
-// Pure zero-dependency WebGL Equirectangular 360° Panorama Viewer
-// Supports touch drag + inertia, two-finger pinch FOV zoom, gyro toggle, and 3D->2D spatial hotspots
+// Pure zero-dependency WebGL 360° Panorama Viewer (Calibrated Natural Touch Drag + True Proportional Elevation Mapping)
+// Fixed vertical drag polarity (1:1 finger tracking), distortion-free ±62° elevation mapping, inertia, pinch zoom, gyro & 3D hotspots
 
 export class PanoViewer {
   constructor(container, hotspotLayer, options = {}) {
@@ -12,17 +12,17 @@ export class PanoViewer {
     this.canvas.className = 'pano-canvas';
     this.container.appendChild(this.canvas);
 
-    this.yaw = 0;      // radians, 0 = center of equirectangular image
-    this.pitch = 0;    // radians, clamped to [-1.25, 1.25]
-    this.fov = 76;     // degrees, clamped [48, 102]
+    this.yaw = 0;       // radians, 0 = center of panorama (u=0.5)
+    this.pitch = 0;     // radians, clamped [-0.48, 0.48]
+    this.fov = 72;      // degrees, clamped [46, 94]
     this.velYaw = 0;
     this.velPitch = 0;
-    this.autoRotate = true;
+    this.autoRotate = false; // Default calm steady view until user taps Auto or drags
     this.isDragging = false;
     this.lastX = 0;
     this.lastY = 0;
     this.pinchDist = 0;
-    this.pinchStartFov = 76;
+    this.pinchStartFov = 72;
     this.hotspots = [];
     this.gyroEnabled = false;
     this.gyroBaseAlpha = null;
@@ -78,45 +78,32 @@ export class PanoViewer {
     gl.useProgram(prog);
     this.program = prog;
 
-    // Build inverted high-tessellation UV sphere
-    const latBands = 48;
-    const lonBands = 64;
+    // Build inverted high-tessellation UV sphere with calibrated vertical elevation band (±62° -> v in [0,1])
+    // This prevents vertical stretching of 16:9 panoramic captures while preserving smooth zenith/nadir continuity
+    const latBands = 56;
+    const lonBands = 72;
     const positions = [];
     const uvs = [];
     const indices = [];
 
-    for (let lat = 0; lat <= latBands; lat++) {
-      const theta = (lat * Math.PI) / latBands;
-      const sinT = Math.sin(theta);
-      const cosT = Math.cos(theta);
-      for (let lon = 0; lon <= lonBands; lon++) {
-        const phi = (lon * 2 * Math.PI) / lonBands;
-        const x = Math.sin(phi) * sinT;
-        const y = cosT;
-        const z = -Math.cos(phi) * sinT;
-        positions.push(x, y, z);
-        // u=0.5 faces -Z (phi=0 maps to u=0.5 so center of equirect is straight ahead!)
-        const u = (lon / lonBands + 0.5) % 1.0;
-        // Handle seam cleanly by mapping linearly without wrap glitch:
-        // Wait: better to shift phi by -PI so lon=0 is +Z (back) and lon=lonBands/2 is -Z (front center u=0.5)!
-        uvs.push(lon / lonBands, lat / latBands);
-      }
-    }
+    const elevHalfRad = (62 * Math.PI) / 180; // image spans [-62°, +62°] elevation around horizon
+    const thetaMin = Math.PI / 2 - elevHalfRad;
+    const thetaMax = Math.PI / 2 + elevHalfRad;
 
-    // Recompute clean non-wrapping positions where lon=0 -> +Z (u=0), lon=lonBands/2 -> -Z (u=0.5, front), lon=lonBands -> +Z (u=1)
-    positions.length = 0;
-    uvs.length = 0;
     for (let lat = 0; lat <= latBands; lat++) {
-      const theta = (lat * Math.PI) / latBands;
+      const theta = (lat * Math.PI) / latBands; // 0 (zenith) -> PI (nadir)
       const sinT = Math.sin(theta);
       const cosT = Math.cos(theta);
+      let v = (theta - thetaMin) / (thetaMax - thetaMin);
+      v = Math.max(0.002, Math.min(0.998, v));
+
       for (let lon = 0; lon <= lonBands; lon++) {
-        const phi = (lon / lonBands) * 2 * Math.PI - Math.PI; // -PI (+Z) -> 0 (-Z center) -> +PI (+Z)
+        const phi = (lon / lonBands) * 2 * Math.PI - Math.PI; // -PI (+Z) -> 0 (-Z front) -> +PI (+Z)
         const x = Math.sin(phi) * sinT;
         const y = cosT;
         const z = -Math.cos(phi) * sinT;
         positions.push(x, y, z);
-        uvs.push(lon / lonBands, lat / latBands);
+        uvs.push(lon / lonBands, v);
       }
     }
 
@@ -124,7 +111,6 @@ export class PanoViewer {
       for (let lon = 0; lon < lonBands; lon++) {
         const a = lat * (lonBands + 1) + lon;
         const b = a + lonBands + 1;
-        // Inside-facing winding
         indices.push(a, a + 1, b);
         indices.push(b, a + 1, b + 1);
       }
@@ -158,7 +144,6 @@ export class PanoViewer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    // 1x1 warm neutral placeholder
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([238, 233, 226, 255]));
     this.texture = tex;
   }
@@ -167,7 +152,7 @@ export class PanoViewer {
     this.hotspots = scene.hotspots || [];
     this.yaw = ((scene.initialYaw || 0) * Math.PI) / 180;
     this.pitch = ((scene.initialPitch || 0) * Math.PI) / 180;
-    this.fov = scene.initialFov || 76;
+    this.fov = scene.initialFov || 72;
     this.velYaw = 0;
     this.velPitch = 0;
     this.renderHotspotNodes();
@@ -222,14 +207,6 @@ export class PanoViewer {
     this.autoRotate = flag;
   }
 
-  resetView(yawDeg = 0, pitchDeg = 0) {
-    this.yaw = (yawDeg * Math.PI) / 180;
-    this.pitch = (pitchDeg * Math.PI) / 180;
-    this.fov = 76;
-    this.velYaw = 0;
-    this.velPitch = 0;
-  }
-
   async toggleGyro() {
     if (this.gyroEnabled) {
       this.gyroEnabled = false;
@@ -265,6 +242,7 @@ export class PanoViewer {
 
   bindEvents() {
     const el = this.container;
+    const clampPitch = (p) => Math.max(-0.46, Math.min(0.46, p));
 
     const onDown = (clientX, clientY) => {
       this.isDragging = true;
@@ -275,17 +253,21 @@ export class PanoViewer {
       this.velPitch = 0;
     };
 
+    // Natural 1:1 grab-the-world gesture:
+    // Drag RIGHT (dx > 0) -> scene slides RIGHT -> yaw decreases
+    // Drag DOWN  (dy > 0) -> scene slides DOWN (ceiling pulls down) -> pitch decreases
+    // Drag UP    (dy < 0) -> scene slides UP (floor pulls up) -> pitch increases
     const onMove = (clientX, clientY) => {
       if (!this.isDragging) return;
       const dx = clientX - this.lastX;
       const dy = clientY - this.lastY;
       this.lastX = clientX;
       this.lastY = clientY;
-      const scale = (this.fov / 76) * 0.0044;
+      const scale = (this.fov / 72) * 0.0042;
       this.yaw -= dx * scale;
-      this.pitch = Math.max(-0.68, Math.min(0.68, this.pitch + dy * scale));
-      this.velYaw = -dx * scale * 0.65;
-      this.velPitch = dy * scale * 0.65;
+      this.pitch = clampPitch(this.pitch - dy * scale);
+      this.velYaw = -dx * scale * 0.6;
+      this.velPitch = -dy * scale * 0.6;
     };
 
     const onUp = () => {
@@ -301,7 +283,7 @@ export class PanoViewer {
 
     el.addEventListener('wheel', (e) => {
       e.preventDefault();
-      this.fov = Math.max(48, Math.min(102, this.fov + e.deltaY * 0.04));
+      this.fov = Math.max(46, Math.min(94, this.fov + e.deltaY * 0.04));
     }, { passive: false });
 
     el.addEventListener('touchstart', (e) => {
@@ -327,7 +309,7 @@ export class PanoViewer {
         const dy = e.touches[0].clientY - e.touches[1].clientY;
         const dist = Math.hypot(dx, dy);
         const ratio = this.pinchDist / Math.max(10, dist);
-        this.fov = Math.max(48, Math.min(102, this.pinchStartFov * ratio));
+        this.fov = Math.max(46, Math.min(94, this.pinchStartFov * ratio));
       }
     }, { passive: false });
 
@@ -340,7 +322,7 @@ export class PanoViewer {
       if (!this.gyroEnabled || e.alpha == null || e.beta == null) return;
       if (this.gyroBaseAlpha === null) this.gyroBaseAlpha = e.alpha;
       const dAlpha = ((e.alpha - this.gyroBaseAlpha) * Math.PI) / 180;
-      const targetPitch = Math.max(-0.95, Math.min(0.95, ((e.beta - 70) * Math.PI) / 180 * 0.7));
+      const targetPitch = clampPitch(-((e.beta - 72) * Math.PI) / 180 * 0.55);
       this.yaw = -dAlpha;
       this.pitch = this.pitch * 0.85 + targetPitch * 0.15;
     };
@@ -360,18 +342,17 @@ export class PanoViewer {
   }
 
   buildViewMatrix(yaw, pitch) {
-    // View = Rx(-pitch) * Ry(-yaw)
+    // View = Rx(-pitch) * Ry(-yaw), column-major
     const cy = Math.cos(-yaw);
     const sy = Math.sin(-yaw);
     const cp = Math.cos(-pitch);
     const sp = Math.sin(-pitch);
 
-    // Column-major 4x4 matrix
     return new Float32Array([
-      cy,          sp * sy,  cp * sy, 0,
-      0,           cp,      -sp,      0,
-      -sy,         sp * cy,  cp * cy, 0,
-      0,           0,        0,       1,
+      cy,   sp * sy,  cp * sy, 0,
+      0,    cp,      -sp,      0,
+      -sy,  sp * cy,  cp * cy, 0,
+      0,    0,        0,       1,
     ]);
   }
 
@@ -382,21 +363,18 @@ export class PanoViewer {
     const y = Math.sin(theta);
     const z = -Math.cos(phi) * Math.cos(theta);
 
-    // Multiply view * [x, y, z, 1]
     const vx = view[0] * x + view[4] * y + view[8] * z;
     const vy = view[1] * x + view[5] * y + view[9] * z;
     const vz = view[2] * x + view[6] * y + view[10] * z;
+    if (vz >= -0.05) return null;
 
-    if (vz >= -0.05) return null; // behind camera
-
-    // Multiply proj * [vx, vy, vz, 1]
     const cx = proj[0] * vx;
     const cy = proj[5] * vy;
     const cw = -vz;
 
     const ndcX = cx / cw;
     const ndcY = cy / cw;
-    if (Math.abs(ndcX) > 1.12 || Math.abs(ndcY) > 1.12) return null;
+    if (Math.abs(ndcX) > 1.08 || Math.abs(ndcY) > 1.08) return null;
 
     return {
       x: (ndcX * 0.5 + 0.5) * width,
@@ -411,12 +389,12 @@ export class PanoViewer {
 
       if (!this.isDragging && !this.gyroEnabled) {
         if (this.autoRotate) {
-          this.yaw += 0.0012;
+          this.yaw += 0.0009;
         } else {
           this.yaw += this.velYaw;
-          this.pitch = Math.max(-0.68, Math.min(0.68, this.pitch + this.velPitch));
-          this.velYaw *= 0.92;
-          this.velPitch *= 0.92;
+          this.pitch = Math.max(-0.46, Math.min(0.46, this.pitch + this.velPitch));
+          this.velYaw *= 0.9;
+          this.velPitch *= 0.9;
         }
       }
 
@@ -433,7 +411,6 @@ export class PanoViewer {
       gl.uniformMatrix4fv(this.uView, false, view);
       gl.drawElements(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_SHORT, 0);
 
-      // Update projected hotspot positions
       if (this.hotspotEls && this.hotspotEls.length) {
         const rect = this.container.getBoundingClientRect();
         for (const item of this.hotspotEls) {
