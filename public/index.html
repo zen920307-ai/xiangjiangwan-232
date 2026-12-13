@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F6F3EE" />
+  <title>Lucien &amp; 拯 · 乾道湘江湾 232㎡ 装修中枢</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky editorial top header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-kicker">LUCIEN &amp; 拯 · PRIVATE RESIDENCE</div>
+        <h1 class="brand-title">乾道湘江湾 <span class="brand-area">232㎡</span></h1>
+      </div>
+      <div class="topbar-right">
+        <span id="syncPill" class="sync-pill" title="同步状态">已同步</span>
+      </div>
+    </header>
+
+    <!-- Main scrollable content -->
+    <main class="main-scroll" id="mainScroll">
+      <!-- TAB 1: 360° 全景与效果图 -->
+      <section class="tab-panel active" id="tab-pano">
+        <div class="pano-card" id="panoCard">
+          <div class="pano-stage" id="panoStage">
+            <div class="pano-hotspots" id="panoHotspots"></div>
+            <div class="pano-badge-top">
+              <span class="live-dot"></span>
+              <span id="panoTitle">江景影院大客厅 · 360°</span>
+            </div>
+            <div class="pano-hint" id="panoHint">拖动环视 · 双指缩放</div>
+            <div class="pano-tools">
+              <button type="button" class="pano-tool-btn" id="btnMinimap" aria-label="户型点选">户型</button>
+              <button type="button" class="pano-tool-btn" id="btnAutoRotate" aria-label="自动旋转">自转</button>
+              <button type="button" class="pano-tool-btn" id="btnGyro" aria-label="陀螺仪">体感</button>
+              <button type="button" class="pano-tool-btn" id="btnFullscreen" aria-label="全屏全景">全屏</button>
+            </div>
+            <div class="pano-minimap hidden" id="panoMinimap">
+              <div class="minimap-head">
+                <span>点击任意房间进入 360° 全景</span>
+                <button type="button" class="minimap-close" id="btnCloseMinimap">✕</button>
+              </div>
+              <div class="minimap-canvas">
+                <img src="./assets/floorplan_original.jpg" alt="户型定位图" />
+                <div id="minimapPins"></div>
+              </div>
+            </div>
+          </div>
+          <div class="pano-room-pills" id="panoRoomPills"></div>
+          <div class="pano-caption" id="panoCaption"></div>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">DESIGN GALLERY</div>
+            <h2 class="section-title">全屋黑胡桃木实景方案</h2>
+          </div>
+          <span class="section-meta" id="galleryCount">9 张高清</span>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </section>
+
+      <!-- TAB 2: 50万精细预算与记账 -->
+      <section class="tab-panel" id="tab-budget">
+        <div class="budget-hero">
+          <div class="budget-hero-top">
+            <div>
+              <div class="budget-hero-label">总装修预算（不含5项自带设备）</div>
+              <div class="budget-hero-total" id="heroBudgetTotal">¥500,000</div>
+            </div>
+            <button type="button" class="ghost-chip" id="btnEditTotalBudget">调整总额</button>
+          </div>
+
+          <div class="budget-progress-track">
+            <div class="budget-progress-fill" id="heroProgressFill"></div>
+          </div>
+
+          <div class="budget-hero-metrics">
+            <div class="metric-box">
+              <div class="metric-label">累计实际支出</div>
+              <div class="metric-val" id="heroActualTotal">¥0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label" id="heroRemainLabel">剩余可用预算</div>
+              <div class="metric-val" id="heroRemainTotal">¥500,000</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">已记账笔数</div>
+              <div class="metric-val" id="heroEntryCount">0 笔</div>
+            </div>
+          </div>
+
+          <div class="budget-hero-footer">
+            <div class="payer-pills" id="payerSummary"></div>
+            <button type="button" class="mini-link-btn" id="btnAllEntries">查看全部流水 ›</button>
+          </div>
+        </div>
+
+        <div class="budget-toolbar">
+          <div class="search-wrap">
+            <input type="search" id="budgetSearch" class="search-input" placeholder="搜索细项（如水电、柔光砖、胡桃木、中央空调…）" />
+          </div>
+          <div class="filter-pills" id="budgetFilterPills">
+            <button type="button" class="filter-pill active" data-filter="all">全部细项</button>
+            <button type="button" class="filter-pill" data-filter="recorded">已记账</button>
+            <button type="button" class="filter-pill" data-filter="unrecorded">未支出</button>
+            <button type="button" class="filter-pill" data-filter="over">超预算</button>
+          </div>
+        </div>
+
+        <div id="budgetGroupList" class="budget-group-list"></div>
+
+        <div class="add-item-card">
+          <button type="button" class="outline-btn full-width" id="btnAddCustomBudgetItem">+ 新增自定义预算细项</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: 从收房到入住全流程 -->
+      <section class="tab-panel" id="tab-process">
+        <div class="process-hero">
+          <div class="process-hero-row">
+            <div>
+              <div class="section-eyebrow">RENOVATION ROADMAP</div>
+              <h2 class="process-hero-title">从收房到入住 · 9 阶段全明细</h2>
+            </div>
+            <div class="process-pct-ring">
+              <span id="processPctText">0%</span>
+            </div>
+          </div>
+          <div class="process-bar-track">
+            <div class="process-bar-fill" id="processBarFill"></div>
+          </div>
+          <div class="process-hero-meta">
+            <span id="processCountText">已完成 0 / 0 项关键节点</span>
+            <span id="processCurrentStage">当前阶段：收房验房</span>
+          </div>
+        </div>
+
+        <div class="filter-pills" id="processFilterPills">
+          <button type="button" class="filter-pill active" data-pfilter="all">全部节点</button>
+          <button type="button" class="filter-pill" data-pfilter="todo">待办</button>
+          <button type="button" class="filter-pill" data-pfilter="done">已完成</button>
+        </div>
+
+        <div id="processPhaseList" class="phase-list"></div>
+      </section>
+
+      <!-- TAB 4: 原始户型图、自带清单与备份 -->
+      <section class="tab-panel" id="tab-plan">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="section-eyebrow">FLOOR PLAN · 232㎡</div>
+              <h2 class="section-title">原始改造平面方案图</h2>
+            </div>
+            <button type="button" class="ghost-chip dark" id="btnZoomFloorplan">放大标尺</button>
+          </div>
+          <div class="floorplan-frame" id="floorplanPreview">
+            <img src="./assets/floorplan_original.jpg" alt="乾道湘江湾 232㎡ 改造平面方案" />
+          </div>
+          <div class="dim-grid" id="dimGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="section-eyebrow">BRING-OVER ITEMS · ¥0 预算</div>
+              <h2 class="section-title">自带搬迁设备与预留清单（5 项）</h2>
+            </div>
+          </div>
+          <p class="card-sub">这 5 项均已有设备带入新家，未占 50 万预算；下方可跟踪搬迁状态并随时核对水电/木工预留尺寸。</p>
+          <div class="bringover-list" id="bringoverList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="section-eyebrow">DATA &amp; SYNC</div>
+              <h2 class="section-title">双人数据同步与导出备份</h2>
+            </div>
+          </div>
+          <p class="card-sub">你的记账与进度会自动保存在本机浏览器（局域网模式下实时双机同步）；外网使用时，点「微信同步码」即可一键发给对方合并最新账单，随时可导 Excel。</p>
+          <div class="action-row">
+            <button type="button" class="primary-btn" id="btnExportCsv">导出 Excel 账单 (CSV)</button>
+            <button type="button" class="outline-btn" id="btnShareSync">微信同步码</button>
+            <button type="button" class="outline-btn" id="btnExportJson">备份 JSON</button>
+            <label class="outline-btn file-label">
+              导入恢复
+              <input type="file" id="inputImportJson" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Quick Expense Button (shown on Budget tab) -->
+    <button type="button" class="fab-btn hidden" id="fabQuickAdd" aria-label="快速记一笔">
+      <span class="fab-plus">+</span>
+      <span class="fab-text">记一笔</span>
+    </button>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button type="button" class="nav-item active" data-tab="pano">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="12" cy="12" r="9" />
+          <ellipse cx="12" cy="12" rx="4" ry="9" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+        </svg>
+        <span>360°方案</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="budget">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <rect x="3" y="5" width="18" height="14" rx="3" />
+          <path d="M3 10h18" />
+          <circle cx="16.5" cy="14.5" r="1.2" fill="currentColor" stroke="none" />
+        </svg>
+        <span>50万预算</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="process">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M9 6h11M9 12h11M9 18h11" />
+          <path d="M4 6l1.2 1.2L7 5M4 12l1.2 1.2L7 11M4 18l1.2 1.2L7 17" />
+        </svg>
+        <span>全流程</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="plan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M3 10h8v10M11 10h10M15 4v6" />
+        </svg>
+        <span>户型自带</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Bottom Sheet Overlay -->
+  <div class="sheet-backdrop hidden" id="sheetBackdrop">
+    <div class="sheet-panel" id="sheetPanel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-kicker" id="sheetKicker"></div>
+          <h3 class="sheet-title" id="sheetTitle"></h3>
+        </div>
+        <button type="button" class="icon-close" id="sheetClose" aria-label="关闭">✕</button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Image Lightbox -->
+  <div class="lightbox hidden" id="lightbox">
+    <div class="lightbox-bar">
+      <div class="lightbox-title" id="lightboxTitle"></div>
+      <button type="button" class="lightbox-close" id="lightboxClose">关闭</button>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+      <img id="lightboxImg" src="" alt="" />
+    </div>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
