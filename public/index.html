@@ -39,18 +39,23 @@
           <p class="card-sub" style="margin-bottom:10px;">点击下方户型图上任意房间标签，即可直接查看该方位高清实景图、跳转 360° 全景，以及该区域的预算分配与实际花费明细。</p>
           <div class="interactive-plan-wrap" id="homeFloorplanWrap">
             <img src="./assets/floorplan_original.jpg" alt="乾道湘江湾 232㎡ 改造平面方案" />
-            <!-- Architectural overlay reflecting extended Bathroom A wall, 4-chamfer foyer rotunda & curved SE glass -->
+            <!-- Exact pixel-calibrated architectural overlay: 1.8m×1.9m 4-bevel crossroads + enclosed storage room north of Bathroom A -->
             <svg class="plan-arch-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <!-- Extended wall north of Bathroom A -->
-              <rect x="48.5" y="42.5" width="9.2" height="10.2" rx="0.6" fill="rgba(163,130,91,0.18)" stroke="#9C7A54" stroke-width="0.65" stroke-dasharray="1.4 0.9" />
-              <!-- Four-chamfer ceremonial foyer diamond motif -->
-              <polygon points="43.5,35.5 48.2,40.2 43.5,44.9 38.8,40.2" fill="rgba(176,91,59,0.16)" stroke="#B05B3B" stroke-width="0.65" />
+              <!-- Enclosed Storage Room built directly north of Bathroom A (x: 48.6..57.2, y: 45.2..53.1, flush with 800-ku green top wall) -->
+              <rect x="48.6" y="45.2" width="8.6" height="7.9" fill="rgba(163,130,91,0.22)" stroke="#8F6E47" stroke-width="0.65" />
+              <!-- Exact 1.8m x 1.9m Crossroads Diamond Floor Motif (x: 41.7..48.6, y: 37.0..45.2) -->
+              <polygon points="45.15,37.8 48.0,41.1 45.15,44.4 42.3,41.1" fill="rgba(176,91,59,0.20)" stroke="#B05B3B" stroke-width="0.65" />
+              <!-- Four 45-degree corner bevel ticks at NW, NE, SW, SE of the 1.8m crossroads -->
+              <line x1="40.6" y1="37.0" x2="41.7" y2="35.9" stroke="#241B16" stroke-width="0.7" />
+              <line x1="48.6" y1="35.9" x2="49.7" y2="37.0" stroke="#241B16" stroke-width="0.7" />
+              <line x1="40.6" y1="45.2" x2="41.7" y2="46.3" stroke="#241B16" stroke-width="0.7" />
+              <line x1="48.6" y1="46.3" x2="49.7" y2="45.2" stroke="#241B16" stroke-width="0.7" />
             </svg>
             <div class="plan-pins-layer" id="homePlanPins"></div>
           </div>
           <div class="plan-legend-row">
-            <span class="legend-chip"><i class="dot-cognac"></i> 四斜角入户仪式厅（地面拼花+4壁灯）</span>
-            <span class="legend-chip"><i class="dot-bronze"></i> 卫生间 A 北延新墙</span>
+            <span class="legend-chip"><i class="dot-cognac"></i> 1.8m 四斜切面十字路口（拼花+4壁灯）</span>
+            <span class="legend-chip"><i class="dot-bronze"></i> 卫生间 A 上方新建储物间（约4㎡）</span>
           </div>
         </div>
 
@@ -202,8 +207,8 @@
           <div class="interactive-plan-wrap" id="tabFloorplanWrap">
             <img src="./assets/floorplan_original.jpg" alt="乾道湘江湾 232㎡ 改造平面方案" />
             <svg class="plan-arch-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <rect x="48.5" y="42.5" width="9.2" height="10.2" rx="0.6" fill="rgba(163,130,91,0.18)" stroke="#9C7A54" stroke-width="0.65" stroke-dasharray="1.4 0.9" />
-              <polygon points="43.5,35.5 48.2,40.2 43.5,44.9 38.8,40.2" fill="rgba(176,91,59,0.16)" stroke="#B05B3B" stroke-width="0.65" />
+              <rect x="48.6" y="45.2" width="8.6" height="7.9" fill="rgba(163,130,91,0.22)" stroke="#8F6E47" stroke-width="0.65" />
+              <polygon points="45.15,37.8 48.0,41.1 45.15,44.4 42.3,41.1" fill="rgba(176,91,59,0.20)" stroke="#B05B3B" stroke-width="0.65" />
             </svg>
             <div class="plan-pins-layer" id="tabPlanPins"></div>
           </div>
