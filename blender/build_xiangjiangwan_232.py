@@ -1,26 +1,27 @@
 #!/usr/bin/env python3
 """
-Lucien & 拯 · 乾道湘江湾 232㎡ 全屋 1:1 毫米级精细 Blender 3D 建模与 GLB 导出脚本
-Compatible with Blender 4.5 LTS (Apple Silicon arm64) & Three.js WebGL glTF 2.0.
+Lucien & 拯 · 乾道湘江湾 232㎡ 全屋 1:1 设计师级高精 Blender 4.5 建模脚本 (v2 Ultra-Detail Edition)
+Built for native Blender 4.5 LTS (Cycles Apple Metal) & High-Contrast Three.js WebGL glTF 2.0.
 
-Key Architectural & Material Highlights:
-- 公区通铺乳白色无缝哑光柔光砖 (Roughness ~0.36 丝绒柔光漫反射 + 同色微缝 + 极简暗藏踢脚线)
-- 卧室区通铺北美黑胡桃木宽板地板；三卫微水泥柔光石材地面
-- 80% 乳白肌理艺术漆 + 20% 北美黑胡桃木圆弧格栅/护墙板 + 宝格丽紫金花/黑金花奢石
-- [Image #3] 1.80m × 1.80m 四斜切面十字路口 (八角星钻奢石古铜拼花 + 四面斜角壁灯 + 八角暗藏灯槽)
-- 卫生间 A 正北方新建封闭储物间 (北墙与 800 库平齐 y=8.75，内置多层胡桃木发光层板)
-- 江景大客厅：东墙 1.1m 全包边无镂空壁炉柱 + 东南 90° 大圆弧转角落地江景玻璃幕墙；
-  西墙 110 寸巨幕悬浮发光背景墙 + 两侧 3D 半圆胡桃木格栅塔与紫金花奢石壁龛；
-  意式 Camaleonda 拉扣羊羔绒模块沙发靠东窗布置（无茶几）+ 干邑真皮单椅 + 橄榄树；
-  顶部自带投影仪 + 4 只嵌入式 Bose 950 吸顶音箱 + 全屋 2700K 无主灯暗藏灯带
-- 1.8m 卡拉卡塔紫金花圆桌餐厅（无吊灯）+ 5.4m 开放式岛台西厨 + 阳台 B 胡桃木高柜群
-- 左上角 10.4㎡ 黑胡桃木电竞房+书房（L型悬浮桌 + 49寸带鱼屏 + 水冷海景房主机 + 3D格栅灯带墙）
-- 左下角 24.2㎡ 主卧 + 全敞开 L 型黑胡桃木玻璃衣帽间 + 8.5㎡ 独立浴缸双台盆主卫 + 次卧 A/B + 卫 A/公卫
+v2 Architectural & Sculptural Highlights:
+1. 校准级物理 PBR 反射率：乳白色无缝哑光柔光砖 (1536px 2K 级微肌理 + 0.32~0.42 丝绒漫反射 + 同色微缝)，彻底杜绝泛白。
+2. 全屋极简内嵌黑古铜暗藏踢脚线 (45mm 阴影收口) + 蛇形褶落地亚麻纱帘 + 护墙分缝与立体浮雕艺术挂画。
+3. 真三维曲面家具：
+   - 意式 Camaleonda 高精度连续余弦曲面拉扣羊羔绒模块沙发（真实凹陷拉扣孔+古铜扣环绑带+羊绒搭毯+胡桃木边几台灯画册）
+   - 东南圆弧窗休闲角：三段热弯胡桃木曲壳干邑真皮单椅 + 曲木脚踏 + 黑金花边几 + 黄铜钓鱼落地灯
+   - 餐厨区：1.8m 紫金花反斜切薄边圆桌（完整西餐具/烟熏高脚杯/花器）+ 6 把蒸汽热弯弧形扶手胡桃木真皮餐椅；
+     紫金花瀑布边岛台 + 3 把弧背高脚吧台椅 + 铸铁珐琅锅/黑金花水槽/意式咖啡机 + 阳台 B 茶色玻璃发光酒柜（内置红酒瓶与挂杯）
+   - 西墙 110 寸巨幕背景墙：湘江暮色艺术画面 + 罗马洞石/艺术漆 360° 悬浮发光背板 + 3D 半圆胡桃木格栅塔 + 茶色玻璃藏品柜
+   - 真实植物叶片建模（彻底取代球体树）：多曲率渐变橄榄树枝干 + 160+ 片独立三维柳叶橄榄叶簇 + 阔叶天堂鸟盆栽 + 洞石竖纹花器
+   - 镂空薄边独立椭圆形人造石浴缸（带内腔水体与胡桃木浴缸架）+ 下沉式双台盆 + 步入式雨淋花洒与壁龛
+   - 专业无主灯吊顶系统：预埋无边框黑色磁吸轨道灯 + 深防眩黑杯射灯 + 中央空调极简加长风口 + 2700K 弧形灯带 + 4K 投影仪 + Bose 950
+   - 软阴影接触式 AO 贴花层 (Contact AO Pads)，令每件独立家具稳稳锚定在哑光柔光砖与胡桃木地面上。
 """
 
 import os
 import sys
 import math
+import random
 import bpy
 import bmesh
 from mathutils import Vector, Euler, Matrix
@@ -34,7 +35,6 @@ os.makedirs(RENDER_DIR, exist_ok=True)
 os.makedirs(os.path.dirname(GLB_OUT), exist_ok=True)
 
 WALL_H = 2.85
-CEIL_Z = 2.85
 
 
 # ==============================================================================
@@ -42,11 +42,10 @@ CEIL_Z = 2.85
 # ==============================================================================
 def reset_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    scene = bpy.context.scene
-    scene.unit_settings.system = 'METRIC'
-    scene.unit_settings.scale_length = 1.0
-    scene.unit_settings.length_unit = 'METERS'
-    return scene
+    sc = bpy.context.scene
+    sc.unit_settings.system = 'METRIC'
+    sc.unit_settings.scale_length = 1.0
+    return sc
 
 
 scene = reset_scene()
@@ -76,7 +75,7 @@ def link_obj(obj, col_key):
 
 
 # ==============================================================================
-# 2. PBR MATERIAL BUILDER (100% Blender Cycles/EEVEE + glTF 2.0 Compatible)
+# 2. PHYSICALLY-CALIBRATED PBR MATERIALS
 # ==============================================================================
 LOADED_IMAGES = {}
 
@@ -100,16 +99,9 @@ def set_bsdf(bsdf, candidates, val):
     return None
 
 
-def get_bsdf_input(bsdf, candidates):
-    for name in candidates:
-        if name in bsdf.inputs:
-            return bsdf.inputs[name]
-    return None
-
-
 def make_pbr_mat(
     name,
-    base_color=(0.9, 0.9, 0.9, 1.0),
+    base_color=(0.82, 0.80, 0.76, 1.0),
     roughness=0.5,
     metallic=0.0,
     albedo_tex=None,
@@ -120,8 +112,10 @@ def make_pbr_mat(
     coat_roughness=0.3,
     specular_level=0.5,
     alpha=1.0,
+    alpha_tex=False,
     transmission=0.0,
     emission_color=None,
+    emission_tex=None,
     emission_strength=0.0,
     double_sided=True,
 ):
@@ -129,7 +123,7 @@ def make_pbr_mat(
     mat.use_nodes = True
     mat.use_backface_culling = not double_sided
 
-    if alpha < 0.999:
+    if alpha < 0.999 or alpha_tex:
         if hasattr(mat, "surface_render_method"):
             mat.surface_render_method = 'BLENDED'
         if hasattr(mat, "blend_method"):
@@ -141,10 +135,10 @@ def make_pbr_mat(
     nt = mat.node_tree
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
-    out.location = (420, 0)
+    out.location = (440, 0)
 
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.location = (80, 0)
+    bsdf.location = (90, 0)
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
     set_bsdf(bsdf, ["Base Color"], base_color)
@@ -166,6 +160,13 @@ def make_pbr_mat(
         tex_node.location = (-360, 220)
         tex_node.image = load_tex(albedo_tex, non_color=False)
         nt.links.new(tex_node.outputs["Color"], bsdf.inputs["Base Color"])
+        if alpha_tex:
+            nt.links.new(tex_node.outputs["Alpha"], bsdf.inputs["Alpha"])
+        if emission_tex == albedo_tex and emission_strength > 0.0:
+            em_in = bsdf.inputs.get("Emission Color") or bsdf.inputs.get("Emission")
+            if em_in:
+                nt.links.new(tex_node.outputs["Color"], em_in)
+            set_bsdf(bsdf, ["Emission Strength"], emission_strength)
 
     if rough_tex:
         r_node = nt.nodes.new("ShaderNodeTexImage")
@@ -187,258 +188,298 @@ def make_pbr_mat(
 
 
 MATS = {
-    # 核心：公区乳白色无缝哑光柔光砖地板（丝绒漫反射 + 同色环氧微缝 + 柔润微釉层）
+    # 1) 公区乳白色无缝哑光柔光砖（物理校准温润奶杏象牙色 + 0.34 丝绒微釉漫反射）
     "soft_matte_tile": make_pbr_mat(
         "Mat_SoftMattePorcelain_Tile",
         albedo_tex="soft_matte_tile_albedo.jpg",
         rough_tex="soft_matte_tile_roughness.jpg",
         normal_tex="soft_matte_tile_normal.png",
-        normal_strength=0.22,
-        roughness=0.36,
-        specular_level=0.54,
-        coat_weight=0.12,
-        coat_roughness=0.34,
+        normal_strength=0.26,
+        roughness=0.35,
+        specular_level=0.56,
+        coat_weight=0.16,
+        coat_roughness=0.32,
     ),
-    # 卧室北美深黑胡桃木宽板木地板
+    # 2) 卧室北美深黑胡桃木错缝宽板木地板
     "walnut_floor": make_pbr_mat(
         "Mat_BlackWalnut_WidePlankFloor",
         albedo_tex="walnut_floor_albedo.jpg",
         rough_tex="walnut_floor_roughness.jpg",
         normal_tex="walnut_floor_normal.png",
-        normal_strength=0.32,
-        roughness=0.40,
-        coat_weight=0.06,
-        coat_roughness=0.38,
+        normal_strength=0.38,
+        roughness=0.38,
+        coat_weight=0.08,
+        coat_roughness=0.36,
     ),
-    # 北美黑胡桃木护墙板/定制柜/格栅/家具木作
+    # 3) 北美深黑胡桃木定制护墙/格栅/曲木家具
     "black_walnut": make_pbr_mat(
         "Mat_AmericanBlackWalnut",
         albedo_tex="black_walnut_albedo.jpg",
         rough_tex="black_walnut_roughness.jpg",
         normal_tex="black_walnut_normal.png",
-        normal_strength=0.18,
-        roughness=0.38,
-        coat_weight=0.08,
-        coat_roughness=0.35,
+        normal_strength=0.22,
+        roughness=0.35,
+        coat_weight=0.10,
+        coat_roughness=0.34,
     ),
-    # 乳白色肌理艺术漆墙面与雕塑吊顶
+    # 4) 乳白色微水泥肌理艺术漆
     "milky_plaster": make_pbr_mat(
         "Mat_MilkyArtisticPlaster",
         albedo_tex="milky_plaster_albedo.jpg",
         rough_tex="milky_plaster_roughness.jpg",
         normal_tex="milky_plaster_normal.png",
-        normal_strength=0.24,
+        normal_strength=0.32,
         roughness=0.78,
-        specular_level=0.28,
+        specular_level=0.26,
     ),
-    # 墙顶截面装饰封边色（开顶鸟瞰时墙体顶面显高级深胡桃木/暖灰截面线）
+    # 5) 墙体顶截面深胡桃木建筑剖面封边 (开顶鸟瞰时如精装建筑模型般立体锐利!)
     "wall_cap": make_pbr_mat(
         "Mat_WallSectionCap",
-        base_color=(0.24, 0.19, 0.16, 1.0),
-        roughness=0.65,
+        base_color=(0.15, 0.11, 0.09, 1.0),
+        roughness=0.55,
     ),
-    # 三卫暖白微水泥柔光防滑石材
+    # 6) 三卫暖灰白微水泥防滑石材
     "bath_microcement": make_pbr_mat(
         "Mat_WarmMicrocement_Bath",
-        albedo_tex="milky_plaster_albedo.jpg",
+        base_color=(0.74, 0.71, 0.67, 1.0),
         normal_tex="milky_plaster_normal.png",
-        normal_strength=0.35,
-        roughness=0.52,
-        specular_level=0.38,
+        normal_strength=0.40,
+        roughness=0.54,
     ),
-    # 宝格丽卡拉卡塔紫金花奢石 (Calacatta Viola)
+    # 7) 宝格丽卡拉卡塔紫金花奢石
     "calacatta_viola": make_pbr_mat(
         "Mat_CalacattaViola_Marble",
         albedo_tex="calacatta_viola_albedo.jpg",
         rough_tex="calacatta_viola_roughness.jpg",
-        roughness=0.22,
-        coat_weight=0.18,
-        coat_roughness=0.18,
+        roughness=0.20,
+        coat_weight=0.22,
+        coat_roughness=0.16,
     ),
-    # 黑金花奢石 (Nero Marquina)
+    # 8) 黑金花奢石
     "nero_marquina": make_pbr_mat(
         "Mat_NeroMarquina_Marble",
         albedo_tex="nero_marquina_albedo.jpg",
         rough_tex="nero_marquina_roughness.jpg",
-        roughness=0.24,
-        coat_weight=0.16,
-        coat_roughness=0.20,
+        roughness=0.20,
+        coat_weight=0.20,
+        coat_roughness=0.18,
     ),
-    # 洞石花盆与雕塑器皿 (Warm Travertine)
+    # 9) 罗马银灰奶油洞石 (Roman Travertine)
     "travertine": make_pbr_mat(
         "Mat_RomanTravertine",
-        base_color=(0.84, 0.79, 0.71, 1.0),
-        normal_tex="milky_plaster_normal.png",
-        normal_strength=0.85,
-        roughness=0.68,
+        albedo_tex="roman_travertine_albedo.jpg",
+        normal_tex="roman_travertine_normal.png",
+        normal_strength=0.75,
+        roughness=0.66,
     ),
-    # 意式奶油羊羔绒 (Cream Bouclé)
+    # 10) 意式奶油羊羔绒 (Cream Bouclé)
     "cream_boucle": make_pbr_mat(
         "Mat_ItalianCreamBoucle",
         albedo_tex="cream_boucle_albedo.jpg",
         normal_tex="cream_boucle_normal.png",
-        normal_strength=1.10,
+        normal_strength=1.25,
         roughness=0.88,
-        specular_level=0.18,
+        specular_level=0.16,
     ),
-    # 手工编织羊毛地毯
+    # 11) 燕麦灰褐手工高密编织羊毛地毯（与柔光砖形成丰富层次对比！）
     "wool_rug": make_pbr_mat(
         "Mat_HandwovenWoolRug",
         albedo_tex="wool_rug_albedo.jpg",
         normal_tex="wool_rug_normal.png",
-        normal_strength=0.95,
+        normal_strength=1.15,
         roughness=0.92,
         specular_level=0.12,
     ),
-    # 干邑色马鞍真皮 (Cognac Saddle Leather)
+    "rug_border": make_pbr_mat(
+        "Mat_WoolRugDarkBorder",
+        base_color=(0.38, 0.33, 0.28, 1.0),
+        normal_tex="wool_rug_normal.png",
+        normal_strength=0.9,
+        roughness=0.90,
+    ),
+    # 12) 干邑色马鞍真皮
     "cognac_leather": make_pbr_mat(
         "Mat_CognacSaddleLeather",
         albedo_tex="cognac_leather_albedo.jpg",
         rough_tex="cognac_leather_roughness.jpg",
-        roughness=0.40,
-        coat_weight=0.05,
+        roughness=0.34,
+        coat_weight=0.06,
     ),
-    # 亚麻床品奶油白与暖灰抱枕
+    # 13) 织物/床品/蛇形纱帘
     "ivory_linen": make_pbr_mat(
         "Mat_IvorySoftLinen",
-        base_color=(0.94, 0.92, 0.88, 1.0),
+        base_color=(0.84, 0.81, 0.76, 1.0),
         normal_tex="cream_boucle_normal.png",
-        normal_strength=0.40,
-        roughness=0.85,
-    ),
-    "taupe_fabric": make_pbr_mat(
-        "Mat_WarmTaupeFabric",
-        base_color=(0.56, 0.49, 0.43, 1.0),
-        normal_tex="cream_boucle_normal.png",
-        normal_strength=0.50,
+        normal_strength=0.45,
         roughness=0.84,
     ),
-    # 哑光肤感乳白烤漆橱柜
+    "taupe_cashmere": make_pbr_mat(
+        "Mat_WarmTaupeCashmere",
+        base_color=(0.44, 0.37, 0.32, 1.0),
+        normal_tex="cream_boucle_normal.png",
+        normal_strength=0.65,
+        roughness=0.86,
+    ),
+    "sheer_curtain": make_pbr_mat(
+        "Mat_SheerLinenCurtain",
+        base_color=(0.88, 0.85, 0.80, 1.0),
+        roughness=0.78,
+        alpha=0.58,
+    ),
+    # 14) 哑光肤感暖白橱柜烤漆
     "matte_cream_lacquer": make_pbr_mat(
         "Mat_MatteCreamLacquer",
-        base_color=(0.93, 0.91, 0.87, 1.0),
-        roughness=0.34,
-        specular_level=0.46,
+        base_color=(0.82, 0.79, 0.74, 1.0),
+        roughness=0.32,
+        specular_level=0.48,
     ),
-    # 拉丝古铜五金/嵌条/灯体/龙头
+    # 15) 拉丝古铜五金/灯具/嵌条 & 极窄黑古铜踢脚线/磁吸轨道
     "antique_bronze": make_pbr_mat(
         "Mat_BrushedAntiqueBronze",
-        base_color=(0.64, 0.49, 0.33, 1.0),
-        metallic=0.88,
-        roughness=0.30,
+        base_color=(0.66, 0.49, 0.31, 1.0),
+        metallic=0.90,
+        roughness=0.27,
     ),
-    # 极窄深古铜黑窗框/投影边框
     "dark_bronze_frame": make_pbr_mat(
         "Mat_SlimDarkBronzeFrame",
-        base_color=(0.11, 0.09, 0.08, 1.0),
-        metallic=0.78,
-        roughness=0.34,
+        base_color=(0.09, 0.075, 0.065, 1.0),
+        metallic=0.82,
+        roughness=0.32,
     ),
-    # 110寸黑栅抗光幕布 (ALR Projection Screen with subtle warm cinema preview sheen)
+    # 16) 110寸抗光幕布（湘江暮色江景艺术画面）+ 极简浮雕挂画 + 49寸带鱼屏壁纸
     "alr_screen": make_pbr_mat(
-        "Mat_110Inch_ALR_Screen",
-        base_color=(0.16, 0.16, 0.17, 1.0),
-        metallic=0.15,
+        "Mat_110Inch_ALR_CinemaArt",
+        albedo_tex="cinema_screen_art.jpg",
+        emission_tex="cinema_screen_art.jpg",
+        emission_strength=0.72,
         roughness=0.28,
-        emission_color=(0.24, 0.21, 0.18),
-        emission_strength=0.35,
     ),
-    # 超白落地江景玻璃
+    "gallery_art": make_pbr_mat(
+        "Mat_GalleryReliefArt",
+        albedo_tex="gallery_relief_art.jpg",
+        normal_tex="milky_plaster_normal.png",
+        normal_strength=0.65,
+        roughness=0.68,
+    ),
+    "monitor_screen": make_pbr_mat(
+        "Mat_49UltrawideOLED",
+        albedo_tex="ultrawide_wallpaper.jpg",
+        emission_tex="ultrawide_wallpaper.jpg",
+        emission_strength=1.25,
+        roughness=0.14,
+    ),
+    # 17) 建筑超白微蓝江景玻璃 & 茶色烟熏玻璃 & 浴缸温润水体 & 银镜
     "river_glass": make_pbr_mat(
         "Mat_ArchitecturalRiverGlass",
-        base_color=(0.76, 0.86, 0.89, 1.0),
-        metallic=0.05,
-        roughness=0.06,
-        alpha=0.20,
-        transmission=0.82,
-        specular_level=0.9,
+        base_color=(0.68, 0.78, 0.82, 1.0),
+        metallic=0.08,
+        roughness=0.05,
+        alpha=0.18,
+        transmission=0.85,
+        specular_level=0.95,
     ),
-    # 茶色烟熏钢化玻璃柜门/淋浴隔断
     "smoked_glass": make_pbr_mat(
         "Mat_TintedSmokedGlass",
-        base_color=(0.22, 0.17, 0.14, 1.0),
-        metallic=0.10,
-        roughness=0.08,
-        alpha=0.34,
-        transmission=0.65,
+        base_color=(0.18, 0.13, 0.10, 1.0),
+        metallic=0.15,
+        roughness=0.07,
+        alpha=0.38,
+        transmission=0.62,
     ),
-    # 浴室银镜
+    "spa_water": make_pbr_mat(
+        "Mat_SpaBathWater",
+        base_color=(0.72, 0.85, 0.84, 1.0),
+        roughness=0.04,
+        alpha=0.45,
+        transmission=0.80,
+    ),
+    "wine_bottle": make_pbr_mat(
+        "Mat_DarkWineBottleGlass",
+        base_color=(0.08, 0.16, 0.09, 1.0),
+        roughness=0.08,
+        specular_level=0.9,
+    ),
     "mirror": make_pbr_mat(
         "Mat_SilverMirror",
         base_color=(0.94, 0.95, 0.96, 1.0),
         metallic=0.98,
-        roughness=0.04,
+        roughness=0.03,
     ),
-    # 哑光白人造石独立浴缸/洁具/投影仪机身
+    # 18) 哑光人造石洁具 & 黑色电器玻璃
     "matte_ceramic": make_pbr_mat(
         "Mat_MatteWhiteStoneware",
-        base_color=(0.96, 0.95, 0.93, 1.0),
-        roughness=0.26,
+        base_color=(0.88, 0.86, 0.83, 1.0),
+        roughness=0.24,
     ),
-    # 黑色电器玻璃 (嵌入式蒸烤箱/电磁炉/曲面显示器)
     "appliance_black_glass": make_pbr_mat(
         "Mat_ApplianceBlackGlass",
-        base_color=(0.04, 0.04, 0.045, 1.0),
-        metallic=0.2,
-        roughness=0.12,
+        base_color=(0.035, 0.035, 0.04, 1.0),
+        metallic=0.25,
+        roughness=0.10,
     ),
-    # 2700K 无主灯暖光暗藏灯带 & 雪花石膏发光壁灯
+    # 19) 2700K 无主灯暖光灯带 / 雪花石膏发光灯体 / 3D 琥珀火焰
     "led_2700k": make_pbr_mat(
         "Mat_LED_Warm2700K",
-        base_color=(1.0, 0.89, 0.72, 1.0),
-        roughness=0.2,
-        emission_color=(1.0, 0.84, 0.58),
-        emission_strength=4.5,
+        base_color=(1.0, 0.87, 0.68, 1.0),
+        roughness=0.18,
+        emission_color=(1.0, 0.80, 0.50),
+        emission_strength=5.2,
     ),
     "alabaster_glow": make_pbr_mat(
         "Mat_AlabasterSconceGlow",
-        base_color=(0.99, 0.93, 0.82, 1.0),
-        roughness=0.35,
-        emission_color=(1.0, 0.85, 0.62),
-        emission_strength=3.2,
+        base_color=(0.98, 0.90, 0.76, 1.0),
+        roughness=0.32,
+        emission_color=(1.0, 0.82, 0.54),
+        emission_strength=3.6,
     ),
-    # 3D 仿真壁炉琥珀火焰芯
     "fireplace_flame": make_pbr_mat(
         "Mat_3DFireplaceFlame",
-        base_color=(1.0, 0.52, 0.14, 1.0),
-        roughness=0.2,
-        emission_color=(1.0, 0.48, 0.12),
-        emission_strength=7.5,
+        base_color=(1.0, 0.48, 0.10, 1.0),
+        roughness=0.15,
+        alpha=0.86,
+        emission_color=(1.0, 0.45, 0.08),
+        emission_strength=8.5,
     ),
-    # 49寸带鱼屏桌面微光
-    "monitor_screen": make_pbr_mat(
-        "Mat_UltrawideScreenGlow",
-        base_color=(0.14, 0.16, 0.20, 1.0),
-        roughness=0.16,
-        emission_color=(0.85, 0.72, 0.56),
-        emission_strength=1.1,
-    ),
-    # 绿植枝干与橄榄树叶片双色层次
+    # 20) 真实植物树皮与双色立体叶片
     "olive_trunk": make_pbr_mat(
         "Mat_OliveTreeTrunk",
-        base_color=(0.27, 0.22, 0.18, 1.0),
+        base_color=(0.22, 0.17, 0.13, 1.0),
         normal_tex="black_walnut_normal.png",
-        normal_strength=0.9,
-        roughness=0.82,
+        normal_strength=0.85,
+        roughness=0.84,
     ),
     "olive_leaf": make_pbr_mat(
-        "Mat_OliveFoliage",
-        base_color=(0.28, 0.36, 0.26, 1.0),
-        roughness=0.62,
+        "Mat_OliveLeafDeep",
+        base_color=(0.20, 0.29, 0.18, 1.0),
+        roughness=0.48,
+        coat_weight=0.08,
     ),
-    "olive_leaf_light": make_pbr_mat(
-        "Mat_OliveFoliageSilver",
-        base_color=(0.38, 0.46, 0.35, 1.0),
-        roughness=0.58,
+    "olive_leaf_sage": make_pbr_mat(
+        "Mat_OliveLeafSage",
+        base_color=(0.33, 0.42, 0.29, 1.0),
+        roughness=0.52,
+    ),
+    "tropical_leaf": make_pbr_mat(
+        "Mat_StrelitziaBroadLeaf",
+        base_color=(0.14, 0.26, 0.15, 1.0),
+        roughness=0.36,
+        coat_weight=0.16,
+    ),
+    # 21) 软阴影接触式环境光遮蔽层 (Contact AO Grounding Pad)
+    "contact_ao": make_pbr_mat(
+        "Mat_ContactShadowAO",
+        albedo_tex="contact_ao.png",
+        alpha_tex=True,
+        roughness=1.0,
+        specular_level=0.0,
     ),
 }
 
 
 # ==============================================================================
-# 3. GEOMETRY & WORLD-METRIC UV HELPERS
+# 3. HIGH-PRECISION GEOMETRY & UV GENERATORS
 # ==============================================================================
 def apply_world_box_uv(obj, uv_scale=1.0):
-    """Deterministic world-space triplanar box UV mapping: crisp, seamless, zero distortion."""
     mesh = obj.data
     if not mesh.uv_layers:
         mesh.uv_layers.new(name="UVMap")
@@ -460,17 +501,63 @@ def apply_world_box_uv(obj, uv_scale=1.0):
             uv_layer[loop_idx].uv = (u, w)
 
 
-def assign_mat(obj, mat_key, uv_scale=1.5):
+def assign_mat(obj, mat_key, uv_scale=1.5, skip_uv=False):
     mat = MATS[mat_key] if isinstance(mat_key, str) else mat_key
     if obj.data.materials:
         obj.data.materials[0] = mat
     else:
         obj.data.materials.append(mat)
-    apply_world_box_uv(obj, uv_scale=uv_scale)
+    if not skip_uv:
+        apply_world_box_uv(obj, uv_scale=uv_scale)
     return obj
 
 
-def make_box(name, x0, x1, y0, y1, z0, z1, mat_key, col_key, uv_scale=1.5, bevel=0.0):
+def make_planar_quad(name, x0, x1, y0, y1, z, mat_key, col_key):
+    """Creates a 0..1 fitted UV planar quad (e.g. for Contact AO shadow decals!)."""
+    bm = bmesh.new()
+    v0 = bm.verts.new((x0, y0, z))
+    v1 = bm.verts.new((x1, y0, z))
+    v2 = bm.verts.new((x1, y1, z))
+    v3 = bm.verts.new((x0, y1, z))
+    f = bm.faces.new([v0, v1, v2, v3])
+    uv_lay = bm.loops.layers.uv.new("UVMap")
+    uvs = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    for loop, uv in zip(f.loops, uvs):
+        loop[uv_lay].uv = uv
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    link_obj(obj, col_key)
+    assign_mat(obj, mat_key, skip_uv=True)
+    return obj
+
+
+def make_contact_ao(name, x0, x1, y0, y1, pad=0.14, z=0.0032):
+    return make_planar_quad(f"AO_{name}", x0 - pad, x1 + pad, y0 - pad, y1 + pad, z, "contact_ao", "01_Floors_Slabs")
+
+
+def make_fitted_vertical_panel(name, p1, p2, z0, z1, mat_key, col_key):
+    """Creates a vertical quad from p1=(x1,y1) -> p2=(x2,y2), z0..z1 with exact 0..1 fitted UVs (for Screens & Artwork!)."""
+    bm = bmesh.new()
+    v0 = bm.verts.new((p1[0], p1[1], z0))
+    v1 = bm.verts.new((p2[0], p2[1], z0))
+    v2 = bm.verts.new((p2[0], p2[1], z1))
+    v3 = bm.verts.new((p1[0], p1[1], z1))
+    f = bm.faces.new([v0, v1, v2, v3])
+    uv_lay = bm.loops.layers.uv.new("UVMap")
+    for loop, uv in zip(f.loops, [(0, 0), (1, 0), (1, 1), (0, 1)]):
+        loop[uv_lay].uv = uv
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    link_obj(obj, col_key)
+    assign_mat(obj, mat_key, skip_uv=True)
+    return obj
+
+
+def make_box(name, x0, x1, y0, y1, z0, z1, mat_key, col_key, uv_scale=1.5, bevel=0.0, segs=3):
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     sx, sy, sz = (x1 - x0), (y1 - y0), (z1 - z0)
@@ -480,8 +567,8 @@ def make_box(name, x0, x1, y0, y1, z0, z1, mat_key, col_key, uv_scale=1.5, bevel
         bmesh.ops.bevel(
             bm,
             geom=list(bm.edges),
-            offset=min(bevel, min(abs(sx), abs(sy), abs(sz)) * 0.32),
-            segments=3,
+            offset=min(bevel, min(abs(sx), abs(sy), abs(sz)) * 0.34),
+            segments=segs,
             affect='EDGES',
         )
     mesh = bpy.data.meshes.new(name)
@@ -498,8 +585,7 @@ def make_box(name, x0, x1, y0, y1, z0, z1, mat_key, col_key, uv_scale=1.5, bevel
     return obj
 
 
-def make_extruded_poly(name, pts_2d, z0, z1, mat_key, col_key, uv_scale=2.4):
-    """Creates a clean solid prism from an arbitrary 2D polygon [(x, y), ...]."""
+def make_extruded_poly(name, pts_2d, z0, z1, mat_key, col_key, uv_scale=1.8):
     bm = bmesh.new()
     b_verts = [bm.verts.new((x, y, z0)) for (x, y) in pts_2d]
     bottom_face = bm.faces.new(b_verts)
@@ -509,7 +595,6 @@ def make_extruded_poly(name, pts_2d, z0, z1, mat_key, col_key, uv_scale=2.4):
     bmesh.ops.translate(bm, vec=(0.0, 0.0, z1 - z0), verts=top_verts)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
-
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
@@ -520,7 +605,7 @@ def make_extruded_poly(name, pts_2d, z0, z1, mat_key, col_key, uv_scale=2.4):
     return obj
 
 
-def make_cylinder(name, center, radius, height, mat_key, col_key, segments=48, uv_scale=1.2, bevel=0.008, rot_euler=(0, 0, 0)):
+def make_cylinder(name, center, radius, height, mat_key, col_key, segments=40, uv_scale=1.2, bevel=0.006, rot_euler=(0, 0, 0), r2=None):
     bm = bmesh.new()
     bmesh.ops.create_cone(
         bm,
@@ -528,7 +613,7 @@ def make_cylinder(name, center, radius, height, mat_key, col_key, segments=48, u
         cap_tris=False,
         segments=segments,
         radius1=radius,
-        radius2=radius,
+        radius2=radius if r2 is None else r2,
         depth=height,
     )
     if bevel > 0.0:
@@ -548,8 +633,65 @@ def make_cylinder(name, center, radius, height, mat_key, col_key, segments=48, u
     return obj
 
 
+def make_curved_tube(name, points_r, mat_key, col_key, radial_segs=12, cap_ends=True, uv_scale=0.8):
+    """
+    Sweeps a smooth 3D tube through [(x, y, z, radius), ...] with parallel-transport frames!
+    Used for organic olive tree trunks/branches, steam-bent curved walnut chair rails, brass arc floor lamps & faucets.
+    """
+    bm = bmesh.new()
+    pts = [Vector((p[0], p[1], p[2])) for p in points_r]
+    radii = [p[3] for p in points_r]
+    n_pts = len(pts)
+    rings = []
+
+    prev_t = (pts[1] - pts[0]).normalized()
+    up = Vector((0, 0, 1)) if abs(prev_t.z) < 0.92 else Vector((1, 0, 0))
+    normal = prev_t.cross(up).normalized()
+
+    for i in range(n_pts):
+        if i == 0:
+            tang = (pts[1] - pts[0]).normalized()
+        elif i == n_pts - 1:
+            tang = (pts[-1] - pts[-2]).normalized()
+        else:
+            tang = (pts[i + 1] - pts[i - 1]).normalized()
+
+        rot_q = prev_t.rotation_difference(tang)
+        normal = (rot_q @ normal).normalized()
+        binorm = tang.cross(normal).normalized()
+        prev_t = tang
+
+        r = radii[i]
+        ring = []
+        for s in range(radial_segs):
+            ang = (2.0 * math.pi * s) / radial_segs
+            offset = (normal * math.cos(ang) + binorm * math.sin(ang)) * r
+            ring.append(bm.verts.new(pts[i] + offset))
+        rings.append(ring)
+
+    for i in range(n_pts - 1):
+        for s in range(radial_segs):
+            s2 = (s + 1) % radial_segs
+            bm.faces.new([rings[i][s], rings[i][s2], rings[i + 1][s2], rings[i + 1][s]])
+
+    if cap_ends and radial_segs >= 3:
+        bm.faces.new(list(reversed(rings[0])))
+        bm.faces.new(rings[-1])
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    for p in mesh.polygons:
+        p.use_smooth = True
+    obj = bpy.data.objects.new(name, mesh)
+    link_obj(obj, col_key)
+    bpy.context.view_layer.update()
+    assign_mat(obj, mat_key, uv_scale=uv_scale)
+    return obj
+
+
 def make_ring_annulus(name, cx, cy, z0, z1, r_outer, r_inner, mat_key, col_key, segments=8, rot_offset=0.0, uv_scale=1.6):
-    """Builds a clean polygonal/circular flat hollow ring (e.g. octagonal crossroads inlay or ceiling cove)."""
     bm = bmesh.new()
     outer_b, inner_b, outer_t, inner_t = [], [], [], []
     for i in range(segments):
@@ -576,10 +718,83 @@ def make_ring_annulus(name, cx, cy, z0, z1, r_outer, r_inner, mat_key, col_key, 
     return obj
 
 
-def make_wall_with_openings(name, p1, p2, thickness, height, mat_key="milky_plaster", openings=None, cap_dark=True):
+def make_s_fold_curtain(name, p1, p2, z0, z1, waves=8, amp=0.042, mat_key="sheer_curtain"):
+    """Builds a floor-to-ceiling sinusoidal S-fold architectural sheer curtain mesh!"""
+    v1 = Vector((p1[0], p1[1]))
+    v2 = Vector((p2[0], p2[1]))
+    diff = v2 - v1
+    L = diff.length
+    t_dir = diff / max(1e-4, L)
+    n_dir = Vector((-t_dir.y, t_dir.x))
+
+    nx = max(18, waves * 5)
+    nz = 6
+    bm = bmesh.new()
+    grid = []
+    for iz in range(nz + 1):
+        fz = iz / nz
+        z = z0 + fz * (z1 - z0)
+        # Subtle bottom flare for natural fabric drape
+        flare = 1.0 + 0.14 * (1.0 - fz)
+        row = []
+        for ix in range(nx + 1):
+            fx = ix / nx
+            base_xy = v1 + t_dir * (fx * L)
+            pleat = math.sin(fx * waves * 2.0 * math.pi) * amp * flare
+            pt = base_xy + n_dir * pleat
+            row.append(bm.verts.new((pt.x, pt.y, z)))
+        grid.append(row)
+
+    for iz in range(nz):
+        for ix in range(nx):
+            bm.faces.new([grid[iz][ix], grid[iz][ix + 1], grid[iz + 1][ix + 1], grid[iz + 1][ix]])
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    for p in mesh.polygons:
+        p.use_smooth = True
+    obj = bpy.data.objects.new(name, mesh)
+    link_obj(obj, "05_Furniture_Soft_Decor")
+    bpy.context.view_layer.update()
+    assign_mat(obj, mat_key, uv_scale=0.8)
+    return obj
+
+
+def make_framed_artwork(name, center_xy, normal_deg, width, height, z_center):
+    """Builds a minimal brushed-bronze gallery frame + 3D relief canvas + overhead picture light bar."""
+    rad = math.radians(normal_deg)
+    nx, ny = math.cos(rad), math.sin(rad)
+    tx, ty = -ny, nx
+    cx, cy = center_xy
+
+    # Slim bronze frame box
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(0.032, width, height), verts=bm.verts)
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.004, segments=2, affect='EDGES')
+    mesh = bpy.data.meshes.new(f"{name}_Frame")
+    bm.to_mesh(mesh)
+    bm.free()
+    fr = bpy.data.objects.new(f"{name}_Frame", mesh)
+    fr.location = (cx + nx * 0.016, cy + ny * 0.016, z_center)
+    fr.rotation_euler = (0.0, 0.0, rad)
+    link_obj(fr, "05_Furniture_Soft_Decor")
+    bpy.context.view_layer.update()
+    assign_mat(fr, "dark_bronze_frame", uv_scale=1.0)
+
+    # Fitted relief art canvas in front of frame
+    hw = (width - 0.04) * 0.5
+    hh = (height - 0.04) * 0.5
+    p1 = (cx + nx * 0.034 - tx * hw, cy + ny * 0.034 - ty * hw)
+    p2 = (cx + nx * 0.034 + tx * hw, cy + ny * 0.034 + ty * hw)
+    make_fitted_vertical_panel(f"{name}_Canvas", p1, p2, z_center - hh, z_center + hh, "gallery_art", "05_Furniture_Soft_Decor")
+
+
+def make_wall_with_openings(name, p1, p2, thickness, height, mat_key="milky_plaster", openings=None, cap_dark=True, baseboard=True):
     """
-    Builds a wall along centerline p1=(x1,y1) -> p2=(x2,y2) of total height,
-    with optional rectangular openings: list of (s0, s1, z0, z1) in meters along p1->p2.
+    Builds architectural wall segments + razor-sharp dark section cap + 45mm recessed dark-bronze shadow-line baseboard!
     """
     v1 = Vector((p1[0], p1[1]))
     v2 = Vector((p2[0], p2[1]))
@@ -589,19 +804,28 @@ def make_wall_with_openings(name, p1, p2, thickness, height, mat_key="milky_plas
         return []
     t_dir = diff / L
     n_dir = Vector((-t_dir.y, t_dir.x)) * (thickness * 0.5)
+    n_skirt = Vector((-t_dir.y, t_dir.x)) * (thickness * 0.5 + 0.004)
 
-    def quad_pts(s_a, s_b):
+    def quad_pts(s_a, s_b, n_vec):
         a = v1 + t_dir * s_a
         b = v1 + t_dir * s_b
-        p_al = a + n_dir
-        p_ar = a - n_dir
-        p_br = b - n_dir
-        p_bl = b + n_dir
-        return [(p_al.x, p_al.y), (p_ar.x, p_ar.y), (p_br.x, p_br.y), (p_bl.x, p_bl.y)]
+        return [
+            ((a + n_vec).x, (a + n_vec).y),
+            ((a - n_vec).x, (a - n_vec).y),
+            ((b - n_vec).x, (b - n_vec).y),
+            ((b + n_vec).x, (b + n_vec).y),
+        ]
 
+    z_base = 0.044 if baseboard else 0.0
     objs = []
+
+    def add_solid_span(tag, sa, sb):
+        if baseboard:
+            make_extruded_poly(f"{tag}_Skirt", quad_pts(sa, sb, n_skirt), 0.001, 0.044, "dark_bronze_frame", "02_Walls_Architecture", uv_scale=1.0)
+        objs.append(make_extruded_poly(tag, quad_pts(sa, sb, n_dir), z_base, height, mat_key, "02_Walls_Architecture", uv_scale=2.0))
+
     if not openings:
-        objs.append(make_extruded_poly(name, quad_pts(0.0, L), 0.0, height, mat_key, "02_Walls_Architecture", uv_scale=2.2))
+        add_solid_span(name, 0.0, L)
     else:
         ops = sorted(openings, key=lambda o: o[0])
         cur = 0.0
@@ -610,34 +834,33 @@ def make_wall_with_openings(name, p1, p2, thickness, height, mat_key="milky_plas
             s0 = max(cur, min(L, s0))
             s1 = max(s0, min(L, s1))
             if s0 - cur > 0.01:
-                objs.append(make_extruded_poly(f"{name}_seg{idx}", quad_pts(cur, s0), 0.0, height, mat_key, "02_Walls_Architecture", uv_scale=2.2))
+                add_solid_span(f"{name}_seg{idx}", cur, s0)
                 idx += 1
             if s1 - s0 > 0.01:
-                if oz0 > 0.01:
-                    objs.append(make_extruded_poly(f"{name}_sill{idx}", quad_pts(s0, s1), 0.0, oz0, mat_key, "02_Walls_Architecture", uv_scale=2.2))
+                if oz0 > 0.05:
+                    if baseboard:
+                        make_extruded_poly(f"{name}_sillSkirt{idx}", quad_pts(s0, s1, n_skirt), 0.001, 0.044, "dark_bronze_frame", "02_Walls_Architecture", uv_scale=1.0)
+                    objs.append(make_extruded_poly(f"{name}_sill{idx}", quad_pts(s0, s1, n_dir), z_base, oz0, mat_key, "02_Walls_Architecture", uv_scale=2.0))
                 if height - oz1 > 0.01:
-                    objs.append(make_extruded_poly(f"{name}_hdr{idx}", quad_pts(s0, s1), oz1, height, mat_key, "02_Walls_Architecture", uv_scale=2.2))
+                    objs.append(make_extruded_poly(f"{name}_hdr{idx}", quad_pts(s0, s1, n_dir), oz1, height, mat_key, "02_Walls_Architecture", uv_scale=2.0))
                 idx += 1
             cur = s1
         if L - cur > 0.01:
-            objs.append(make_extruded_poly(f"{name}_end", quad_pts(cur, L), 0.0, height, mat_key, "02_Walls_Architecture", uv_scale=2.2))
+            add_solid_span(f"{name}_end", cur, L)
 
-    # Architectural dark section cap at z = height..height+0.012 so cutaway dollhouse top edges read razor-sharp!
     if cap_dark:
-        make_extruded_poly(f"{name}_TopCap", quad_pts(0.0, L), height - 0.005, height + 0.008, "wall_cap", "02_Walls_Architecture", uv_scale=1.0)
+        make_extruded_poly(f"{name}_TopCap", quad_pts(0.0, L, n_dir), height - 0.005, height + 0.010, "wall_cap", "02_Walls_Architecture", uv_scale=1.0)
     return objs
 
 
 # ==============================================================================
-# 4. BUILD ALL FLOORS (核心：无缝乳白色哑光柔光砖 + 卧室胡桃木地板 + 三卫微水泥)
+# 4. FLOORS & INTRICATE WATERJET CROSSROADS MEDALLION
 # ==============================================================================
 def build_floors():
-    # Structural concrete architectural plinth slab underneath entire 232㎡ residence
     arc_pts = []
     cx_arc, cy_arc, r_arc = 15.25, 1.45, 1.45
     for i in range(25):
         ang = -0.5 * math.pi + (0.5 * math.pi * i) / 24.0
-        # Sweep from (15.25, 0.00) -> (16.70, 1.45)
         arc_pts.append((cx_arc + r_arc * math.cos(ang), cy_arc + r_arc * math.sin(ang)))
 
     slab_poly = (
@@ -654,10 +877,9 @@ def build_floors():
             (0.00, 6.95),
         ]
     )
-    make_extruded_poly("Base_Architectural_Plinth", slab_poly, -0.14, -0.004, "wall_cap", "01_Floors_Slabs", uv_scale=2.0)
+    make_extruded_poly("Base_Architectural_Plinth", slab_poly, -0.16, -0.004, "wall_cap", "01_Floors_Slabs", uv_scale=2.0)
 
-    # 1) 核心重点：公区通铺乳白色无缝哑光柔光砖 (1.80m UV repeat = 900x1800mm 大板无缝同色微缝柔光砖!)
-    # Covers 玄关 + 1.8m四斜角十字路口(含4角斜切贴合!) + 南北走廊 + 800库 + 新建储物间 + 江景大客厅(含东南大圆弧) + 圆桌餐厅 + 开放式厨房
+    # 1) 核心：公区无缝乳白色哑光柔光砖 (1.80m UV = 900x1800mm 大板无缝同色微缝丝绒柔光砖)
     C_BEV = 0.44
     public_tile_poly = (
         [(6.20, 4.45), (9.80, 4.45), (9.80, 0.00)]
@@ -681,49 +903,184 @@ def build_floors():
     )
     make_extruded_poly("Floor_Public_SoftMattePorcelain", public_tile_poly, -0.003, 0.002, "soft_matte_tile", "01_Floors_Slabs", uv_scale=1.80)
 
-    # 2) [Image #3] 1.80m × 1.80m 四斜切面十字路口地面造型拼花 (center = 7.10, 9.65)
+    # 2) [Image #3] 1.80m × 1.80m 十字路口水刀奢石+拉丝古铜八角星罗盘地面拼花 (center = 7.10, 9.65)
     fx, fy = 7.10, 9.65
-    # Outer antique-bronze octagon inlay border
-    make_ring_annulus("FloorInlay_Crossroads_BronzeOuter", fx, fy, 0.002, 0.0045, 0.72, 0.695, "antique_bronze", "01_Floors_Slabs", segments=8, rot_offset=math.pi / 8)
-    # Nero Marquina black-gold luxury marble octagonal band
-    make_ring_annulus("FloorInlay_Crossroads_NeroBand", fx, fy, 0.002, 0.004, 0.695, 0.54, "nero_marquina", "01_Floors_Slabs", segments=8, rot_offset=math.pi / 8)
-    # Inner bronze octagonal fillet
-    make_ring_annulus("FloorInlay_Crossroads_BronzeMid", fx, fy, 0.002, 0.0045, 0.54, 0.52, "antique_bronze", "01_Floors_Slabs", segments=8, rot_offset=math.pi / 8)
-    # Rotated diamond Calacatta Viola centerpiece + bronze star medallion
-    make_ring_annulus("FloorInlay_Crossroads_ViolaDiamond", fx, fy, 0.002, 0.0042, 0.48, 0.14, "calacatta_viola", "01_Floors_Slabs", segments=4, rot_offset=0.0)
-    make_ring_annulus("FloorInlay_Crossroads_BronzeDiamond", fx, fy, 0.002, 0.0048, 0.50, 0.48, "antique_bronze", "01_Floors_Slabs", segments=4, rot_offset=0.0)
-    make_cylinder("FloorInlay_Crossroads_CenterStar", (fx, fy, 0.0035), 0.14, 0.003, "antique_bronze", "01_Floors_Slabs", segments=8, bevel=0.0)
+    make_ring_annulus("Inlay_BronzeHairlineOuter", fx, fy, 0.002, 0.0046, 0.75, 0.73, "antique_bronze", "01_Floors_Slabs", segments=8, rot_offset=math.pi / 8)
+    make_ring_annulus("Inlay_NeroOctagonBand", fx, fy, 0.002, 0.0042, 0.73, 0.56, "nero_marquina", "01_Floors_Slabs", segments=8, rot_offset=math.pi / 8)
+    make_ring_annulus("Inlay_BronzeMidRing", fx, fy, 0.002, 0.0048, 0.56, 0.538, "antique_bronze", "01_Floors_Slabs", segments=8, rot_offset=math.pi / 8)
+    make_ring_annulus("Inlay_TravertineInnerOct", fx, fy, 0.002, 0.0040, 0.538, 0.42, "travertine", "01_Floors_Slabs", segments=8, rot_offset=math.pi / 8)
+    make_ring_annulus("Inlay_BronzeDiamondFrame", fx, fy, 0.002, 0.0050, 0.46, 0.438, "antique_bronze", "01_Floors_Slabs", segments=4, rot_offset=0.0)
+    make_ring_annulus("Inlay_ViolaDiamondCore", fx, fy, 0.002, 0.0045, 0.438, 0.13, "calacatta_viola", "01_Floors_Slabs", segments=4, rot_offset=0.0)
+    make_ring_annulus("Inlay_NeroCenterRing", fx, fy, 0.002, 0.0048, 0.13, 0.065, "nero_marquina", "01_Floors_Slabs", segments=16)
+    make_cylinder("Inlay_BronzeCenterCompass", (fx, fy, 0.0038), 0.065, 0.003, "antique_bronze", "01_Floors_Slabs", segments=16, bevel=0.0)
 
-    # 3) 四大卧室 + 全敞开衣帽间：通铺北美黑胡桃木宽板木地板（斜切角严丝合缝，绝不外露！）
-    # 主卧 24.2㎡ + 全敞开衣帽间 L 型整体地板
+    # 3) 卧室区通铺北美黑胡桃木宽板地板 + 极简铜质收口压条
     master_poly = [(2.00, 0.10), (6.20, 0.10), (6.20, 6.95), (0.00, 6.95), (0.00, 4.95), (2.00, 4.95)]
-    make_extruded_poly("Floor_MasterSuite_Walnut", master_poly, -0.003, 0.002, "walnut_floor", "01_Floors_Slabs", uv_scale=1.85)
-    # 卧室 A (14.4㎡, 含小门厅)
-    make_box("Floor_BedroomA_Walnut", 6.20, 9.80, 0.10, 4.45, -0.003, 0.002, "walnut_floor", "01_Floors_Slabs", uv_scale=1.85)
-    # 左上角电竞房+书房 (10.4㎡, SE角与十字路口45°斜切对齐)
+    make_extruded_poly("Floor_MasterSuite_Walnut", master_poly, -0.003, 0.002, "walnut_floor", "01_Floors_Slabs", uv_scale=1.80)
+    make_box("Floor_BedroomA_Walnut", 6.20, 9.80, 0.10, 4.45, -0.003, 0.002, "walnut_floor", "01_Floors_Slabs", uv_scale=1.80)
     esports_poly = [(3.20, 10.55), (6.20 - C_BEV, 10.55), (6.20, 10.55 + C_BEV), (6.20, 14.75), (3.20, 14.75)]
-    make_extruded_poly("Floor_EsportsStudy_Walnut", esports_poly, -0.003, 0.002, "walnut_floor", "01_Floors_Slabs", uv_scale=1.85)
-    # 卧室 B (11.5㎡, SW角与十字路口45°斜切对齐)
+    make_extruded_poly("Floor_EsportsStudy_Walnut", esports_poly, -0.003, 0.002, "walnut_floor", "01_Floors_Slabs", uv_scale=1.80)
     bedb_poly = [(8.00 + C_BEV, 10.55), (11.30, 10.55), (11.30, 14.75), (8.00, 14.75), (8.00, 10.55 + C_BEV)]
-    make_extruded_poly("Floor_BedroomB_Walnut", bedb_poly, -0.003, 0.002, "walnut_floor", "01_Floors_Slabs", uv_scale=1.85)
+    make_extruded_poly("Floor_BedroomB_Walnut", bedb_poly, -0.003, 0.002, "walnut_floor", "01_Floors_Slabs", uv_scale=1.80)
 
-    # 4) 三间卫生间：暖白微水泥防滑石材地面 (覆盖在卫生间 A 对应范围，高 1mm 无门槛齐平衔接)
-    make_box("Floor_MasterBath_Stone", 0.00, 2.00, 0.10, 4.95, -0.003, 0.0025, "bath_microcement", "01_Floors_Slabs", uv_scale=1.6)
-    make_box("Floor_BathA_Stone", 8.00, 9.80, 4.45, 7.35, -0.003, 0.0035, "bath_microcement", "01_Floors_Slabs", uv_scale=1.6)
-    make_box("Floor_NorthBath_Stone", 6.20, 8.00, 12.45, 14.75, -0.003, 0.0025, "bath_microcement", "01_Floors_Slabs", uv_scale=1.6)
+    # 4) 三卫微水泥防滑石材地面
+    make_box("Floor_MasterBath_Stone", 0.00, 2.00, 0.10, 4.95, -0.003, 0.0026, "bath_microcement", "01_Floors_Slabs", uv_scale=1.5)
+    make_box("Floor_BathA_Stone", 8.00, 9.80, 4.45, 7.35, -0.003, 0.0036, "bath_microcement", "01_Floors_Slabs", uv_scale=1.5)
+    make_box("Floor_NorthBath_Stone", 6.20, 8.00, 12.45, 14.75, -0.003, 0.0026, "bath_microcement", "01_Floors_Slabs", uv_scale=1.5)
 
 
 # ==============================================================================
-# 5. BUILD ALL WALLS, WINDOWS, DOORS & [IMAGE #3] 1.8m FOUR-BEVEL CROSSROADS
+# 5. TRUE BOTANICAL MULTI-LEAF GREENERY (彻底告别球体树！160+ 独立三维柳叶与阔叶！)
+# ==============================================================================
+def build_botanical_olive_tree(name, cx, cy, scale=1.0, seed=42):
+    """
+    Sculptural Mediterranean Black Olive Tree:
+    - 32-fluted Roman Travertine artisan planter + charcoal soil + river pebbles
+    - Multi-segment curved tapering organic trunk & 9 sweeping sub-branches
+    - 160+ individual 3D lancet-shaped olive leaves fanning naturally around branch tips!
+    """
+    prng = random.Random(seed)
+    ph = 0.46 * scale
+    pr = 0.23 * scale
+    make_contact_ao(f"{name}_Pot", cx - pr, cx + pr, cy - pr, cy + pr, pad=0.10)
+
+    # Tapered fluted Roman Travertine planter
+    make_cylinder(f"{name}_PlanterCore", (cx, cy, ph * 0.5), pr * 0.88, ph, "travertine", "06_Greenery_Plants", segments=32, r2=pr, bevel=0.012)
+    for fi in range(24):
+        fa = (2.0 * math.pi * fi) / 24.0
+        fx = cx + math.cos(fa) * (pr * 0.96)
+        fy = cy + math.sin(fa) * (pr * 0.96)
+        make_cylinder(f"{name}_PotFlute_{fi}", (fx, fy, ph * 0.52), 0.016 * scale, ph * 0.90, "travertine", "06_Greenery_Plants", segments=8, bevel=0.0)
+    make_cylinder(f"{name}_Soil", (cx, cy, ph - 0.025), pr * 0.88, 0.03, "wall_cap", "06_Greenery_Plants", segments=20, bevel=0.0)
+
+    # Organic curved main trunk + secondary branches
+    main_trunk = [
+        (cx, cy, ph - 0.01, 0.044 * scale),
+        (cx + 0.03 * scale, cy - 0.02 * scale, ph + 0.35 * scale, 0.036 * scale),
+        (cx - 0.02 * scale, cy + 0.03 * scale, ph + 0.72 * scale, 0.030 * scale),
+        (cx + 0.04 * scale, cy + 0.02 * scale, ph + 1.08 * scale, 0.022 * scale),
+    ]
+    make_curved_tube(f"{name}_MainTrunk", main_trunk, "olive_trunk", "06_Greenery_Plants", radial_segs=10)
+
+    branch_specs = [
+        [(0.02, 0.02, 0.88, 0.022), (-0.12, 0.10, 1.24, 0.015), (-0.26, 0.20, 1.58, 0.008)],
+        [(0.03, 0.02, 0.96, 0.020), (0.16, -0.10, 1.34, 0.014), (0.30, -0.18, 1.70, 0.008)],
+        [(0.00, 0.02, 0.74, 0.019), (0.12, 0.15, 1.12, 0.013), (0.24, 0.26, 1.42, 0.007)],
+        [(-0.01, 0.01, 0.82, 0.018), (-0.14, -0.12, 1.18, 0.013), (-0.28, -0.20, 1.50, 0.007)],
+        [(0.04, 0.02, 1.05, 0.018), (0.04, 0.05, 1.46, 0.012), (-0.04, 0.10, 1.86, 0.006)],
+        [(0.03, 0.01, 1.02, 0.016), (0.14, 0.06, 1.44, 0.011), (0.20, 0.10, 1.80, 0.006)],
+        [(-0.10, 0.09, 1.20, 0.013), (-0.20, 0.02, 1.48, 0.009), (-0.32, -0.02, 1.72, 0.005)],
+    ]
+
+    tip_centers = []
+    for bi, bpts in enumerate(branch_specs):
+        world_pts = [(cx + p[0] * scale, cy + p[1] * scale, ph + p[2] * scale, p[3] * scale) for p in bpts]
+        make_curved_tube(f"{name}_SubBranch_{bi}", world_pts, "olive_trunk", "06_Greenery_Plants", radial_segs=8)
+        tip_centers.append(world_pts[-1][:3])
+        tip_centers.append(world_pts[-2][:3])
+
+    # Build a single merged BMesh of 170+ individual 3D lancet olive leaves across all branch tips (fast & ultra-detailed!)
+    for mat_tag, leaf_count in [("olive_leaf", 105), ("olive_leaf_sage", 70)]:
+        bm = bmesh.new()
+        for li in range(leaf_count):
+            tc = tip_centers[li % len(tip_centers)]
+            r_spread = 0.24 * scale * (0.35 + 0.65 * prng.random())
+            theta = prng.uniform(0, 2 * math.pi)
+            phi = prng.uniform(-0.42 * math.pi, 0.48 * math.pi)
+            lx = tc[0] + r_spread * math.cos(phi) * math.cos(theta)
+            ly = tc[1] + r_spread * math.cos(phi) * math.sin(theta)
+            lz = tc[2] + r_spread * math.sin(phi) * 0.78
+
+            # Lancet olive leaf blade (curved diamond quad + midrib fold: 11cm long x 2.6cm wide)
+            L_leaf = prng.uniform(0.085, 0.135) * scale
+            W_leaf = L_leaf * 0.24
+            rot_e = Euler((prng.uniform(-0.9, 0.9), prng.uniform(-0.8, 0.8), theta + prng.uniform(-0.5, 0.5)), 'XYZ')
+            rmat = rot_e.to_matrix()
+
+            v_base = bm.verts.new(Vector((lx, ly, lz)))
+            v_midL = bm.verts.new(Vector((lx, ly, lz)) + rmat @ Vector((L_leaf * 0.45, W_leaf, 0.010 * scale)))
+            v_midR = bm.verts.new(Vector((lx, ly, lz)) + rmat @ Vector((L_leaf * 0.45, -W_leaf, 0.010 * scale)))
+            v_tip = bm.verts.new(Vector((lx, ly, lz)) + rmat @ Vector((L_leaf, 0.0, -0.014 * scale)))
+            bm.faces.new([v_base, v_midR, v_tip, v_midL])
+
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        mesh = bpy.data.meshes.new(f"{name}_{mat_tag}_Foliage")
+        bm.to_mesh(mesh)
+        bm.free()
+        for p in mesh.polygons:
+            p.use_smooth = True
+        fobj = bpy.data.objects.new(f"{name}_{mat_tag}_Foliage", mesh)
+        link_obj(fobj, "06_Greenery_Plants")
+        bpy.context.view_layer.update()
+        assign_mat(fobj, mat_tag, uv_scale=0.4)
+
+
+def build_strelitzia_plant(name, cx, cy, scale=1.0, seed=99):
+    """Broad-leaf architectural Strelitzia Nicolai (天堂鸟/鹤望兰) in dark bronze-charcoal ceramic planter."""
+    prng = random.Random(seed)
+    ph = 0.40 * scale
+    pr = 0.20 * scale
+    make_contact_ao(f"{name}_Pot", cx - pr, cx + pr, cy - pr, cy + pr, pad=0.09)
+    make_cylinder(f"{name}_Pot", (cx, cy, ph * 0.5), pr * 0.84, ph, "travertine", "06_Greenery_Plants", segments=28, r2=pr, bevel=0.012)
+    make_cylinder(f"{name}_Soil", (cx, cy, ph - 0.02), pr * 0.88, 0.025, "wall_cap", "06_Greenery_Plants", segments=18, bevel=0.0)
+
+    bm_leaves = bmesh.new()
+    n_stems = 9
+    for si in range(n_stems):
+        az = (2.0 * math.pi * si) / n_stems + prng.uniform(-0.2, 0.2)
+        h_stem = prng.uniform(0.55, 1.05) * scale
+        out_r = prng.uniform(0.18, 0.38) * scale
+        dx, dy = math.cos(az), math.sin(az)
+
+        stem_pts = [
+            (cx + dx * 0.02, cy + dy * 0.02, ph - 0.01, 0.014 * scale),
+            (cx + dx * out_r * 0.45, cy + dy * out_r * 0.45, ph + h_stem * 0.55, 0.010 * scale),
+            (cx + dx * out_r, cy + dy * out_r, ph + h_stem, 0.006 * scale),
+        ]
+        make_curved_tube(f"{name}_Stem_{si}", stem_pts, "olive_leaf", "06_Greenery_Plants", radial_segs=6)
+
+        # Arching broad paddle leaf (5 longitudinal segments x 3 width verts for natural V-fold & droop!)
+        L_b = prng.uniform(0.38, 0.56) * scale
+        W_b = L_b * 0.34
+        tx, ty, tz = stem_pts[-1][:3]
+        perp_x, perp_y = -dy, dx
+        rows = []
+        for k in range(6):
+            u = k / 5.0
+            w_prof = math.sin(max(0.05, u) * math.pi) ** 0.72 * W_b
+            arch_z = tz + L_b * (0.36 * u - 0.52 * (u ** 2.1))
+            reach = L_b * u * 0.88
+            px = tx + dx * reach
+            py = ty + dy * reach
+            v_l = bm_leaves.verts.new((px + perp_x * w_prof, py + perp_y * w_prof, arch_z + 0.022 * scale * (1.0 - abs(2 * u - 1))))
+            v_c = bm_leaves.verts.new((px, py, arch_z))
+            v_r = bm_leaves.verts.new((px - perp_x * w_prof, py - perp_y * w_prof, arch_z + 0.022 * scale * (1.0 - abs(2 * u - 1))))
+            rows.append((v_l, v_c, v_r))
+        for k in range(5):
+            bm_leaves.faces.new([rows[k][0], rows[k][1], rows[k + 1][1], rows[k + 1][0]])
+            bm_leaves.faces.new([rows[k][1], rows[k][2], rows[k + 1][2], rows[k + 1][1]])
+
+    bmesh.ops.recalc_face_normals(bm_leaves, faces=bm_leaves.faces)
+    lmesh = bpy.data.meshes.new(f"{name}_BroadLeaves")
+    bm_leaves.to_mesh(lmesh)
+    bm_leaves.free()
+    for p in lmesh.polygons:
+        p.use_smooth = True
+    lobj = bpy.data.objects.new(f"{name}_BroadLeaves", lmesh)
+    link_obj(lobj, "06_Greenery_Plants")
+    bpy.context.view_layer.update()
+    assign_mat(lobj, "tropical_leaf", uv_scale=0.5)
+
+
+# ==============================================================================
+# 6. WALLS, WINDOWS, DOORS, CURTAINS & [IMAGE #3] 1.8m FOUR-BEVEL CROSSROADS
 # ==============================================================================
 def build_window_assembly(name, p1, p2, z0, z1, mullions=2):
-    """Builds slim dark-bronze architectural window frames, mullions, and river-view glass."""
     v1 = Vector((p1[0], p1[1]))
     v2 = Vector((p2[0], p2[1]))
     diff = v2 - v1
     L = diff.length
     ang = math.atan2(diff.y, diff.x)
-    mid = (v1 + v2) * 0.5
 
     def frame_part(sub, s_a, s_b, za, zb, depth=0.09, mat="dark_bronze_frame"):
         seg_mid = v1 + (diff / L) * ((s_a + s_b) * 0.5)
@@ -748,29 +1105,26 @@ def build_window_assembly(name, p1, p2, z0, z1, mullions=2):
     frame_part("RFrame", L - t, L, z0 + t, z1 - t)
     for m in range(1, mullions + 1):
         sm = (L * m) / (mullions + 1)
-        frame_part(f"Mullion{m}", sm - 0.018, sm + 0.018, z0 + t, z1 - t, depth=0.075)
+        frame_part(f"Mullion{m}", sm - 0.016, sm + 0.016, z0 + t, z1 - t, depth=0.075)
     frame_part("Glass", t, L - t, z0 + t, z1 - t, depth=0.016, mat="river_glass")
 
 
 def build_door_assembly(name, hinge_xy, width, dir_angle_deg, open_angle_deg=18.0, door_h=2.38, glass_panel=False):
-    """Builds a minimal floor-to-2.38m dark American Black Walnut concealed-frame architectural door + bronze lever."""
     rad_dir = math.radians(dir_angle_deg)
     rad_open = math.radians(dir_angle_deg + open_angle_deg)
     hx, hy = hinge_xy
 
-    # Slim walnut door casing jambs
     j_end = (hx + math.cos(rad_dir) * width, hy + math.sin(rad_dir) * width)
-    make_cylinder(f"{name}_JambH", (hx, hy, door_h * 0.5), 0.032, door_h, "black_walnut", "03_Windows_Doors_Glass", segments=12)
-    make_cylinder(f"{name}_JambL", (j_end[0], j_end[1], door_h * 0.5), 0.032, door_h, "black_walnut", "03_Windows_Doors_Glass", segments=12)
+    make_cylinder(f"{name}_JambH", (hx, hy, door_h * 0.5), 0.030, door_h, "black_walnut", "03_Windows_Doors_Glass", segments=12)
+    make_cylinder(f"{name}_JambL", (j_end[0], j_end[1], door_h * 0.5), 0.030, door_h, "black_walnut", "03_Windows_Doors_Glass", segments=12)
 
-    # Door leaf rotated slightly ajar so空間动线一目了然
     cx = hx + math.cos(rad_open) * (width * 0.5)
     cy = hy + math.sin(rad_open) * (width * 0.5)
 
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.scale(bm, vec=(width - 0.02, 0.046, door_h - 0.02), verts=bm.verts)
-    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.004, segments=2, affect='EDGES')
+    bmesh.ops.scale(bm, vec=(width - 0.02, 0.048, door_h - 0.02), verts=bm.verts)
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.005, segments=2, affect='EDGES')
     mesh = bpy.data.meshes.new(f"{name}_Leaf")
     bm.to_mesh(mesh)
     bm.free()
@@ -781,29 +1135,27 @@ def build_door_assembly(name, hinge_xy, width, dir_angle_deg, open_angle_deg=18.
     bpy.context.view_layer.update()
     assign_mat(leaf, "smoked_glass" if glass_panel else "black_walnut", uv_scale=1.2)
 
-    # Brushed antique-bronze lever handle
-    lx = hx + math.cos(rad_open) * (width - 0.11)
-    ly = hy + math.sin(rad_open) * (width - 0.11)
-    make_cylinder(f"{name}_Handle", (lx, ly, 1.02), 0.014, 0.13, "antique_bronze", "03_Windows_Doors_Glass", segments=16, rot_euler=(math.pi * 0.5, 0.0, rad_open))
+    if glass_panel:
+        # Slim dark-bronze perimeter stile around smoked glass door!
+        make_cylinder(f"{name}_PullBar", (hx + math.cos(rad_open) * (width - 0.10), hy + math.sin(rad_open) * (width - 0.10), 1.05), 0.012, 0.46, "antique_bronze", "03_Windows_Doors_Glass", segments=14)
+    else:
+        lx = hx + math.cos(rad_open) * (width - 0.11)
+        ly = hy + math.sin(rad_open) * (width - 0.11)
+        make_cylinder(f"{name}_Handle", (lx, ly, 1.02), 0.013, 0.14, "antique_bronze", "03_Windows_Doors_Glass", segments=16, rot_euler=(math.pi * 0.5, 0.0, rad_open))
 
 
-def build_walls_and_windows():
+def build_walls_windows_and_curtains():
     EXT_T = 0.22
     INT_T = 0.14
-    C = 0.44  # 45° corner bevel leg on the 1.80m × 1.80m Entry Crossroads!
+    C = 0.44  # 45° chamfer bevel leg on the 1.80m × 1.80m Crossroads!
 
-    # --- EXTERIOR PERIMETER WALLS & WINDOWS ---
-    # West Master Bath + Walk-in Closet wall (x = 0.00, y = 0.10 .. 6.95)
+    # Exterior walls
     make_wall_with_openings("Wall_Ext_West_Master", (0.00, 0.10), (0.00, 6.95), EXT_T, WALL_H)
-    # Step-in North of Walk-in Closet (y = 6.95, x = 0.00 .. 3.20)
     make_wall_with_openings("Wall_Ext_Step_ClosetNorth", (0.00, 6.95), (3.20, 6.95), EXT_T, WALL_H)
-    # West Entry & 800库 & Esports Study wall (x = 3.20, y = 6.95 .. 14.75) with Grand Double Entry Door at y = 9.05..10.25 (s = 2.10..3.30)
     make_wall_with_openings("Wall_Ext_West_FoyerStudy", (3.20, 6.95), (3.20, 14.75), EXT_T, WALL_H, openings=[(2.10, 3.30, 0.0, 2.42)])
-    # Grand Double Walnut & Bronze Armored Entry Door
-    build_door_assembly("Door_MainEntry_L", (3.20, 9.08), 0.58, 90.0, open_angle_deg=12.0, door_h=2.40)
-    build_door_assembly("Door_MainEntry_R", (3.20, 10.22), 0.58, -90.0, open_angle_deg=-15.0, door_h=2.40)
+    build_door_assembly("Door_MainEntry_L", (3.20, 9.08), 0.58, 90.0, open_angle_deg=10.0, door_h=2.40)
+    build_door_assembly("Door_MainEntry_R", (3.20, 10.22), 0.58, -90.0, open_angle_deg=-14.0, door_h=2.40)
 
-    # North Wall Segment 1: Esports Study + North Bath + Bedroom B (y = 14.75, x = 3.20 .. 11.30)
     make_wall_with_openings(
         "Wall_Ext_North_WestSpan",
         (3.20, 14.75),
@@ -811,68 +1163,76 @@ def build_walls_and_windows():
         EXT_T,
         WALL_H,
         openings=[
-            (0.45, 2.55, 0.72, 2.55),  # Esports Study North Window (x=3.65..5.75)
-            (3.40, 4.40, 0.95, 2.55),  # Public Bath North Window (x=6.60..7.60)
-            (5.30, 7.65, 0.65, 2.55),  # Bedroom B North Window (x=8.50..10.85)
+            (0.45, 2.55, 0.72, 2.55),
+            (3.40, 4.40, 0.95, 2.55),
+            (5.30, 7.65, 0.65, 2.55),
         ],
     )
     build_window_assembly("Win_Esports_North", (3.65, 14.75), (5.75, 14.75), 0.72, 2.55, mullions=2)
     build_window_assembly("Win_PublicBath_North", (6.60, 14.75), (7.60, 14.75), 0.95, 2.55, mullions=1)
     build_window_assembly("Win_BedroomB_North", (8.50, 14.75), (10.85, 14.75), 0.65, 2.55, mullions=2)
 
-    # North Kitchen Recess (x = 11.30, y = 14.75 -> 13.95; y = 13.95, x = 11.30 .. 14.30; x = 14.30, y = 13.95 -> 14.75)
     make_wall_with_openings("Wall_Ext_KitchenStepW", (11.30, 14.75), (11.30, 13.95), EXT_T, WALL_H)
     make_wall_with_openings("Wall_Ext_KitchenSinkN", (11.30, 13.95), (14.30, 13.95), EXT_T, WALL_H, openings=[(0.75, 2.55, 0.96, 2.48)])
     build_window_assembly("Win_KitchenSink_North", (12.05, 13.95), (13.85, 13.95), 0.96, 2.48, mullions=2)
     make_wall_with_openings("Wall_Ext_KitchenStepE", (14.30, 13.95), (14.30, 14.75), EXT_T, WALL_H)
     make_wall_with_openings("Wall_Ext_BalconyB_North", (14.30, 14.75), (16.70, 14.75), EXT_T, WALL_H)
-
-    # East Kitchen / Balcony B Wall (x = 16.70, y = 14.75 -> 10.55) with large East window
     make_wall_with_openings("Wall_Ext_KitchenEast", (16.70, 14.75), (16.70, 10.55), EXT_T, WALL_H, openings=[(0.85, 3.35, 0.85, 2.55)])
     build_window_assembly("Win_Kitchen_East", (16.70, 13.90), (16.70, 11.40), 0.85, 2.55, mullions=2)
 
-    # --- 江景客厅与餐厅 东立面 + 1.1m 全包边壁炉 + 东南 90° 大圆弧转角落地江景玻璃 + 南立面 ---
-    # 1) East Panoramic Floor-to-Ceiling River Window (x = 16.70, y = 2.55 .. 10.55 -> 8.00m uninterrupted river glass!)
+    # East Panoramic River-View Glass + S-Fold Sheer Curtain Stacks
     build_window_assembly("Win_RiverEast_Panoramic", (16.70, 2.55), (16.70, 10.55), 0.04, 2.74, mullions=5)
     make_box("Wall_Header_RiverEast", 16.58, 16.76, 2.55, 10.55, 2.74, WALL_H, "milky_plaster", "02_Walls_Architecture")
+    make_s_fold_curtain("Curtain_EastRiver_NorthStack", (16.50, 10.42), (16.50, 9.48), 0.01, 2.72, waves=7)
+    make_s_fold_curtain("Curtain_EastRiver_MidStack", (16.50, 6.95), (16.50, 6.22), 0.01, 2.72, waves=6)
+    make_s_fold_curtain("Curtain_EastRiver_SouthStack", (16.50, 3.25), (16.50, 2.60), 0.01, 2.72, waves=5)
 
-    # 2) 东墙全包边无镂空壁炉柱体 (x = 16.18 .. 16.75, y = 1.45 .. 2.55, width = 1.10m, SOLID floor-to-ceiling!)
-    # Encloses the immovable structural column, milky-white plaster front + American Black Walnut side cheeks + Nero Marquina firebox
-    make_box("Fireplace_WalnutCheek_N", 16.20, 16.75, 2.47, 2.56, 0.0, WALL_H, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2, bevel=0.004)
-    make_box("Fireplace_WalnutCheek_S", 16.20, 16.75, 1.44, 1.53, 0.0, WALL_H, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2, bevel=0.004)
-    # Upper solid milky-white artistic plaster monolith (NO cutout hole!)
-    make_box("Fireplace_SolidPlasterUpper", 16.18, 16.74, 1.53, 2.47, 0.72, WALL_H, "milky_plaster", "04_Millwork_Walnut_Stone", uv_scale=1.8, bevel=0.006)
-    # Bronze horizontal shadow reveal above firebox
-    make_box("Fireplace_BronzeReveal", 16.17, 16.22, 1.53, 2.47, 0.70, 0.72, "antique_bronze", "04_Millwork_Walnut_Stone")
-    # Lower Nero Marquina black-gold marble hearth plinth & side piers + recessed 3D flame chamber
-    make_box("Fireplace_NeroPlinth", 16.10, 16.74, 1.44, 2.56, 0.0, 0.24, "nero_marquina", "04_Millwork_Walnut_Stone", uv_scale=1.4, bevel=0.005)
-    make_box("Fireplace_NeroBack", 16.44, 16.74, 1.53, 2.47, 0.24, 0.70, "nero_marquina", "04_Millwork_Walnut_Stone", uv_scale=1.4)
-    make_box("Fireplace_NeroSideN", 16.18, 16.44, 2.34, 2.47, 0.24, 0.70, "nero_marquina", "04_Millwork_Walnut_Stone", uv_scale=1.4)
-    make_box("Fireplace_NeroSideS", 16.18, 16.44, 1.53, 1.66, 0.24, 0.70, "nero_marquina", "04_Millwork_Walnut_Stone", uv_scale=1.4)
-    # Glowing 3D water-vapor linear amber flame ribbons
-    make_box("Fireplace_FlameBurner", 16.26, 16.38, 1.68, 2.32, 0.24, 0.27, "dark_bronze_frame", "04_Millwork_Walnut_Stone")
-    for fi in range(7):
-        fy0 = 1.71 + fi * 0.085
-        fh = 0.11 + 0.045 * math.sin(fi * 1.7 + 0.6)
-        make_box(f"Fireplace_3DFlame_{fi}", 16.30, 16.33, fy0, fy0 + 0.065, 0.27, 0.27 + fh, "fireplace_flame", "04_Millwork_Walnut_Stone", bevel=0.01)
+    # 东墙 1.1m 全包边无镂空雕塑感壁炉柱体 (y = 1.45 .. 2.55, SOLID floor-to-ceiling!)
+    make_box("Fireplace_WalnutCheek_N", 16.16, 16.75, 2.46, 2.56, 0.0, WALL_H, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1, bevel=0.005)
+    make_box("Fireplace_WalnutCheek_S", 16.16, 16.75, 1.44, 1.54, 0.0, WALL_H, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1, bevel=0.005)
+    # Recessed bronze vertical shadow channels between walnut cheeks & central plaster slab
+    make_box("Fireplace_ShadowChan_N", 16.18, 16.22, 2.43, 2.46, 0.72, WALL_H, "dark_bronze_frame", "04_Millwork_Walnut_Stone")
+    make_box("Fireplace_ShadowChan_S", 16.18, 16.22, 1.54, 1.57, 0.72, WALL_H, "dark_bronze_frame", "04_Millwork_Walnut_Stone")
+    # Solid upper plaster & travertine relief monolith (ZERO cutout hole!)
+    make_box("Fireplace_SolidPlasterUpper", 16.15, 16.74, 1.57, 2.43, 0.74, WALL_H, "milky_plaster", "04_Millwork_Walnut_Stone", uv_scale=1.6, bevel=0.006)
+    make_box("Fireplace_BronzeMantelBar", 16.13, 16.22, 1.54, 2.46, 0.71, 0.74, "antique_bronze", "04_Millwork_Walnut_Stone", bevel=0.003)
+    # Lower Nero Marquina hearth plinth + firebox + glowing 3D amber vapor flames
+    make_box("Fireplace_NeroPlinth", 16.04, 16.74, 1.42, 2.58, 0.0, 0.25, "nero_marquina", "04_Millwork_Walnut_Stone", uv_scale=1.4, bevel=0.006)
+    make_box("Fireplace_NeroBack", 16.46, 16.74, 1.54, 2.46, 0.25, 0.71, "nero_marquina", "04_Millwork_Walnut_Stone", uv_scale=1.4)
+    make_box("Fireplace_NeroSideN", 16.15, 16.46, 2.34, 2.46, 0.25, 0.71, "nero_marquina", "04_Millwork_Walnut_Stone", uv_scale=1.4)
+    make_box("Fireplace_NeroSideS", 16.15, 16.46, 1.54, 1.66, 0.25, 0.71, "nero_marquina", "04_Millwork_Walnut_Stone", uv_scale=1.4)
+    make_box("Fireplace_BurnerTray", 16.24, 16.39, 1.67, 2.33, 0.25, 0.28, "dark_bronze_frame", "04_Millwork_Walnut_Stone")
+    make_box("Fireplace_EmberBed", 16.27, 16.36, 1.70, 2.30, 0.28, 0.295, "led_2700k", "04_Millwork_Walnut_Stone")
+    for fi in range(11):
+        fy0 = 1.71 + fi * 0.052
+        fh = 0.12 + 0.06 * math.sin(fi * 1.9 + 0.4)
+        make_curved_tube(
+            f"Fireplace_FlameTongue_{fi}",
+            [
+                (16.315, fy0 + 0.02, 0.29, 0.018),
+                (16.305 + 0.01 * math.sin(fi), fy0 + 0.025, 0.29 + fh * 0.55, 0.013),
+                (16.320, fy0 + 0.02, 0.29 + fh, 0.003),
+            ],
+            "fireplace_flame",
+            "04_Millwork_Walnut_Stone",
+            radial_segs=8,
+        )
 
-    # 3) 过了壁炉包边后：东南角 90° 连续大圆弧转角落地江景玻璃幕墙!
-    # Center = (15.25, 1.45), R = 1.45m, sweeping smoothly from (16.70, 1.45) to (15.25, 0.00)
+    # 东南角 90° 连续大圆弧转角落地江景玻璃幕墙 (immediately south of fireplace!)
     cx_a, cy_a, r_a = 15.25, 1.45, 1.45
-    n_arc = 24
+    n_arc = 28
     for i in range(n_arc):
-        a0 = 0.0 - (0.5 * math.pi * i) / n_arc
-        a1 = 0.0 - (0.5 * math.pi * (i + 1)) / n_arc
+        a0 = -0.5 * math.pi * (i / n_arc)
+        a1 = -0.5 * math.pi * ((i + 1) / n_arc)
         p0 = (cx_a + r_a * math.cos(a0), cy_a + r_a * math.sin(a0))
         p1 = (cx_a + r_a * math.cos(a1), cy_a + r_a * math.sin(a1))
         seg_len = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
         seg_ang = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
         mx, my = (p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5
-
         for (sub, za, zb, depth, mat_k) in [
-            ("Bot", 0.00, 0.045, 0.085, "dark_bronze_frame"),
+            ("Bot", 0.00, 0.045, 0.09, "dark_bronze_frame"),
             ("Glass", 0.045, 2.74, 0.018, "river_glass"),
-            ("Top", 2.74, 2.785, 0.085, "dark_bronze_frame"),
+            ("Top", 2.74, 2.785, 0.09, "dark_bronze_frame"),
             ("Hdr", 2.785, WALL_H, 0.14, "milky_plaster"),
         ]:
             bm = bmesh.new()
@@ -887,18 +1247,17 @@ def build_walls_and_windows():
             link_obj(obj, "03_Windows_Doors_Glass" if mat_k != "milky_plaster" else "02_Walls_Architecture")
             bpy.context.view_layer.update()
             assign_mat(obj, mat_k, uv_scale=1.0)
+        if i in (0, 9, 18, 27):
+            ux = p0[0] if i < 27 else p1[0]
+            uy = p0[1] if i < 27 else p1[1]
+            make_cylinder(f"CurvedSE_Mullion_{i}", (ux, uy, 1.39), 0.016, 2.70, "dark_bronze_frame", "03_Windows_Doors_Glass", segments=14)
 
-        # Ultra-slim curved seam vertical bronze mullion every 8 segments
-        if i in (0, 8, 16, 23):
-            ux = p0[0] if i < 23 else p1[0]
-            uy = p0[1] if i < 23 else p1[1]
-            make_cylinder(f"CurvedSE_Mullion_{i}", (ux, uy, 1.39), 0.018, 2.70, "dark_bronze_frame", "03_Windows_Doors_Glass", segments=14)
-
-    # 4) South Panoramic Floor-to-Ceiling River Window (y = 0.00, x = 9.80 .. 15.25)
+    # South Panoramic River Window + Sheer Curtain Stack
     build_window_assembly("Win_RiverSouth_Panoramic", (9.80, 0.00), (15.25, 0.00), 0.04, 2.74, mullions=3)
     make_box("Wall_Header_RiverSouth", 9.80, 15.25, -0.07, 0.07, 2.74, WALL_H, "milky_plaster", "02_Walls_Architecture")
+    make_s_fold_curtain("Curtain_SouthRiver_WestStack", (9.95, 0.16), (10.85, 0.16), 0.01, 2.72, waves=7)
 
-    # 5) South Bedroom & Master Bath Exterior Wall (y = 0.10, x = 0.00 .. 9.80)
+    # South Bedroom & Master Bath Exterior Wall + Curtains
     make_wall_with_openings(
         "Wall_Ext_South_Bedrooms",
         (0.00, 0.10),
@@ -906,71 +1265,57 @@ def build_walls_and_windows():
         EXT_T,
         WALL_H,
         openings=[
-            (0.35, 1.65, 0.55, 2.55),  # Master Bath South Window (x=0.35..1.65)
-            (2.45, 5.75, 0.35, 2.60),  # Master Bedroom Wide South Window (x=2.45..5.75)
-            (6.60, 9.40, 0.45, 2.58),  # Bedroom A South Window (x=6.60..9.40)
+            (0.35, 1.65, 0.55, 2.55),
+            (2.45, 5.75, 0.35, 2.60),
+            (6.60, 9.40, 0.45, 2.58),
         ],
     )
     build_window_assembly("Win_MasterBath_South", (0.35, 0.10), (1.65, 0.10), 0.55, 2.55, mullions=1)
     build_window_assembly("Win_MasterBed_South", (2.45, 0.10), (5.75, 0.10), 0.35, 2.60, mullions=2)
     build_window_assembly("Win_BedroomA_South", (6.60, 0.10), (9.40, 0.10), 0.45, 2.58, mullions=2)
+    make_s_fold_curtain("Curtain_MasterBed_L", (2.42, 0.26), (3.08, 0.26), 0.01, 2.68, waves=6)
+    make_s_fold_curtain("Curtain_MasterBed_R", (5.12, 0.26), (5.78, 0.26), 0.01, 2.68, waves=6)
+    make_s_fold_curtain("Curtain_BedA_L", (6.58, 0.26), (7.18, 0.26), 0.01, 2.68, waves=5)
+    make_s_fold_curtain("Curtain_BedB_R", (10.22, 14.56), (10.88, 14.56), 0.01, 2.68, waves=5)
 
-    # --- INTERIOR PARTITION WALLS + [IMAGE #3] 1.8m FOUR-BEVEL CROSSROADS & NEW STORAGE ROOM ---
-    # A) Master Bath / Master Bedroom partition (x = 2.00, y = 0.10 .. 4.95; fluted smoked-glass door at y = 3.92..4.76)
+    # Interior Partitions
     make_wall_with_openings("Wall_MasterBath_East", (2.00, 0.10), (2.00, 4.95), INT_T, WALL_H, openings=[(3.82, 4.66, 0.0, 2.38)])
-    build_door_assembly("Door_MasterBath", (2.00, 3.92), 0.84, 90.0, open_angle_deg=-18.0, glass_panel=True)
-    # Note: NO wall between Master Bedroom and Walk-in Closet at y=4.95 (与主卧全敞开!)
-
-    # B) Master Suite / Corridor & Bedroom A dividing wall (x = 6.20, y = 0.10 .. 6.95; Master Suite Entry Door at y = 5.65..6.60)
+    build_door_assembly("Door_MasterBath", (2.00, 3.92), 0.84, 90.0, open_angle_deg=-16.0, glass_panel=True)
     make_wall_with_openings("Wall_MasterSuite_East", (6.20, 0.10), (6.20, 6.95), INT_T, WALL_H, openings=[(5.55, 6.50, 0.0, 2.40)])
-    build_door_assembly("Door_MasterSuite", (6.20, 6.60), 0.95, -90.0, open_angle_deg=-24.0)
+    build_door_assembly("Door_MasterSuite", (6.20, 6.60), 0.95, -90.0, open_angle_deg=-22.0)
 
-    # C) 800 库 walls (x = 3.20 .. 6.20, y = 6.95 .. 8.75) with SW bevel at (6.20, 8.75)!
     make_wall_with_openings("Wall_800Ku_South", (3.20, 6.95), (6.20, 6.95), INT_T, WALL_H)
-    # North green wall of 800 库 stops at x = 6.20 - C (5.76) so the SW corner of the 1.8m crossroads bevels at 45°!
     make_wall_with_openings("Wall_800Ku_North", (3.20, 8.75), (6.20 - C, 8.75), INT_T, WALL_H)
-    # East wall of 800 库 from y = 6.95 to 8.75 - C (8.31) with 800 库 door at y = 7.20..8.05
     make_wall_with_openings("Wall_800Ku_East", (6.20, 6.95), (6.20, 8.75 - C), INT_T, WALL_H, openings=[(0.25, 1.10, 0.0, 2.38)])
-    build_door_assembly("Door_800Ku", (6.20, 8.05), 0.85, -90.0, open_angle_deg=-22.0)
+    build_door_assembly("Door_800Ku", (6.20, 8.05), 0.85, -90.0, open_angle_deg=-20.0)
 
-    # D) 电竞房+书房 walls (x = 3.20 .. 6.20, y = 10.55 .. 14.75) with NW bevel at (6.20, 10.55)!
     make_wall_with_openings("Wall_Esports_South", (3.20, 10.55), (6.20 - C, 10.55), INT_T, WALL_H)
     make_wall_with_openings("Wall_Esports_East", (6.20, 10.55 + C), (6.20, 14.75), INT_T, WALL_H, openings=[(0.25, 1.15, 0.0, 2.38)])
-    build_door_assembly("Door_Esports", (6.20, 10.55 + C + 0.25), 0.90, 90.0, open_angle_deg=22.0)
+    build_door_assembly("Door_Esports", (6.20, 10.55 + C + 0.25), 0.90, 90.0, open_angle_deg=20.0)
 
-    # E) 北侧公卫 3.4㎡ South wall (y = 12.45, x = 6.20 .. 8.00)
     make_wall_with_openings("Wall_PublicBath_South", (6.20, 12.45), (8.00, 12.45), INT_T, WALL_H, openings=[(0.50, 1.30, 0.0, 2.38)])
-    build_door_assembly("Door_PublicBath", (7.50, 12.45), 0.80, 180.0, open_angle_deg=-18.0, glass_panel=True)
+    build_door_assembly("Door_PublicBath", (7.50, 12.45), 0.80, 180.0, open_angle_deg=-16.0, glass_panel=True)
 
-    # F) 卧室 B walls (x = 8.00 .. 11.30, y = 10.55 .. 14.75) with NE bevel at (8.00, 10.55)!
     make_wall_with_openings("Wall_BedroomB_West", (8.00, 10.55 + C), (8.00, 14.75), INT_T, WALL_H, openings=[(0.25, 1.15, 0.0, 2.38)])
-    build_door_assembly("Door_BedroomB", (8.00, 10.55 + C + 0.25), 0.90, 90.0, open_angle_deg=-22.0)
+    build_door_assembly("Door_BedroomB", (8.00, 10.55 + C + 0.25), 0.90, 90.0, open_angle_deg=-20.0)
     make_wall_with_openings("Wall_BedroomB_South", (8.00 + C, 10.55), (11.30, 10.55), INT_T, WALL_H)
     make_wall_with_openings("Wall_BedroomB_East", (11.30, 10.55), (11.30, 14.75), INT_T, WALL_H)
 
-    # G) 卧室 A + 卫生间 A + [IMAGE #3] 卫生间 A 正北方新建封闭储物间!
-    # Bedroom A North vestibule wall (y = 4.45, x = 6.20 .. 8.00) with Bedroom A door
     make_wall_with_openings("Wall_BedroomA_EntryN", (6.20, 4.45), (8.00, 4.45), INT_T, WALL_H, openings=[(0.40, 1.30, 0.0, 2.38)])
-    build_door_assembly("Door_BedroomA", (6.60, 4.45), 0.90, 0.0, open_angle_deg=-22.0)
-    # Bathroom A South wall (y = 4.45, x = 8.00 .. 9.80)
+    build_door_assembly("Door_BedroomA", (6.60, 4.45), 0.90, 0.0, open_angle_deg=-20.0)
     make_wall_with_openings("Wall_BathA_South", (8.00, 4.45), (9.80, 4.45), INT_T, WALL_H)
-    # Bathroom A West wall (x = 8.00, y = 4.45 .. 7.35) with door at y = 4.65..5.45
     make_wall_with_openings("Wall_BathA_West", (8.00, 4.45), (8.00, 7.35), INT_T, WALL_H, openings=[(0.20, 1.00, 0.0, 2.38)])
-    build_door_assembly("Door_BathA", (8.00, 4.65), 0.80, 90.0, open_angle_deg=-18.0, glass_panel=True)
-    # Partition wall between Bathroom A and New Storage Room (y = 7.35, x = 8.00 .. 9.80)
+    build_door_assembly("Door_BathA", (8.00, 4.65), 0.80, 90.0, open_angle_deg=-16.0, glass_panel=True)
     make_wall_with_openings("Wall_BathA_StorageDiv", (8.00, 7.35), (9.80, 7.35), INT_T, WALL_H)
 
-    # 新建储物间 West wall (x = 8.00, y = 7.35 .. 8.75 - C) with concealed walnut door facing 800 库!
+    # [Image #3] 卫生间 A 正北方新建封闭储物间 (北墙 y=8.75 与 800 库完全齐平!)
     make_wall_with_openings("Wall_NewStorage_West", (8.00, 7.35), (8.00, 8.75 - C), INT_T, WALL_H, openings=[(0.12, 0.88, 0.0, 2.38)])
-    build_door_assembly("Door_NewStorage", (8.00, 7.47), 0.76, 90.0, open_angle_deg=-20.0)
-    # 新建储物间 North wall (y = 8.75, x = 8.00 + C .. 9.80 — 100% FLUSH with 800 库 North wall at y = 8.75!)
+    build_door_assembly("Door_NewStorage", (8.00, 7.47), 0.76, 90.0, open_angle_deg=-18.0)
     make_wall_with_openings("Wall_NewStorage_North", (8.00 + C, 8.75), (9.80, 8.75), INT_T, WALL_H)
-    # Extended continuous Living / Dining / Bedroom A West Wall (x = 9.80, y = 0.00 .. 8.75 — zero extra protrusion, flush all the way!)
     make_wall_with_openings("Wall_LivingWest_Extended", (9.80, 0.00), (9.80, 8.75), EXT_T, WALL_H)
 
-    # H) [IMAGE #3] 1.80m × 1.80m 十字路口 四面 45° 斜切墙面 + 胡桃木暗缝收口 + 4盏雪花石膏古铜壁灯!
+    # [Image #3] 1.80m × 1.80m 十字路口 四面 45° 斜切墙面 + 黑胡桃木建筑立柱护角 + 双锥雪花石膏古铜设计师壁灯!
     bevels = [
-        # (name, p_start, p_end, inward_normal_angle_deg)
         ("NW", (6.20 - C, 10.55), (6.20, 10.55 + C), -45.0),
         ("NE", (8.00, 10.55 + C), (8.00 + C, 10.55), -135.0),
         ("SW", (6.20, 8.75 - C), (6.20 - C, 8.75), 45.0),
@@ -978,668 +1323,816 @@ def build_walls_and_windows():
     ]
     for (btag, bp1, bp2, nang_deg) in bevels:
         make_wall_with_openings(f"Wall_Crossroads_Bevel_{btag}", bp1, bp2, INT_T, WALL_H, mat_key="milky_plaster")
-        # Vertical dark walnut trim strips framing each 45° chamfered bevel face
-        make_cylinder(f"Trim_Bevel_{btag}_A", (bp1[0], bp1[1], WALL_H * 0.5), 0.024, WALL_H, "black_walnut", "04_Millwork_Walnut_Stone", segments=8)
-        make_cylinder(f"Trim_Bevel_{btag}_B", (bp2[0], bp2[1], WALL_H * 0.5), 0.024, WALL_H, "black_walnut", "04_Millwork_Walnut_Stone", segments=8)
+        make_cylinder(f"Trim_Bevel_{btag}_A", (bp1[0], bp1[1], WALL_H * 0.5), 0.028, WALL_H, "black_walnut", "04_Millwork_Walnut_Stone", segments=10)
+        make_cylinder(f"Trim_Bevel_{btag}_B", (bp2[0], bp2[1], WALL_H * 0.5), 0.028, WALL_H, "black_walnut", "04_Millwork_Walnut_Stone", segments=10)
 
-        # Wall sconce mounted at z = 1.68m on the center of each beveled 45° face, facing the crossroads center (7.10, 9.65)!
         n_rad = math.radians(nang_deg)
-        mx = (bp1[0] + bp2[0]) * 0.5 + math.cos(n_rad) * (INT_T * 0.5 + 0.025)
-        my = (bp1[1] + bp2[1]) * 0.5 + math.sin(n_rad) * (INT_T * 0.5 + 0.025)
-        # Antique-bronze vertical backplate + glowing alabaster fluted column sconce
-        make_cylinder(f"Sconce_Crossroads_{btag}_Bronze", (mx, my, 1.68), 0.022, 0.48, "antique_bronze", "04_Millwork_Walnut_Stone", segments=16)
-        gx = mx + math.cos(n_rad) * 0.024
-        gy = my + math.sin(n_rad) * 0.024
-        make_cylinder(f"Sconce_Crossroads_{btag}_Glow", (gx, gy, 1.68), 0.036, 0.36, "alabaster_glow", "04_Millwork_Walnut_Stone", segments=20)
+        mx = (bp1[0] + bp2[0]) * 0.5 + math.cos(n_rad) * (INT_T * 0.5 + 0.022)
+        my = (bp1[1] + bp2[1]) * 0.5 + math.sin(n_rad) * (INT_T * 0.5 + 0.022)
+        # Designer Double-Tapered Fluted Alabaster & Brushed Antique-Brass Sconce
+        make_cylinder(f"Sconce_{btag}_BrassSpine", (mx, my, 1.66), 0.016, 0.56, "antique_bronze", "04_Millwork_Walnut_Stone", segments=16)
+        gx = mx + math.cos(n_rad) * 0.026
+        gy = my + math.sin(n_rad) * 0.026
+        make_cylinder(f"Sconce_{btag}_BrassRing", (gx, gy, 1.66), 0.044, 0.036, "antique_bronze", "04_Millwork_Walnut_Stone", segments=24)
+        make_cylinder(f"Sconce_{btag}_AlabasterTop", (gx, gy, 1.80), 0.038, 0.24, "alabaster_glow", "04_Millwork_Walnut_Stone", segments=24, r2=0.022)
+        make_cylinder(f"Sconce_{btag}_AlabasterBot", (gx, gy, 1.52), 0.022, 0.24, "alabaster_glow", "04_Millwork_Walnut_Stone", segments=24, r2=0.038)
 
 
 # ==============================================================================
-# 6. CUSTOM FURNITURE, MILLWORK & GREENERY BUILDERS
+# 7. TRUE SCULPTED CAMALEONDA SOFA, EAMES/MINOTTI LOUNGE CHAIR & 110" CINEMA WALL
 # ==============================================================================
-def build_olive_tree(name, cx, cy, scale=1.0):
-    """Builds an organic multi-branch indoor Black Olive Tree in a fluted Roman Travertine planter."""
-    # Fluted travertine cylindrical planter + soil
-    ph = 0.46 * scale
-    pr = 0.24 * scale
-    make_cylinder(f"{name}_Planter", (cx, cy, ph * 0.5), pr, ph, "travertine", "06_Greenery_Plants", segments=28, bevel=0.015)
-    make_cylinder(f"{name}_Soil", (cx, cy, ph - 0.02), pr * 0.86, 0.03, "black_walnut", "06_Greenery_Plants", segments=20, bevel=0.0)
-
-    # Organic branching trunks
-    branches = [
-        ((0.0, 0.0, ph), (0.04, 0.02, ph + 0.95 * scale), 0.038 * scale),
-        ((0.04, 0.02, ph + 0.85 * scale), (-0.16 * scale, 0.14 * scale, ph + 1.55 * scale), 0.024 * scale),
-        ((0.04, 0.02, ph + 0.90 * scale), (0.20 * scale, -0.12 * scale, ph + 1.68 * scale), 0.025 * scale),
-        ((0.02, 0.01, ph + 0.65 * scale), (0.14 * scale, 0.18 * scale, ph + 1.32 * scale), 0.020 * scale),
-        ((-0.08 * scale, 0.08 * scale, ph + 1.25 * scale), (-0.22 * scale, -0.14 * scale, ph + 1.78 * scale), 0.018 * scale),
-    ]
-    for bi, (p0, p1, br) in enumerate(branches):
-        v0 = Vector((cx + p0[0], cy + p0[1], p0[2]))
-        v1 = Vector((cx + p1[0], cy + p1[1], p1[2]))
-        dv = v1 - v0
-        blen = dv.length
-        mid = (v0 + v1) * 0.5
-        rot = dv.normalized().to_track_quat('Z', 'Y').to_euler()
-        make_cylinder(f"{name}_Branch_{bi}", (mid.x, mid.y, mid.z), br, blen, "olive_trunk", "06_Greenery_Plants", segments=10, bevel=0.0, rot_euler=rot)
-
-    # Layered airy olive foliage clusters (icosphere clouds flattened slightly for natural Mediterranean canopy)
-    canopy = [
-        (-0.18, 0.15, ph + 1.60 * scale, 0.30 * scale, "olive_leaf"),
-        (0.22, -0.13, ph + 1.74 * scale, 0.32 * scale, "olive_leaf_light"),
-        (0.15, 0.20, ph + 1.38 * scale, 0.26 * scale, "olive_leaf"),
-        (-0.22, -0.15, ph + 1.84 * scale, 0.28 * scale, "olive_leaf_light"),
-        (0.02, 0.02, ph + 1.96 * scale, 0.31 * scale, "olive_leaf"),
-        (-0.04, -0.20, ph + 1.45 * scale, 0.24 * scale, "olive_leaf"),
-    ]
-    for ci, (dx, dy, cz, cr, lmat) in enumerate(canopy):
-        bm = bmesh.new()
-        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=cr)
-        bmesh.ops.scale(bm, vec=(1.08, 1.08, 0.72), verts=bm.verts)
-        mesh = bpy.data.meshes.new(f"{name}_Canopy_{ci}")
-        bm.to_mesh(mesh)
-        bm.free()
-        for p in mesh.polygons:
-            p.use_smooth = True
-        obj = bpy.data.objects.new(f"{name}_Canopy_{ci}", mesh)
-        obj.location = (cx + dx * scale, cy + dy * scale, cz)
-        link_obj(obj, "06_Greenery_Plants")
-        bpy.context.view_layer.update()
-        assign_mat(obj, lmat, uv_scale=0.6)
-
-
-def build_camaleonda_sofa():
+def make_tufted_camaleonda_cushion(name, x0, x1, y0, y1, z0, z1, nx_tufts=3, ny_tufts=3, mat_key="cream_boucle"):
     """
-    Iconic B&B Italia Camaleonda modular tufted creamy-ivory bouclé sofa:
-    Positioned near the East window (x = 14.35 .. 15.45, y = 2.45 .. 5.35) facing West toward the 110" screen!
-    Leaves ~1.15m behind to the East glass & ~4.55m grand open cinema lounge in front (STRICTLY ZERO COFFEE TABLE!).
+    Generates a continuous high-resolution sculpted capitonné pillow mesh!
+    Smoothly rounded superellipsoid cushion sides + deep cosine-pinched tuft dimples + antique-bronze buttons!
     """
-    # Plush handwoven wool area rug anchoring the cinema zone (still exposing wide margins of soft-matte porcelain floor!)
-    make_box("Living_WoolAreaRug", 11.35, 15.60, 1.95, 5.75, 0.002, 0.016, "wool_rug", "05_Furniture_Soft_Decor", uv_scale=0.95, bevel=0.006)
+    rx = nx_tufts * 6
+    ry = ny_tufts * 6
+    rz = 5
+    cx, cy, cz = (x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5
+    hx, hy, hz = (x1 - x0) * 0.5, (y1 - y0) * 0.5, (z1 - z0) * 0.5
 
-    # 3 Modular Camaleonda Seat Units along Y (each 0.94m wide x 0.98m deep), each topped with a 3x3 grid of pillowed tuft cushions!
-    seat_x0, seat_x1 = 14.38, 15.38
-    module_ys = [(2.48, 3.42), (3.44, 4.38), (4.40, 5.34)]
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=2.0)
+    bmesh.ops.subdivide_edges(bm, edges=list(bm.edges), cuts=max(rx, ry) - 1, use_grid_fill=True)
 
+    for v in bm.verts:
+        # Project subdivided cube onto smooth rounded pillow superellipsoid (p=3.6)
+        ux, uy, uz = v.co.x, v.co.y, v.co.z
+        # Soft pillow rounding near edges
+        r_inf = max(1e-5, (abs(ux) ** 4.2 + abs(uy) ** 4.2 + abs(uz) ** 4.2) ** (1.0 / 4.2))
+        s_blend = 0.72 + 0.28 / max(1.0, r_inf)
+        px = ux * hx * s_blend
+        py = uy * hy * s_blend
+        pz = uz * hz * s_blend
+
+        # Apply authentic Camaleonda capitonné cosine tuft pillows on upper & side surfaces!
+        tuft_x = abs(math.sin((ux * 0.5 + 0.5) * nx_tufts * math.pi))
+        tuft_y = abs(math.sin((uy * 0.5 + 0.5) * ny_tufts * math.pi))
+        dome = (tuft_x * tuft_y) ** 0.52  # 0.0 deep in tuft dimple/seam -> 1.0 at plump pillow crown!
+
+        if uz > 0.15:
+            pz += (dome - 0.35) * 0.048 * ((uz - 0.15) / 0.85)
+        # Side vertical channel cinching where carabiner straps pull inward
+        cinch = 1.0 - 0.045 * (1.0 - max(tuft_x if abs(uy) > 0.9 else 1.0, tuft_y if abs(ux) > 0.9 else 1.0))
+        v.co = Vector((cx + px * cinch, cy + py * cinch, cz + pz))
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    for p in mesh.polygons:
+        p.use_smooth = True
+    obj = bpy.data.objects.new(name, mesh)
+    link_obj(obj, "05_Furniture_Soft_Decor")
+    bpy.context.view_layer.update()
+    assign_mat(obj, mat_key, uv_scale=0.52)
+
+    # Add tiny recessed antique-bronze tuft ring buttons inside the interior dimple intersections!
+    for ix in range(1, nx_tufts):
+        for iy in range(1, ny_tufts):
+            bx = x0 + (ix / nx_tufts) * (x1 - x0)
+            by = y0 + (iy / ny_tufts) * (y1 - y0)
+            make_cylinder(f"{name}_Btn_{ix}_{iy}", (bx, by, z1 - 0.022), 0.012, 0.012, "antique_bronze", "05_Furniture_Soft_Decor", segments=12, bevel=0.0)
+    return obj
+
+
+def build_living_room_masterpiece():
+    # 1) High-contrast Handwoven Oatmeal-Greige Wool Rug + Dark Woven Border Frame
+    rx0, rx1, ry0, ry1 = 11.25, 15.65, 1.90, 5.80
+    make_box("Living_Rug_Border", rx0, rx1, ry0, ry1, 0.002, 0.015, "rug_border", "05_Furniture_Soft_Decor", uv_scale=0.9, bevel=0.005)
+    make_box("Living_Rug_Field", rx0 + 0.12, rx1 - 0.12, ry0 + 0.12, ry1 - 0.12, 0.003, 0.018, "wool_rug", "05_Furniture_Soft_Decor", uv_scale=0.85, bevel=0.005)
+
+    # 2) Sculpted B&B Italia Camaleonda Sofa pushed back near East Window (ZERO center coffee table!)
+    sx0, sx1 = 14.34, 15.40
+    make_contact_ao("Camaleonda_Main", sx0, sx1 + 0.06, 2.18, 5.76, pad=0.18, z=0.019)
+    module_ys = [(2.46, 3.41), (3.43, 4.38), (4.40, 5.35)]
     for mi, (my0, my1) in enumerate(module_ys):
-        # Recessed dark plinth base
-        make_box(f"Camaleonda_Plinth_{mi}", seat_x0 + 0.05, seat_x1 - 0.05, my0 + 0.05, my1 - 0.05, 0.016, 0.07, "dark_bronze_frame", "05_Furniture_Soft_Decor")
-        # Core cushion block
-        make_box(f"Camaleonda_SeatCore_{mi}", seat_x0, seat_x1, my0, my1, 0.07, 0.34, "cream_boucle", "05_Furniture_Soft_Decor", uv_scale=0.55, bevel=0.055)
-        # 3x3 Pillowed tufted top domes (signature Camaleonda capitonné grid!)
-        gx = (seat_x1 - seat_x0) / 3.0
-        gy = (my1 - my0) / 3.0
-        for ix in range(3):
-            for iy in range(3):
-                px0 = seat_x0 + ix * gx + 0.012
-                px1 = seat_x0 + (ix + 1) * gx - 0.012
-                py0 = my0 + iy * gy + 0.012
-                py1 = my0 + (iy + 1) * gy - 0.012
-                make_box(f"Camaleonda_Tuft_{mi}_{ix}_{iy}", px0, px1, py0, py1, 0.31, 0.42, "cream_boucle", "05_Furniture_Soft_Decor", uv_scale=0.50, bevel=0.045)
+        make_box(f"Camaleonda_BaseFeet_{mi}", sx0 + 0.08, sx1 - 0.08, my0 + 0.08, my1 - 0.08, 0.018, 0.065, "dark_bronze_frame", "05_Furniture_Soft_Decor")
+        make_tufted_camaleonda_cushion(f"Camaleonda_Seat_{mi}", sx0, sx1, my0, my1, 0.065, 0.41, nx_tufts=3, ny_tufts=3)
+        make_tufted_camaleonda_cushion(f"Camaleonda_Back_{mi}", 15.04, 15.44, my0 + 0.02, my1 - 0.02, 0.39, 0.77, nx_tufts=2, ny_tufts=3)
+        # Signature Camaleonda antique-bronze carabiner tie-rings on front seam
+        for ry in (my0 + 0.31, my1 - 0.31):
+            make_cylinder(f"Camaleonda_TieRing_{mi}_{ry:.2f}", (sx0 - 0.005, ry, 0.22), 0.016, 0.008, "antique_bronze", "05_Furniture_Soft_Decor", segments=16, rot_euler=(0, math.pi * 0.5, 0))
 
-        # Rounded tufted backrest bolstering the East side (x = 15.08 .. 15.44)
-        make_box(f"Camaleonda_Back_{mi}", 15.08, 15.44, my0 + 0.02, my1 - 0.02, 0.38, 0.75, "cream_boucle", "05_Furniture_Soft_Decor", uv_scale=0.55, bevel=0.075)
-        for ib in range(2):
-            by0 = my0 + 0.03 + ib * ((my1 - my0 - 0.06) * 0.5)
-            by1 = by0 + (my1 - my0 - 0.08) * 0.5
-            make_box(f"Camaleonda_BackTuft_{mi}_{ib}", 15.03, 15.20, by0, by1, 0.42, 0.72, "cream_boucle", "05_Furniture_Soft_Decor", uv_scale=0.50, bevel=0.05)
+    # South Bolster Armrest + Angled Throw Cushions
+    make_tufted_camaleonda_cushion("Camaleonda_SouthArm", sx0 + 0.02, 15.42, 2.16, 2.46, 0.065, 0.63, nx_tufts=3, ny_tufts=2)
+    make_tufted_camaleonda_cushion("Camaleonda_Pillow_Cognac", 14.72, 15.04, 2.52, 2.98, 0.40, 0.69, nx_tufts=1, ny_tufts=1, mat_key="cognac_leather")
+    make_tufted_camaleonda_cushion("Camaleonda_Pillow_Cashmere", 14.74, 15.05, 4.78, 5.26, 0.40, 0.68, nx_tufts=1, ny_tufts=1, mat_key="taupe_cashmere")
 
-    # South wide tufted armrest + Cognac throw pillow
-    make_box("Camaleonda_Arm_South", seat_x0 + 0.02, 15.42, 2.20, 2.48, 0.07, 0.62, "cream_boucle", "05_Furniture_Soft_Decor", uv_scale=0.55, bevel=0.07)
-    make_box("Camaleonda_CognacPillow_S", 14.78, 15.05, 2.52, 2.94, 0.41, 0.68, "cognac_leather", "05_Furniture_Soft_Decor", uv_scale=0.5, bevel=0.06)
-    make_box("Camaleonda_TaupePillow_N", 14.80, 15.06, 4.82, 5.24, 0.41, 0.67, "taupe_fabric", "05_Furniture_Soft_Decor", uv_scale=0.5, bevel=0.06)
+    # Matching Detached Tufted Camaleonda Chaise Ottoman + Draped Cashmere Throw
+    ox0, ox1, oy0, oy1 = 13.34, 14.24, 4.46, 5.35
+    make_contact_ao("Camaleonda_Ottoman", ox0, ox1, oy0, oy1, pad=0.14, z=0.019)
+    make_tufted_camaleonda_cushion("Camaleonda_Ottoman", ox0, ox1, oy0, oy1, 0.06, 0.40, nx_tufts=3, ny_tufts=3)
+    make_box("Camaleonda_DrapedThrow_Top", ox0 - 0.02, ox0 + 0.46, oy0 + 0.14, oy1 - 0.18, 0.39, 0.425, "taupe_cashmere", "05_Furniture_Soft_Decor", bevel=0.015)
+    make_box("Camaleonda_DrapedThrow_Drop", ox0 - 0.03, ox0 + 0.01, oy0 + 0.14, oy1 - 0.18, 0.12, 0.415, "taupe_cashmere", "05_Furniture_Soft_Decor", bevel=0.012)
 
-    # North cantilevered American Black Walnut architectural side tray platform (replaces traditional arm!)
-    make_box("Camaleonda_WalnutSideTray", seat_x0 + 0.04, 15.38, 5.34, 5.76, 0.22, 0.28, "black_walnut", "05_Furniture_Soft_Decor", uv_scale=1.0, bevel=0.01)
-    make_box("Camaleonda_WalnutSideBase", 14.55, 15.20, 5.36, 5.66, 0.016, 0.22, "black_walnut", "05_Furniture_Soft_Decor", uv_scale=1.0)
-    make_cylinder("Camaleonda_TrayVessel", (14.85, 5.55, 0.36), 0.08, 0.16, "travertine", "05_Furniture_Soft_Decor", segments=24)
+    # North Cantilevered American Black Walnut Architectural Tray + Art Books + Designer Oluce Mushroom Lamp
+    make_box("Camaleonda_WalnutTray", sx0 + 0.02, 15.38, 5.35, 5.82, 0.23, 0.285, "black_walnut", "05_Furniture_Soft_Decor", uv_scale=1.0, bevel=0.01)
+    make_box("Camaleonda_WalnutPlinth", 14.52, 15.22, 5.40, 5.74, 0.018, 0.23, "black_walnut", "05_Furniture_Soft_Decor", uv_scale=1.0)
+    make_box("Camaleonda_ArtBook1", 14.50, 14.84, 5.44, 5.72, 0.285, 0.315, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.004)
+    make_box("Camaleonda_ArtBook2", 14.53, 14.81, 5.47, 5.69, 0.315, 0.338, "cognac_leather", "05_Furniture_Soft_Decor", bevel=0.004)
+    # Glowing Antique-Brass Mushroom Lamp on side tray
+    make_cylinder("Living_MushroomLamp_Base", (15.10, 5.58, 0.38), 0.055, 0.19, "antique_bronze", "05_Furniture_Soft_Decor", segments=24, r2=0.025)
+    make_cylinder("Living_MushroomLamp_Glow", (15.10, 5.58, 0.48), 0.125, 0.03, "alabaster_glow", "05_Furniture_Soft_Decor", segments=28)
+    make_cylinder("Living_MushroomLamp_Dome", (15.10, 5.58, 0.51), 0.135, 0.075, "antique_bronze", "05_Furniture_Soft_Decor", segments=28, r2=0.04, bevel=0.015)
 
-    # Matching Camaleonda detached square tufted ottoman on North-West side (x = 13.38 .. 14.22, y = 4.52 .. 5.34)
-    ox0, ox1, oy0, oy1 = 13.38, 14.22, 4.52, 5.34
-    make_box("Camaleonda_OttomanCore", ox0, ox1, oy0, oy1, 0.06, 0.33, "cream_boucle", "05_Furniture_Soft_Decor", uv_scale=0.55, bevel=0.055)
-    for ix in range(3):
-        for iy in range(3):
-            make_box(
-                f"Camaleonda_OttoTuft_{ix}_{iy}",
-                ox0 + ix * 0.28 + 0.01,
-                ox0 + (ix + 1) * 0.28 - 0.01,
-                oy0 + iy * 0.273 + 0.01,
-                oy0 + (iy + 1) * 0.273 - 0.01,
-                0.30,
-                0.40,
-                "cream_boucle",
-                "05_Furniture_Soft_Decor",
-                uv_scale=0.50,
-                bevel=0.04,
-            )
-
-    # SE Curved Glass Corner Lounge: Sculptural Cognac Saddle-Leather & Curved Walnut Armchair + Tall Black Olive Tree
-    cx_chair, cy_chair = 14.35, 1.18
-    ang_chair = math.radians(135.0)  # Angled gracefully toward the living cinema center
-    for (part, lx, ly, lz, sx, sy, sz, mat_k, bev) in [
-        ("WalnutShell", -0.10, 0.0, 0.44, 0.68, 0.76, 0.48, "black_walnut", 0.06),
-        ("LeatherSeat", 0.04, 0.0, 0.34, 0.66, 0.68, 0.14, "cognac_leather", 0.045),
-        ("LeatherBack", -0.18, 0.0, 0.58, 0.18, 0.64, 0.38, "cognac_leather", 0.05),
-        ("BaseSwivel", 0.0, 0.0, 0.14, 0.42, 0.42, 0.24, "antique_bronze", 0.02),
+    # 3) SE Curved Glass Designer Lounge Corner: Curved Molded Walnut & Cognac Leather Chair + Ottoman + Brass Arc Floor Lamp + Botanical Olive Tree
+    lcx, lcy = 14.28, 1.15
+    lang = math.radians(138.0)
+    make_contact_ao("SE_LoungeChair", lcx - 0.42, lcx + 0.42, lcy - 0.42, lcy + 0.42, pad=0.14)
+    # 5-star bronze swivel base
+    for si in range(5):
+        sa = lang + si * (2.0 * math.pi / 5.0)
+        make_curved_tube(
+            f"Lounge_StarLeg_{si}",
+            [(lcx, lcy, 0.11, 0.020), (lcx + math.cos(sa) * 0.30, lcy + math.sin(sa) * 0.30, 0.02, 0.012)],
+            "antique_bronze",
+            "05_Furniture_Soft_Decor",
+            radial_segs=8,
+        )
+    make_cylinder("Lounge_Stem", (lcx, lcy, 0.18), 0.024, 0.18, "dark_bronze_frame", "05_Furniture_Soft_Decor", segments=14)
+    # Curved U-cradle molded walnut shell + plush cognac saddle-leather cushions
+    for (tag, lx, lz, sx, sy, sz, mat_k, pitch) in [
+        ("SeatWalnut", 0.03, 0.28, 0.62, 0.74, 0.06, "black_walnut", -0.14),
+        ("SeatLeather", 0.04, 0.35, 0.58, 0.68, 0.12, "cognac_leather", -0.14),
+        ("BackWalnut", -0.24, 0.54, 0.07, 0.72, 0.42, "black_walnut", -0.26),
+        ("BackLeather", -0.19, 0.55, 0.11, 0.64, 0.36, "cognac_leather", -0.26),
+        ("HeadWalnut", -0.32, 0.84, 0.06, 0.56, 0.22, "black_walnut", -0.20),
+        ("HeadLeather", -0.27, 0.84, 0.09, 0.50, 0.19, "cognac_leather", -0.20),
     ]:
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=1.0)
         bmesh.ops.scale(bm, vec=(sx, sy, sz), verts=bm.verts)
-        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bev, segments=3, affect='EDGES')
-        mesh = bpy.data.meshes.new(f"LoungeChair_{part}")
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=min(sx, sy, sz) * 0.32, segments=3, affect='EDGES')
+        mesh = bpy.data.meshes.new(f"ELounge_{tag}")
         bm.to_mesh(mesh)
         bm.free()
         for p in mesh.polygons:
             p.use_smooth = True
-        obj = bpy.data.objects.new(f"LoungeChair_{part}", mesh)
-        rx = cx_chair + lx * math.cos(ang_chair) - ly * math.sin(ang_chair)
-        ry = cy_chair + lx * math.sin(ang_chair) + ly * math.cos(ang_chair)
-        obj.location = (rx, ry, lz)
-        obj.rotation_euler = (0.0, 0.0, ang_chair)
+        obj = bpy.data.objects.new(f"ELounge_{tag}", mesh)
+        obj.location = (lcx + lx * math.cos(lang), lcy + lx * math.sin(lang), lz)
+        obj.rotation_euler = Euler((0.0, pitch, lang), 'XYZ')
         link_obj(obj, "05_Furniture_Soft_Decor")
         bpy.context.view_layer.update()
-        assign_mat(obj, mat_k, uv_scale=0.7)
+        assign_mat(obj, mat_k, uv_scale=0.6)
 
-    # Tall sculptural Black Olive tree right inside the curved SE glass bay!
-    build_olive_tree("Tree_Living_CurvedSE", 15.48, 1.02, scale=1.08)
+    # Round Nero Marquina drink side table + Overarching Brushed-Brass Arc Floor Lamp
+    make_cylinder("Lounge_NeroSideTable_Base", (14.92, 0.72, 0.22), 0.13, 0.44, "nero_marquina", "04_Millwork_Walnut_Stone", segments=28, r2=0.09)
+    make_cylinder("Lounge_NeroSideTable_Top", (14.92, 0.72, 0.45), 0.22, 0.028, "nero_marquina", "04_Millwork_Walnut_Stone", segments=36, bevel=0.008)
+    make_cylinder("Lounge_ArcLamp_MarbleFoot", (14.95, 1.58, 0.14), 0.14, 0.28, "nero_marquina", "04_Millwork_Walnut_Stone", segments=28)
+    make_curved_tube(
+        "Lounge_ArcLamp_Stem",
+        [
+            (14.95, 1.58, 0.28, 0.015),
+            (14.92, 1.54, 1.45, 0.013),
+            (14.68, 1.38, 1.98, 0.010),
+            (14.36, 1.18, 1.88, 0.008),
+        ],
+        "antique_bronze",
+        "05_Furniture_Soft_Decor",
+        radial_segs=10,
+    )
+    make_cylinder("Lounge_ArcLamp_Shade", (14.36, 1.18, 1.83), 0.14, 0.09, "antique_bronze", "05_Furniture_Soft_Decor", segments=28, r2=0.05)
+    make_cylinder("Lounge_ArcLamp_Bulb", (14.36, 1.18, 1.80), 0.10, 0.03, "alabaster_glow", "05_Furniture_Soft_Decor", segments=24)
+
+    # True Multi-Branch Botanical Black Olive Tree inside Curved SE Glass Corner!
+    build_botanical_olive_tree("Tree_Living_CurvedSE", 15.52, 0.96, scale=1.08, seed=101)
+
+    # 4) Museum-Grade West 110-Inch Cinema Feature Wall (x = 9.91 .. 10.48, y = 1.05 .. 6.62)
+    # 360° 2700K indirect halo wash + Roman Travertine sub-frame + beveled Milky Plaster monolith
+    make_box("TVWall_HaloLED", 9.91, 9.95, 2.08, 5.62, 0.68, 2.50, "led_2700k", "04_Millwork_Walnut_Stone")
+    make_box("TVWall_TravertineBacking", 9.95, 10.02, 2.02, 5.68, 0.62, 2.56, "travertine", "04_Millwork_Walnut_Stone", uv_scale=1.6, bevel=0.015)
+    make_box("TVWall_PlasterMonolith", 10.02, 10.09, 2.16, 5.54, 0.68, 2.50, "milky_plaster", "04_Millwork_Walnut_Stone", uv_scale=1.8, bevel=0.02)
+
+    # True 110-Inch Black-Velvet Bezel ALR Projection Screen + Fitted Atmospheric River Dusk Artwork!
+    sy0, sy1, sz0, sz1 = 2.63, 5.07, 0.90, 2.27
+    make_box("TVWall_110Screen_Bezel", 10.09, 10.125, sy0 - 0.028, sy1 + 0.028, sz0 - 0.028, sz1 + 0.028, "dark_bronze_frame", "04_Millwork_Walnut_Stone", bevel=0.005)
+    make_fitted_vertical_panel("TVWall_110Screen_Canvas", (10.128, sy0), (10.128, sy1), sz0, sz1, "alr_screen", "04_Millwork_Walnut_Stone")
+
+    # South 3D Curved-Fluted American Black Walnut Architectural Tower + Razor Bronze LED Channel
+    make_box("TVWall_SouthTower_Core", 9.91, 10.10, 1.08, 2.02, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
+    for fi in range(16):
+        fy = 1.11 + fi * 0.056
+        if fi == 8:
+            make_box("TVWall_SouthTower_RazorLED", 10.07, 10.11, fy - 0.015, fy + 0.015, 0.52, 2.66, "led_2700k", "04_Millwork_Walnut_Stone")
+        else:
+            make_cylinder(f"TVWall_SouthFlute_{fi}", (10.10, fy, 1.37), 0.024, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", segments=12, bevel=0.0)
+
+    # North Smoked-Glass & Brushed-Bronze Illuminated Collector Vitrine + Fluted Walnut Pier
+    make_box("TVWall_NorthVitrine_Case", 9.91, 10.30, 5.68, 6.56, 0.46, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
+    make_box("TVWall_NorthVitrine_BackViola", 9.93, 9.96, 5.73, 6.51, 0.50, 2.68, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.4)
+    for vs in range(4):
+        vz = 0.88 + vs * 0.44
+        make_box(f"TVWall_VitrineShelf_{vs}", 9.96, 10.27, 5.73, 6.51, vz, vz + 0.022, "black_walnut", "04_Millwork_Walnut_Stone")
+        make_box(f"TVWall_VitrineLED_{vs}", 9.97, 10.01, 5.76, 6.48, vz + 0.022, vz + 0.036, "led_2700k", "04_Millwork_Walnut_Stone")
+        make_cylinder(f"TVWall_VitrineArt_{vs}", (10.12, 6.02 + (vs % 2) * 0.22, vz + 0.13), 0.065, 0.21, "travertine" if vs % 2 == 0 else "antique_bronze", "05_Furniture_Soft_Decor", segments=20, r2=0.04)
+    make_box("TVWall_Vitrine_SmokedGlass", 10.285, 10.308, 5.71, 6.53, 0.49, 2.70, "smoked_glass", "03_Windows_Doors_Glass")
+
+    # Two-Tier Mitered Nero Marquina Marble & Slatted Black Walnut Cantilevered AV Console
+    make_contact_ao("TVWall_Console", 9.92, 10.50, 1.25, 6.45, pad=0.14)
+    make_box("TVWall_Console_NeroPlinth", 9.92, 10.50, 1.25, 5.20, 0.13, 0.23, "nero_marquina", "04_Millwork_Walnut_Stone", uv_scale=1.5, bevel=0.008)
+    make_box("TVWall_Console_UnderLED_S", 9.94, 10.34, 1.32, 5.14, 0.112, 0.13, "led_2700k", "04_Millwork_Walnut_Stone")
+    make_box("TVWall_Console_UnderLED_N", 9.94, 10.32, 5.20, 6.46, 0.215, 0.23, "led_2700k", "04_Millwork_Walnut_Stone")
+    make_box("TVWall_Console_WalnutBox", 9.92, 10.46, 2.38, 6.54, 0.23, 0.46, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1, bevel=0.008)
+    make_box("TVWall_Console_BronzeReveal", 10.46, 10.472, 2.40, 6.52, 0.34, 0.354, "antique_bronze", "04_Millwork_Walnut_Stone")
 
 
-def build_living_110_projection_wall():
-    """
-    West Wall Sculptural 110-Inch Cinema Feature Wall (x = 9.91 .. 10.42, y = 1.15 .. 6.55):
-    - 360° 2700K halo-backlit beveled milky-white plaster floating monolith
-    - True-scale 110-inch black-bezel ALR projection screen (2.44m wide × 1.37m tall)
-    - Flanking 3D curved-fluted American Black Walnut vertical towers + backlit Calacatta Viola niches
-    - Asymmetric two-tier cantilevered Nero Marquina marble & Black Walnut AV console
-    """
-    # 1) Recessed 360° 2700K LED halo strip behind floating plaster monolith
-    make_box("TVWall_HaloLED_Back", 9.91, 9.96, 2.12, 5.58, 0.68, 2.48, "led_2700k", "04_Millwork_Walnut_Stone")
-    # Floating beveled milky-white artistic plaster monolith
-    make_box("TVWall_FloatingPlasterMonolith", 9.96, 10.07, 2.04, 5.66, 0.62, 2.54, "milky_plaster", "04_Millwork_Walnut_Stone", uv_scale=1.8, bevel=0.025)
+# ==============================================================================
+# 8. STEAM-BENT SCULPTED DINING ROOM & BARISTA/WINE OPEN KITCHEN
+# ==============================================================================
+def build_sculpted_dining_chair(name, cx, cy, face_ang):
+    """Builds a Minotti/Poliform-inspired steam-bent curved walnut horseshoe armchair + saddle cognac leather & bouclé seat!"""
+    ca, sa = math.cos(face_ang), math.sin(face_ang)
 
-    # 2) True-Scale 110-Inch ALR Projection Screen (diagonal 2.79m -> 2.44m × 1.37m)
-    sy0, sy1 = 2.63, 5.07
-    sz0, sz1 = 0.89, 2.26
-    make_box("TVWall_110Screen_Bezel", 10.07, 10.105, sy0 - 0.025, sy1 + 0.025, sz0 - 0.025, sz1 + 0.025, "dark_bronze_frame", "04_Millwork_Walnut_Stone", bevel=0.004)
-    make_box("TVWall_110Screen_ALR", 10.102, 10.114, sy0, sy1, sz0, sz1, "alr_screen", "04_Millwork_Walnut_Stone")
+    def wpt(lx, ly, lz):
+        return (cx + lx * ca - ly * sa, cy + lx * sa + ly * ca, lz)
 
-    # 3) Flanking 3D Curved-Fluted American Black Walnut Towers (South y=1.18..2.02 & North y=5.68..6.52)
-    for (side, ty0, ty1) in [("South", 1.18, 2.02), ("North", 5.68, 6.52)]:
-        # Solid walnut backing box
-        make_box(f"TVWall_WalnutTowerBack_{side}", 9.91, 10.10, ty0, ty1, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2)
-        # 14 genuine 3D half-round vertical walnut flutes across each tower!
-        n_flutes = 14
-        step = (ty1 - ty0) / n_flutes
-        for fi in range(n_flutes):
-            fy = ty0 + (fi + 0.5) * step
-            # Split around central illuminated sculpture niche (z = 1.05 .. 1.78)
-            if 0.18 * (ty1 - ty0) < (fy - ty0) < 0.82 * (ty1 - ty0):
-                make_cylinder(f"TVWall_FluteBot_{side}_{fi}", (10.10, fy, 0.52), step * 0.44, 1.04, "black_walnut", "04_Millwork_Walnut_Stone", segments=12, bevel=0.0)
-                make_cylinder(f"TVWall_FluteTop_{side}_{fi}", (10.10, fy, 2.26), step * 0.44, 0.96, "black_walnut", "04_Millwork_Walnut_Stone", segments=12, bevel=0.0)
-            else:
-                make_cylinder(f"TVWall_FluteFull_{side}_{fi}", (10.10, fy, 1.37), step * 0.44, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", segments=12, bevel=0.0)
+    # Continuous curved steam-bent walnut horseshoe arm & backrest rail!
+    rail_pts = []
+    for k in range(13):
+        ang = -0.78 * math.pi + (1.56 * math.pi * k) / 12.0
+        # Sweeps from front-left arm (+0.16, +0.24) around curved back (-0.23, 0) to front-right arm (+0.16, -0.24)
+        lx = -0.04 - 0.20 * math.cos(ang * 0.65) if abs(ang) < 1.2 else 0.14
+        lx = 0.15 * math.cos(ang + math.pi) - 0.06
+        ly = 0.255 * math.sin(ang + math.pi)
+        lz = 0.75 - 0.08 * (abs(k - 6) / 6.0) ** 1.6
+        rail_pts.append((*wpt(lx, ly, lz), 0.021))
+    make_curved_tube(f"{name}_BentWalnutRail", rail_pts, "black_walnut", "05_Furniture_Soft_Decor", radial_segs=10)
 
-        # Illuminated Calacatta Viola marble display niche inset into each walnut tower!
-        ny0, ny1 = ty0 + 0.14, ty1 - 0.14
-        make_box(f"TVWall_NicheViola_{side}", 9.95, 10.02, ny0, ny1, 1.04, 1.78, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.2)
-        make_box(f"TVWall_NicheShelf_{side}", 9.95, 10.14, ny0, ny1, 1.02, 1.05, "antique_bronze", "04_Millwork_Walnut_Stone")
-        make_box(f"TVWall_NicheLED_{side}", 10.02, 10.10, ny0 + 0.04, ny1 - 0.04, 1.75, 1.78, "led_2700k", "04_Millwork_Walnut_Stone")
-        make_cylinder(f"TVWall_NicheArt_{side}", (10.06, (ny0 + ny1) * 0.5, 1.19), 0.075, 0.28, "travertine", "05_Furniture_Soft_Decor", segments=20)
+    # Curved cognac saddle-leather backrest band inside the walnut horseshoe
+    back_pts = []
+    for k in range(9):
+        ang = -0.52 * math.pi + (1.04 * math.pi * k) / 8.0
+        lx = -0.18 * math.cos(ang * 0.7) - 0.02
+        ly = 0.23 * math.sin(ang)
+        back_pts.append((*wpt(lx, ly, 0.66), 0.042))
+    make_curved_tube(f"{name}_CognacSling", back_pts, "cognac_leather", "05_Furniture_Soft_Decor", radial_segs=8)
 
-    # 4) Asymmetric Two-Tier Cantilevered Nero Marquina Marble & Dark Walnut AV Console
-    # Lower Nero Marquina marble floating hearth slab
-    make_box("TVWall_Console_NeroSlab", 9.92, 10.48, 1.35, 5.15, 0.14, 0.24, "nero_marquina", "04_Millwork_Walnut_Stone", uv_scale=1.6, bevel=0.008)
-    make_box("TVWall_Console_LED", 9.94, 10.32, 1.45, 6.20, 0.12, 0.14, "led_2700k", "04_Millwork_Walnut_Stone")
-    # Upper overlapping cantilevered American Black Walnut media cabinet
-    make_box("TVWall_Console_WalnutCabinet", 9.92, 10.44, 2.45, 6.32, 0.24, 0.46, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2, bevel=0.008)
-    make_box("TVWall_Console_BronzeTrim", 10.44, 10.45, 2.46, 6.31, 0.345, 0.355, "antique_bronze", "04_Millwork_Walnut_Stone")
+    # Contoured bouclé seat cushion + walnut seat frame
+    for (sub, sz0, sz1, r_s, mat_k) in [("SeatFrame", 0.41, 0.44, 0.235, "black_walnut"), ("SeatBoucle", 0.44, 0.495, 0.228, "cream_boucle")]:
+        make_cylinder(f"{name}_{sub}", wpt(0.01, 0.0, (sz0 + sz1) * 0.5), r_s, sz1 - sz0, mat_k, "05_Furniture_Soft_Decor", segments=28, bevel=0.018)
+
+    # 4 splayed tapered walnut legs + antique-bronze sabots
+    for li, (lx, ly, splay_x, splay_y) in enumerate([
+        (0.16, 0.18, 0.19, 0.20),
+        (0.16, -0.18, 0.19, -0.20),
+        (-0.16, 0.18, -0.21, 0.21),
+        (-0.16, -0.18, -0.21, -0.21),
+    ]):
+        p_top = wpt(lx, ly, 0.42)
+        p_mid = wpt(splay_x, splay_y, 0.07)
+        p_bot = wpt(splay_x * 1.02, splay_y * 1.02, 0.002)
+        make_curved_tube(f"{name}_Leg_{li}", [(*p_top, 0.020), (*p_mid, 0.013)], "black_walnut", "05_Furniture_Soft_Decor", radial_segs=10)
+        make_curved_tube(f"{name}_Sabot_{li}", [(*p_mid, 0.013), (*p_bot, 0.011)], "antique_bronze", "05_Furniture_Soft_Decor", radial_segs=10)
 
 
 def build_dining_and_open_kitchen():
-    """
-    - 1.80m Round Calacatta Viola Luxury Marble Dining Table + Sculptural Interlocking Walnut/Bronze Pedestal + 6 Sculpted Chairs
-    - West Sideboard Credenza along the New Storage Room East Wall (x = 9.91 .. 10.32, y = 7.20 .. 8.70)
-    - 5.40m × 4.20m Open Kitchen + Merged Balcony B Tall Walnut Appliance & Smoked-Glass Wine Wall
-    """
     tx, ty = 13.15, 8.55
-    # 1) 1.80m Diameter Round Calacatta Viola Dining Table (z = 0.75m, NO chandelier overhead!)
-    make_cylinder("Dining_RoundTable_ViolaTop", (tx, ty, 0.745), 0.90, 0.045, "calacatta_viola", "04_Millwork_Walnut_Stone", segments=64, uv_scale=1.85, bevel=0.016)
-    make_cylinder("Dining_RoundTable_WalnutUnder", (tx, ty, 0.71), 0.82, 0.025, "black_walnut", "04_Millwork_Walnut_Stone", segments=48)
-    make_cylinder("Dining_LazySusan_Viola", (tx, ty, 0.78), 0.42, 0.022, "calacatta_viola", "04_Millwork_Walnut_Stone", segments=48, uv_scale=1.5, bevel=0.008)
-    make_cylinder("Dining_Centerpiece_Bowl", (tx, ty, 0.83), 0.14, 0.08, "antique_bronze", "05_Furniture_Soft_Decor", segments=32)
+    make_contact_ao("Dining_Set", tx - 1.25, tx + 1.25, ty - 1.25, ty + 1.25, pad=0.20)
 
-    # Sculptural interlocking triple curved walnut fin & antique-bronze ring pedestal base
-    make_cylinder("Dining_Pedestal_BronzeFoot", (tx, ty, 0.02), 0.44, 0.035, "antique_bronze", "04_Millwork_Walnut_Stone", segments=48)
+    # 1) 1.80m Reverse-Knife-Edge Calacatta Viola Round Dining Table + Sculptural Interlocking Walnut & Brass Base
+    make_cylinder("Dining_ViolaTop", (tx, ty, 0.752), 0.90, 0.028, "calacatta_viola", "04_Millwork_Walnut_Stone", segments=64, r2=0.91, uv_scale=1.8, bevel=0.010)
+    make_cylinder("Dining_WalnutSubTop", (tx, ty, 0.722), 0.84, 0.032, "black_walnut", "04_Millwork_Walnut_Stone", segments=56, r2=0.89)
+    make_cylinder("Dining_LazySusan", (tx, ty, 0.778), 0.43, 0.022, "calacatta_viola", "04_Millwork_Walnut_Stone", segments=48, uv_scale=1.5, bevel=0.008)
+    # Sculpted travertine centerpiece vessel + olive branches + full 6-place tableware setting!
+    make_cylinder("Dining_CenterVase", (tx, ty, 0.86), 0.10, 0.15, "travertine", "05_Furniture_Soft_Decor", segments=28, r2=0.065, bevel=0.01)
+    make_cylinder("Dining_PedestalFoot", (tx, ty, 0.018), 0.45, 0.032, "antique_bronze", "04_Millwork_Walnut_Stone", segments=48)
     for fi in range(3):
-        fang = fi * (2.0 * math.pi / 3.0) + 0.3
+        fang = fi * (2.0 * math.pi / 3.0) + 0.35
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=1.0)
-        bmesh.ops.scale(bm, vec=(0.70, 0.09, 0.68), verts=bm.verts)
-        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.03, segments=3, affect='EDGES')
-        mesh = bpy.data.meshes.new(f"Dining_PedestalFin_{fi}")
+        bmesh.ops.scale(bm, vec=(0.72, 0.085, 0.68), verts=bm.verts)
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.035, segments=3, affect='EDGES')
+        mesh = bpy.data.meshes.new(f"Dining_BaseFin_{fi}")
         bm.to_mesh(mesh)
         bm.free()
-        fin = bpy.data.objects.new(f"Dining_PedestalFin_{fi}", mesh)
-        fin.location = (tx + math.cos(fang) * 0.08, ty + math.sin(fang) * 0.08, 0.36)
+        for p in mesh.polygons:
+            p.use_smooth = True
+        fin = bpy.data.objects.new(f"Dining_BaseFin_{fi}", mesh)
+        fin.location = (tx + math.cos(fang) * 0.09, ty + math.sin(fang) * 0.09, 0.37)
         fin.rotation_euler = (0.0, 0.0, fang)
         link_obj(fin, "04_Millwork_Walnut_Stone")
         bpy.context.view_layer.update()
         assign_mat(fin, "black_walnut", uv_scale=1.0)
 
-    # 6 Designer Sculpted Walnut, Cognac Saddle-Leather & Bouclé Dining Chairs
     for ci in range(6):
         cang = ci * (math.pi / 3.0) + math.pi / 6.0
-        cr = 1.18
-        cx = tx + math.cos(cang) * cr
-        cy = ty + math.sin(cang) * cr
-        face_ang = cang + math.pi  # Facing table center
+        build_sculpted_dining_chair(f"DiningChair_{ci}", tx + math.cos(cang) * 1.18, ty + math.sin(cang) * 1.18, cang + math.pi)
+        # Stoneware charger plate + smoked-glass wine goblet at each seat!
+        px, py = tx + math.cos(cang) * 0.68, ty + math.sin(cang) * 0.68
+        make_cylinder(f"Dining_Plate_{ci}", (px, py, 0.772), 0.135, 0.012, "matte_ceramic", "05_Furniture_Soft_Decor", segments=28, bevel=0.004)
+        gx, gy = px + math.cos(cang + 0.45) * 0.17, py + math.sin(cang + 0.45) * 0.17
+        make_cylinder(f"Dining_GobletStem_{ci}", (gx, gy, 0.81), 0.005, 0.08, "smoked_glass", "03_Windows_Doors_Glass", segments=10, bevel=0.0)
+        make_cylinder(f"Dining_GobletBowl_{ci}", (gx, gy, 0.87), 0.028, 0.065, "smoked_glass", "03_Windows_Doors_Glass", segments=16, r2=0.036, bevel=0.0)
 
-        def chair_box(sub, lx, ly, lz, sx, sy, sz, mat_k, bev=0.02):
-            bm = bmesh.new()
-            bmesh.ops.create_cube(bm, size=1.0)
-            bmesh.ops.scale(bm, vec=(sx, sy, sz), verts=bm.verts)
-            if bev > 0:
-                bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bev, segments=2, affect='EDGES')
-            mesh = bpy.data.meshes.new(f"DiningChair_{ci}_{sub}")
-            bm.to_mesh(mesh)
-            bm.free()
-            for p in mesh.polygons:
-                p.use_smooth = True
-            obj = bpy.data.objects.new(f"DiningChair_{ci}_{sub}", mesh)
-            obj.location = (
-                cx + lx * math.cos(face_ang) - ly * math.sin(face_ang),
-                cy + lx * math.sin(face_ang) + ly * math.cos(face_ang),
-                lz,
-            )
-            obj.rotation_euler = (0.0, 0.0, face_ang)
-            link_obj(obj, "05_Furniture_Soft_Decor")
-            bpy.context.view_layer.update()
-            assign_mat(obj, mat_k, uv_scale=0.6)
+    # 2) West Dining Architectural Feature Wall & Buffet Credenza (backed against New Storage Room x=9.80!)
+    make_box("Dining_WestWalnutCladding", 9.91, 9.96, 6.82, 8.72, 0.045, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
+    make_framed_artwork("Art_Dining_West", (9.96, 7.92), 0.0, 0.92, 1.18, 1.66)
+    make_contact_ao("Dining_Sideboard", 9.92, 10.42, 6.95, 8.70, pad=0.12)
+    make_box("Dining_Sideboard_Cab", 9.94, 10.40, 6.98, 8.68, 0.20, 0.83, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1, bevel=0.008)
+    make_box("Dining_Sideboard_Viola", 9.94, 10.42, 6.97, 8.69, 0.83, 0.87, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.5, bevel=0.006)
+    make_box("Dining_Sideboard_LED", 9.95, 10.28, 7.04, 8.62, 0.17, 0.20, "led_2700k", "04_Millwork_Walnut_Stone")
+    build_botanical_olive_tree("Tree_Dining_East", 16.02, 9.78, scale=0.96, seed=202)
 
-        chair_box("BoucleSeat", 0.02, 0.0, 0.45, 0.48, 0.50, 0.08, "cream_boucle", 0.03)
-        chair_box("WalnutBack", -0.21, 0.0, 0.67, 0.08, 0.54, 0.26, "black_walnut", 0.035)
-        chair_box("CognacInlay", -0.18, 0.0, 0.67, 0.05, 0.46, 0.20, "cognac_leather", 0.025)
-        for (lx, ly) in [(0.19, 0.20), (0.19, -0.20), (-0.19, 0.20), (-0.19, -0.20)]:
-            px = cx + lx * math.cos(face_ang) - ly * math.sin(face_ang)
-            py = cy + lx * math.sin(face_ang) + ly * math.cos(face_ang)
-            make_cylinder(f"DiningChair_{ci}_Leg_{lx:.1f}_{ly:.1f}", (px, py, 0.22), 0.018, 0.44, "black_walnut", "05_Furniture_Soft_Decor", segments=12)
+    # 3) 5.4m Open Kitchen: Calacatta Viola Waterfall Island + Sculpted Bar Stools + Barista & Smoked-Glass Wine Wall
+    ix0, ix1, iy0, iy1 = 12.42, 15.38, 11.45, 12.40
+    make_contact_ao("Kitchen_Island", ix0, ix1, iy0 - 0.35, iy1, pad=0.18)
+    make_box("Kitchen_Island_Core", ix0 + 0.07, ix1 - 0.07, iy0 + 0.16, iy1 - 0.04, 0.045, 0.86, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
+    make_box("Kitchen_Island_ToeLED", ix0 + 0.12, ix1 - 0.12, iy0 + 0.14, iy1 - 0.06, 0.015, 0.045, "led_2700k", "04_Millwork_Walnut_Stone")
+    make_box("Kitchen_Island_BronzeReveal", ix0 + 0.065, ix1 - 0.065, iy0 + 0.155, iy1 - 0.035, 0.84, 0.86, "antique_bronze", "04_Millwork_Walnut_Stone")
+    make_box("Kitchen_Island_ViolaTop", ix0, ix1, iy0 + 0.11, iy1, 0.86, 0.92, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.8, bevel=0.008)
+    make_box("Kitchen_Island_ViolaFallW", ix0, ix0 + 0.065, iy0 + 0.11, iy1, 0.002, 0.86, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.8, bevel=0.006)
+    make_box("Kitchen_Island_ViolaFallE", ix1 - 0.065, ix1, iy0 + 0.11, iy1, 0.002, 0.86, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.8, bevel=0.006)
+    make_box("Kitchen_Island_WalnutBar", ix0 + 0.22, ix1 - 0.16, iy0 - 0.18, iy0 + 0.22, 0.74, 0.80, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1, bevel=0.010)
+    # Fruit bowl on island
+    make_cylinder("Kitchen_Island_Bowl", (14.45, 11.95, 0.96), 0.16, 0.08, "travertine", "05_Furniture_Soft_Decor", segments=28, r2=0.10, bevel=0.01)
 
-    # West Dining Sideboard Credenza against New Storage Room East Wall (x = 9.91 .. 10.36, y = 7.15 .. 8.70)
-    make_box("Dining_Sideboard_Walnut", 9.91, 10.36, 7.15, 8.70, 0.18, 0.84, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1, bevel=0.008)
-    make_box("Dining_Sideboard_ViolaTop", 9.91, 10.38, 7.14, 8.71, 0.84, 0.88, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.5, bevel=0.006)
-    make_box("Dining_Sideboard_LED", 9.92, 10.25, 7.22, 8.62, 0.15, 0.18, "led_2700k", "04_Millwork_Walnut_Stone")
-    build_olive_tree("Tree_Dining_EastWindow", 16.05, 9.80, scale=0.95)
-
-    # --- 开放式厨房 + 合并阳台 B (x = 11.37 .. 16.62, y = 10.55 .. 14.68) ---
-    # 2) Horizontal Calacatta Viola Waterfall Island + Cantilevered Black Walnut Breakfast Bar (x = 12.45 .. 15.35, y = 11.38 .. 12.38)
-    ix0, ix1, iy0, iy1 = 12.45, 15.35, 11.45, 12.38
-    make_box("Kitchen_Island_WalnutBase", ix0 + 0.08, ix1 - 0.08, iy0 + 0.18, iy1 - 0.04, 0.04, 0.86, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2)
-    make_box("Kitchen_Island_ToeLED", ix0 + 0.12, ix1 - 0.12, iy0 + 0.15, iy1 - 0.06, 0.01, 0.04, "led_2700k", "04_Millwork_Walnut_Stone")
-    # Calacatta Viola top slab + East & West waterfall legs!
-    make_box("Kitchen_Island_ViolaTop", ix0, ix1, iy0 + 0.12, iy1, 0.86, 0.92, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.8, bevel=0.008)
-    make_box("Kitchen_Island_ViolaFallW", ix0, ix0 + 0.065, iy0 + 0.12, iy1, 0.002, 0.86, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.8, bevel=0.006)
-    make_box("Kitchen_Island_ViolaFallE", ix1 - 0.065, ix1, iy0 + 0.12, iy1, 0.002, 0.86, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.8, bevel=0.006)
-    # Cantilevered dark walnut bar counter on South side + 3 cognac-leather bar stools
-    make_box("Kitchen_Island_WalnutBar", ix0 + 0.25, ix1 - 0.15, iy0 - 0.16, iy0 + 0.22, 0.74, 0.80, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1, bevel=0.01)
     for si in range(3):
-        sx = 12.98 + si * 0.82
-        sy = iy0 - 0.28
-        make_box(f"Kitchen_BarStool_Seat_{si}", sx - 0.19, sx + 0.19, sy - 0.18, sy + 0.18, 0.62, 0.69, "cognac_leather", "05_Furniture_Soft_Decor", uv_scale=0.5, bevel=0.03)
-        make_box(f"Kitchen_BarStool_Back_{si}", sx - 0.18, sx + 0.18, sy - 0.21, sy - 0.13, 0.68, 0.83, "black_walnut", "05_Furniture_Soft_Decor", uv_scale=0.8, bevel=0.02)
-        for (dx, dy) in [(-0.15, -0.14), (0.15, -0.14), (-0.15, 0.14), (0.15, 0.14)]:
-            make_cylinder(f"Kitchen_BarStool_Leg_{si}_{dx:.2f}_{dy:.2f}", (sx + dx, sy + dy, 0.31), 0.014, 0.62, "black_walnut", "05_Furniture_Soft_Decor", segments=10)
+        sx = 12.95 + si * 0.84
+        sy = iy0 - 0.30
+        make_cylinder(f"BarStool_Seat_{si}", (sx, sy, 0.64), 0.19, 0.065, "cognac_leather", "05_Furniture_Soft_Decor", segments=24, bevel=0.02)
+        make_curved_tube(
+            f"BarStool_CurvedBack_{si}",
+            [(sx - 0.18, sy + 0.04, 0.72, 0.024), (sx, sy - 0.17, 0.78, 0.032), (sx + 0.18, sy + 0.04, 0.72, 0.024)],
+            "black_walnut",
+            "05_Furniture_Soft_Decor",
+            radial_segs=8,
+        )
+        make_cylinder(f"BarStool_FootRing_{si}", (sx, sy, 0.22), 0.16, 0.014, "antique_bronze", "05_Furniture_Soft_Decor", segments=24)
+        for (dx, dy) in [(-0.14, -0.14), (0.14, -0.14), (-0.14, 0.14), (0.14, 0.14)]:
+            make_curved_tube(f"BarStool_Leg_{si}_{dx:.2f}_{dy:.2f}", [(sx + dx * 0.85, sy + dy * 0.85, 0.61, 0.015), (sx + dx * 1.15, sy + dy * 1.15, 0.002, 0.011)], "black_walnut", "05_Furniture_Soft_Decor", radial_segs=8)
 
-    # 3) West Cooktop + North Window Sink L-Shaped Matte Milky-White Cabinetry
-    make_box("Kitchen_WestBaseCab", 11.38, 12.02, 10.65, 13.84, 0.0, 0.86, "matte_cream_lacquer", "04_Millwork_Walnut_Stone", bevel=0.005)
+    # West Cooktop + North Workstation Sink L-Counter
+    make_box("Kitchen_WestBaseCab", 11.38, 12.02, 10.65, 13.84, 0.045, 0.86, "matte_cream_lacquer", "04_Millwork_Walnut_Stone", bevel=0.005)
+    make_box("Kitchen_WestToeKick", 11.38, 11.96, 10.65, 13.84, 0.0, 0.045, "dark_bronze_frame", "04_Millwork_Walnut_Stone")
     make_box("Kitchen_WestViolaCounter", 11.38, 12.05, 10.65, 13.84, 0.86, 0.90, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.6, bevel=0.005)
     make_box("Kitchen_WestUpperCab", 11.38, 11.76, 10.65, 13.84, 1.58, 2.75, "matte_cream_lacquer", "04_Millwork_Walnut_Stone", bevel=0.005)
     make_box("Kitchen_WestBacksplash", 11.38, 11.42, 10.65, 13.84, 0.90, 1.58, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.6)
     make_box("Kitchen_WestUnderLED", 11.68, 11.74, 10.70, 13.78, 1.56, 1.58, "led_2700k", "04_Millwork_Walnut_Stone")
-    # Flush black induction cooktop
-    make_box("Kitchen_InductionHob", 11.50, 11.94, 11.75, 12.55, 0.90, 0.908, "appliance_black_glass", "04_Millwork_Walnut_Stone")
+    make_box("Kitchen_InductionHob", 11.50, 11.95, 11.75, 12.55, 0.90, 0.908, "appliance_black_glass", "04_Millwork_Walnut_Stone")
+    # Staub-style matte-black cast-iron Dutch oven + brass knob on induction hob!
+    make_cylinder("Kitchen_DutchOven", (11.72, 12.15, 0.97), 0.125, 0.12, "dark_bronze_frame", "05_Furniture_Soft_Decor", segments=24, bevel=0.01)
+    make_cylinder("Kitchen_DutchKnob", (11.72, 12.15, 1.04), 0.022, 0.02, "antique_bronze", "05_Furniture_Soft_Decor", segments=16)
 
-    # North Sink Run under window (x = 12.02 .. 14.30, y = 13.22 .. 13.84)
-    make_box("Kitchen_NorthSinkCab", 12.02, 14.30, 13.22, 13.84, 0.0, 0.86, "matte_cream_lacquer", "04_Millwork_Walnut_Stone", bevel=0.005)
+    # North Sink Run + Curved High-Arc Gooseneck Faucet
+    make_box("Kitchen_NorthSinkCab", 12.02, 14.30, 13.22, 13.84, 0.045, 0.86, "matte_cream_lacquer", "04_Millwork_Walnut_Stone", bevel=0.005)
     make_box("Kitchen_NorthSinkCounter", 12.02, 14.30, 13.20, 13.84, 0.86, 0.90, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.6)
-    make_box("Kitchen_SinkBasin", 12.60, 13.35, 13.34, 13.72, 0.87, 0.904, "dark_bronze_frame", "04_Millwork_Walnut_Stone")
-    make_cylinder("Kitchen_SinkFaucet", (12.98, 13.76, 1.04), 0.016, 0.28, "antique_bronze", "04_Millwork_Walnut_Stone", segments=14)
+    make_box("Kitchen_SinkBasin", 12.58, 13.38, 13.32, 13.72, 0.86, 0.903, "nero_marquina", "04_Millwork_Walnut_Stone")
+    make_curved_tube(
+        "Kitchen_GooseneckFaucet",
+        [(12.98, 13.76, 0.90, 0.016), (12.98, 13.76, 1.18, 0.014), (12.98, 13.62, 1.24, 0.012), (12.98, 13.52, 1.10, 0.013)],
+        "antique_bronze",
+        "04_Millwork_Walnut_Stone",
+        radial_segs=10,
+    )
 
-    # 4) Balcony B Recessed Full-Height American Black Walnut Appliance, Fridge & Smoked-Glass Wine Wall (x = 14.32 .. 16.58, y = 14.02 .. 14.64)
-    make_box("Kitchen_TallWalnutBank", 14.32, 15.82, 14.02, 14.64, 0.0, 2.76, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2, bevel=0.006)
-    # Built-in double black-glass steam/bake ovens
-    make_box("Kitchen_BuiltInOven_Top", 14.44, 15.04, 14.00, 14.04, 1.32, 1.78, "appliance_black_glass", "04_Millwork_Walnut_Stone")
-    make_box("Kitchen_BuiltInOven_Bot", 14.44, 15.04, 14.00, 14.04, 0.78, 1.26, "appliance_black_glass", "04_Millwork_Walnut_Stone")
-    # Smoked-glass backlit wine & glassware showcase on East end (x = 15.84 .. 16.56)
-    make_box("Kitchen_WineCab_Case", 15.84, 16.56, 14.06, 14.64, 0.0, 2.76, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2)
+    # Balcony B Recessed Full-Height Black Walnut Appliance, Fridge & Stocked Smoked-Glass Wine Wall
+    make_box("Kitchen_TallWalnutBank", 14.32, 15.82, 14.02, 14.64, 0.0, 2.76, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1, bevel=0.006)
+    make_box("Kitchen_Oven_Top", 14.44, 15.04, 14.00, 14.035, 1.32, 1.78, "appliance_black_glass", "04_Millwork_Walnut_Stone")
+    make_box("Kitchen_Oven_Bot", 14.44, 15.04, 14.00, 14.035, 0.78, 1.26, "appliance_black_glass", "04_Millwork_Walnut_Stone")
+    make_box("Kitchen_OvenHandle_T", 14.50, 14.98, 13.975, 13.995, 1.72, 1.74, "antique_bronze", "04_Millwork_Walnut_Stone")
+    make_box("Kitchen_OvenHandle_B", 14.50, 14.98, 13.975, 13.995, 1.20, 1.22, "antique_bronze", "04_Millwork_Walnut_Stone")
+    make_cylinder("Kitchen_FridgePull_L", (15.40, 13.99, 1.35), 0.010, 0.95, "antique_bronze", "04_Millwork_Walnut_Stone", segments=12)
+    make_cylinder("Kitchen_FridgePull_R", (15.48, 13.99, 1.35), 0.010, 0.95, "antique_bronze", "04_Millwork_Walnut_Stone", segments=12)
+
+    make_box("Kitchen_WineCab_Case", 15.84, 16.56, 14.06, 14.64, 0.0, 2.76, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
     for ws in range(4):
         wz = 0.65 + ws * 0.48
-        make_box(f"Kitchen_WineShelf_{ws}", 15.88, 16.52, 14.10, 14.58, wz, wz + 0.025, "black_walnut", "04_Millwork_Walnut_Stone")
-        make_box(f"Kitchen_WineLED_{ws}", 15.90, 16.50, 14.52, 14.57, wz + 0.025, wz + 0.04, "led_2700k", "04_Millwork_Walnut_Stone")
+        make_box(f"Kitchen_WineShelf_{ws}", 15.88, 16.52, 14.10, 14.58, wz, wz + 0.024, "black_walnut", "04_Millwork_Walnut_Stone")
+        make_box(f"Kitchen_WineLED_{ws}", 15.90, 16.50, 14.52, 14.57, wz + 0.024, wz + 0.04, "led_2700k", "04_Millwork_Walnut_Stone")
+        # Stocked wine bottles on shelves!
+        for bi in range(4):
+            bx = 15.97 + bi * 0.14
+            make_cylinder(f"WineBottle_{ws}_{bi}", (bx, 14.32, wz + 0.14), 0.036, 0.23, "wine_bottle", "05_Furniture_Soft_Decor", segments=14, r2=0.016)
     make_box("Kitchen_WineGlassDoor", 15.85, 16.55, 14.02, 14.05, 0.08, 2.70, "smoked_glass", "03_Windows_Doors_Glass")
 
 
-def build_foyer_and_dual_storage_rooms():
-    """
-    - 玄关 Foyer (x = 3.28 .. 5.80, y = 8.75 .. 10.55): Floating backlit walnut shoe cabinet + entry bench
-    - 800 库 (x = 3.28 .. 6.12, y = 7.02 .. 8.68): Walk-in U-shaped walnut storage shelving + LED strips
-    - [Image #3] 新建封闭储物间 (x = 8.08 .. 9.70, y = 7.42 .. 8.68): Multi-tier walnut storage shelving + LED strips
-    """
-    # Foyer South floating walnut shoe/coat cabinet (against 800库 North wall)
-    make_box("Foyer_FloatingShoeCab", 3.45, 5.62, 8.83, 9.22, 0.20, 2.45, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2, bevel=0.006)
-    make_box("Foyer_ShoeCab_ViolaNiche", 3.95, 5.25, 8.86, 9.23, 0.96, 1.38, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.4)
-    make_box("Foyer_ShoeCab_NicheLED", 3.98, 5.22, 9.14, 9.20, 1.35, 1.38, "led_2700k", "04_Millwork_Walnut_Stone")
-    make_box("Foyer_ShoeCab_BotLED", 3.50, 5.58, 8.88, 9.16, 0.17, 0.20, "led_2700k", "04_Millwork_Walnut_Stone")
-    # Foyer North upholstered bouclé shoe-changing bench
-    make_box("Foyer_Bench_Walnut", 3.85, 5.15, 10.08, 10.45, 0.04, 0.36, "black_walnut", "05_Furniture_Soft_Decor", bevel=0.01)
-    make_box("Foyer_Bench_Cushion", 3.87, 5.13, 10.10, 10.43, 0.36, 0.44, "cream_boucle", "05_Furniture_Soft_Decor", bevel=0.025)
+# ==============================================================================
+# 9. BOUTIQUE FOYER, DUAL STORAGE ROOMS, ESPORTS SANCTUARY & MASTER SUITE
+# ==============================================================================
+def build_foyer_and_storage_rooms():
+    # Boutique Foyer: Floating backlit walnut coat/shoe wall + Roman Travertine catch-all niche + round halo mirror + sculpted bench
+    make_box("Foyer_FloatingShoeCab", 3.44, 5.62, 8.83, 9.24, 0.20, 2.52, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1, bevel=0.006)
+    make_box("Foyer_TravertineNiche", 3.92, 5.26, 8.86, 9.25, 0.94, 1.40, "travertine", "04_Millwork_Walnut_Stone", uv_scale=1.2)
+    make_box("Foyer_NicheLED", 3.95, 5.23, 9.15, 9.22, 1.37, 1.40, "led_2700k", "04_Millwork_Walnut_Stone")
+    make_box("Foyer_BotLED", 3.48, 5.58, 8.88, 9.18, 0.17, 0.20, "led_2700k", "04_Millwork_Walnut_Stone")
+    make_cylinder("Foyer_NicheTray", (4.55, 9.08, 0.96), 0.13, 0.025, "antique_bronze", "05_Furniture_Soft_Decor", segments=24)
 
-    # 800 库 interior multi-tier walnut shelving (visible in cutaway dollhouse view!)
+    # North Foyer Wall: Round Halo-Lit Dressing Mirror + Sculpted Walnut & Bouclé Bench + Gallery Art
+    make_cylinder("Foyer_MirrorHalo", (4.50, 10.46, 1.54), 0.42, 0.018, "led_2700k", "04_Millwork_Walnut_Stone", segments=40, rot_euler=(math.pi * 0.5, 0, 0))
+    make_cylinder("Foyer_MirrorGlass", (4.50, 10.44, 1.54), 0.40, 0.020, "mirror", "04_Millwork_Walnut_Stone", segments=40, rot_euler=(math.pi * 0.5, 0, 0))
+    make_contact_ao("Foyer_Bench", 3.85, 5.15, 10.04, 10.44, pad=0.10)
+    make_box("Foyer_Bench_Walnut", 3.85, 5.15, 10.06, 10.44, 0.26, 0.33, "black_walnut", "05_Furniture_Soft_Decor", bevel=0.012)
+    make_cylinder("Foyer_Bench_LegL", (4.02, 10.25, 0.13), 0.032, 0.26, "black_walnut", "05_Furniture_Soft_Decor", segments=16)
+    make_cylinder("Foyer_Bench_LegR", (4.98, 10.25, 0.13), 0.032, 0.26, "black_walnut", "05_Furniture_Soft_Decor", segments=16)
+    make_tufted_camaleonda_cushion("Foyer_Bench_Cushion", 3.87, 5.13, 10.08, 10.42, 0.33, 0.44, nx_tufts=3, ny_tufts=1)
+
+    # 800 库 & 新建储物间 interior backlit walnut storage shelves + storage boxes
     for tier in range(4):
         tz = 0.45 + tier * 0.52
-        make_box(f"Storage800_NorthShelf_{tier}", 3.32, 5.72, 8.28, 8.66, tz, tz + 0.03, "black_walnut", "04_Millwork_Walnut_Stone")
-        make_box(f"Storage800_SouthShelf_{tier}", 3.32, 5.72, 7.04, 7.42, tz, tz + 0.03, "black_walnut", "04_Millwork_Walnut_Stone")
-    make_box("Storage800_LED_N", 3.40, 5.65, 8.32, 8.38, 2.02, 2.05, "led_2700k", "04_Millwork_Walnut_Stone")
-
-    # [Image #3] 卫生间 A 正北方新建储物间 interior multi-tier walnut shelving!
-    for tier in range(4):
-        tz = 0.45 + tier * 0.52
-        make_box(f"NewStorage_EastShelf_{tier}", 9.24, 9.68, 7.44, 8.66, tz, tz + 0.03, "black_walnut", "04_Millwork_Walnut_Stone")
-        make_box(f"NewStorage_NorthShelf_{tier}", 8.42, 9.24, 8.28, 8.66, tz, tz + 0.03, "black_walnut", "04_Millwork_Walnut_Stone")
-    make_box("NewStorage_LED", 9.26, 9.32, 7.50, 8.60, 2.02, 2.05, "led_2700k", "04_Millwork_Walnut_Stone")
+        make_box(f"Storage800_NShelf_{tier}", 3.32, 5.72, 8.28, 8.66, tz, tz + 0.03, "black_walnut", "04_Millwork_Walnut_Stone")
+        make_box(f"Storage800_SShelf_{tier}", 3.32, 5.72, 7.04, 7.42, tz, tz + 0.03, "black_walnut", "04_Millwork_Walnut_Stone")
+        make_box(f"NewStorage_EShelf_{tier}", 9.24, 9.68, 7.44, 8.66, tz, tz + 0.03, "black_walnut", "04_Millwork_Walnut_Stone")
+        make_box(f"NewStorage_NShelf_{tier}", 8.42, 9.24, 8.28, 8.66, tz, tz + 0.03, "black_walnut", "04_Millwork_Walnut_Stone")
+        if tier in (1, 2):
+            make_box(f"Storage800_Box_{tier}", 3.85, 4.45, 8.32, 8.62, tz + 0.03, tz + 0.26, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.01)
+            make_box(f"NewStorage_Box_{tier}", 9.28, 9.64, 7.75, 8.25, tz + 0.03, tz + 0.26, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.01)
+    make_box("Storage800_LED", 3.40, 5.65, 8.30, 8.36, 2.02, 2.05, "led_2700k", "04_Millwork_Walnut_Stone")
+    make_box("NewStorage_LED", 9.25, 9.31, 7.50, 8.60, 2.02, 2.05, "led_2700k", "04_Millwork_Walnut_Stone")
 
 
 def build_esports_study_room():
-    """
-    Top-Left 10.4㎡ Room (x = 3.20 .. 6.20, y = 10.55 .. 14.75):
-    Black Walnut Esports Gaming Room + Study (NO bed!):
-    - West 3D fluted walnut acoustic slat wall + razor 2700K vertical LED slits + keyboard pegboard
-    - West + North L-shaped cantilevered floating dark walnut desk with rear warm LED glow
-    - 49-inch 32:9 curved ultrawide monitor + white panoramic glass water-cooled PC + cream ergonomic chair
-    - East tall black walnut & smoked-glass collectible cabinet + cozy bouclé reading chair
-    """
-    # 1) West 3D Fluted Black Walnut Acoustic Slat Wall (x = 3.31 .. 3.37, y = 10.75 .. 14.55)
-    make_box("Esports_WestBackPanel", 3.30, 3.33, 10.72, 14.58, 0.0, 2.75, "wall_cap", "04_Millwork_Walnut_Stone")
-    n_slats = 24
+    # 1) West 3D Fluted Black Walnut Acoustic Wall + Dual 2700K Razor Light Blades + Pegboard
+    make_box("Esports_WestBack", 3.30, 3.33, 10.72, 14.58, 0.045, 2.75, "wall_cap", "04_Millwork_Walnut_Stone")
+    n_slats = 26
     sy_step = (14.56 - 10.74) / n_slats
     for si in range(n_slats):
         sy = 10.74 + si * sy_step
-        if si in (6, 17):
-            make_box(f"Esports_RazorLED_{si}", 3.32, 3.36, sy + 0.01, sy + sy_step - 0.03, 0.78, 2.68, "led_2700k", "04_Millwork_Walnut_Stone")
+        if si in (6, 18):
+            make_box(f"Esports_RazorLED_{si}", 3.32, 3.36, sy + 0.01, sy + sy_step - 0.025, 0.78, 2.68, "led_2700k", "04_Millwork_Walnut_Stone")
         else:
-            make_box(f"Esports_WalnutSlat_{si}", 3.33, 3.38, sy + 0.01, sy + sy_step - 0.04, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
+            make_box(f"Esports_WalnutSlat_{si}", 3.33, 3.385, sy + 0.01, sy + sy_step - 0.035, 0.045, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
 
-    # Custom dark walnut pegboard with displayed mechanical keyboards
-    make_box("Esports_Pegboard", 3.38, 3.41, 11.45, 12.45, 1.25, 1.95, "black_walnut", "04_Millwork_Walnut_Stone", bevel=0.005)
-    make_box("Esports_DisplayKB1", 3.41, 3.44, 11.60, 11.96, 1.62, 1.76, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.005)
-    make_box("Esports_DisplayKB2", 3.41, 3.44, 11.98, 12.34, 1.40, 1.54, "cognac_leather", "05_Furniture_Soft_Decor", bevel=0.005)
+    make_box("Esports_Pegboard", 3.385, 3.415, 11.40, 12.42, 1.24, 1.96, "black_walnut", "04_Millwork_Walnut_Stone", bevel=0.006)
+    make_box("Esports_DispKB1", 3.415, 3.445, 11.55, 11.92, 1.64, 1.78, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.005)
+    make_box("Esports_DispKB2", 3.415, 3.445, 11.96, 12.33, 1.40, 1.54, "cognac_leather", "05_Furniture_Soft_Decor", bevel=0.005)
 
-    # 2) L-Shaped Cantilevered Floating Black Walnut Desk (West run + North window return)
-    make_box("Esports_LDesk_West", 3.36, 4.08, 11.15, 14.60, 0.72, 0.77, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2, bevel=0.008)
-    make_box("Esports_LDesk_North", 4.08, 5.55, 13.92, 14.60, 0.72, 0.77, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2, bevel=0.008)
-    make_box("Esports_LDesk_DrawerUnit", 3.40, 4.04, 11.18, 11.68, 0.12, 0.72, "black_walnut", "04_Millwork_Walnut_Stone", bevel=0.006)
-    make_box("Esports_DeskRearLED_W", 3.36, 3.40, 11.20, 14.55, 0.77, 0.79, "led_2700k", "04_Millwork_Walnut_Stone")
-    make_box("Esports_DeskRearLED_N", 4.08, 5.50, 14.56, 14.60, 0.77, 0.79, "led_2700k", "04_Millwork_Walnut_Stone")
+    # 2) L-Shaped Cantilevered Floating Black Walnut Desk + Rear Wall-Wash LED
+    make_box("Esports_LDesk_West", 3.36, 4.10, 11.12, 14.60, 0.72, 0.77, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1, bevel=0.010)
+    make_box("Esports_LDesk_North", 4.10, 5.56, 13.90, 14.60, 0.72, 0.77, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1, bevel=0.010)
+    make_box("Esports_LDesk_Drawers", 3.40, 4.06, 11.15, 11.68, 0.14, 0.72, "black_walnut", "04_Millwork_Walnut_Stone", bevel=0.008)
+    make_box("Esports_DeskLED_W", 3.36, 3.40, 11.18, 14.55, 0.77, 0.79, "led_2700k", "04_Millwork_Walnut_Stone")
+    make_box("Esports_DeskLED_N", 4.10, 5.52, 14.56, 14.60, 0.77, 0.79, "led_2700k", "04_Millwork_Walnut_Stone")
 
-    # 3) 49-Inch 32:9 Curved Super-Ultrawide Gaming Monitor + Keyboard + White Glass Water-Cooled PC Tower
-    mc_x, mc_y = 4.35, 12.82
-    r_mon = 0.85
-    for mi in range(10):
-        a0 = math.pi - 0.62 + (1.24 * mi) / 10.0
-        a1 = math.pi - 0.62 + (1.24 * (mi + 1)) / 10.0
-        p0 = (mc_x + r_mon * math.cos(a0), mc_y + r_mon * math.sin(a0))
-        p1 = (mc_x + r_mon * math.cos(a1), mc_y + r_mon * math.sin(a1))
-        slen = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
-        sang = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
-        bm = bmesh.new()
-        bmesh.ops.create_cube(bm, size=1.0)
-        bmesh.ops.scale(bm, vec=(slen + 0.002, 0.025, 0.36), verts=bm.verts)
-        mesh = bpy.data.meshes.new(f"Esports_49Ultrawide_{mi}")
-        bm.to_mesh(mesh)
-        bm.free()
-        mobj = bpy.data.objects.new(f"Esports_49Ultrawide_{mi}", mesh)
-        mobj.location = ((p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5, 1.12)
-        mobj.rotation_euler = (0.0, 0.0, sang)
-        link_obj(mobj, "05_Furniture_Soft_Decor")
-        bpy.context.view_layer.update()
-        assign_mat(mobj, "monitor_screen", uv_scale=1.0)
+    # 3) 49-Inch 32:9 Curved OLED Ultrawide Monitor (with fitted wallpaper!) + Studio Speakers + Water-Cooled Glass PC
+    mc_x, mc_y, r_mon = 4.36, 12.82, 0.86
+    bm_m = bmesh.new()
+    uv_m = bm_m.loops.layers.uv.new("UVMap")
+    n_mseg = 14
+    cols_b, cols_t = [], []
+    for mi in range(n_mseg + 1):
+        u = mi / n_mseg
+        ang = math.pi - 0.62 + 1.24 * u
+        px = mc_x + r_mon * math.cos(ang)
+        py = mc_y + r_mon * math.sin(ang)
+        cols_b.append(bm_m.verts.new((px, py, 0.94)))
+        cols_t.append(bm_m.verts.new((px, py, 1.31)))
+    for mi in range(n_mseg):
+        f = bm_m.faces.new([cols_b[mi], cols_b[mi + 1], cols_t[mi + 1], cols_t[mi]])
+        u0, u1 = mi / n_mseg, (mi + 1) / n_mseg
+        for loop, uv in zip(f.loops, [(u0, 0), (u1, 0), (u1, 1), (u0, 1)]):
+            loop[uv_m].uv = uv
+    mmesh = bpy.data.meshes.new("Esports_49OLED_Screen")
+    bm_m.to_mesh(mmesh)
+    bm_m.free()
+    for p in mmesh.polygons:
+        p.use_smooth = True
+    mobj = bpy.data.objects.new("Esports_49OLED_Screen", mmesh)
+    link_obj(mobj, "05_Furniture_Soft_Decor")
+    assign_mat(mobj, "monitor_screen", skip_uv=True)
 
-    make_cylinder("Esports_MonitorArm", (3.46, 12.82, 0.94), 0.022, 0.36, "dark_bronze_frame", "05_Furniture_Soft_Decor", segments=14)
-    make_box("Esports_DeskMat", 3.60, 4.02, 12.35, 13.30, 0.77, 0.775, "dark_bronze_frame", "05_Furniture_Soft_Decor")
-    make_box("Esports_Keyboard", 3.72, 3.88, 12.58, 12.96, 0.775, 0.795, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.004)
-    # White Panoramic Tempered-Glass Water-Cooled PC ("海景房主机") on North return
-    make_box("Esports_PC_WhiteChassis", 4.18, 4.44, 14.08, 14.52, 0.77, 1.24, "matte_ceramic", "05_Furniture_Soft_Decor", bevel=0.006)
-    make_box("Esports_PC_GlassSide", 4.44, 4.46, 14.10, 14.50, 0.79, 1.22, "river_glass", "03_Windows_Doors_Glass")
-    make_cylinder("Esports_PC_WaterBlockGlow", (4.32, 14.32, 1.04), 0.048, 0.03, "led_2700k", "05_Furniture_Soft_Decor", segments=20, rot_euler=(0, math.pi * 0.5, 0))
+    make_cylinder("Esports_MonitorArm", (3.46, 12.82, 0.92), 0.022, 0.34, "dark_bronze_frame", "05_Furniture_Soft_Decor", segments=14)
+    # Dual Genelec-style desktop studio monitor speakers
+    for sy_spk in (12.12, 13.52):
+        make_box(f"Esports_StudioSpk_{sy_spk:.2f}", 3.52, 3.68, sy_spk - 0.08, sy_spk + 0.08, 0.80, 1.04, "dark_bronze_frame", "05_Furniture_Soft_Decor", bevel=0.025)
+    make_box("Esports_LeatherDeskPad", 3.60, 4.04, 12.30, 13.34, 0.77, 0.776, "cognac_leather", "05_Furniture_Soft_Decor")
+    make_box("Esports_CustomKB", 3.72, 3.88, 12.56, 12.96, 0.776, 0.798, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.005)
+    make_cylinder("Esports_Mouse", (3.80, 13.12, 0.788), 0.032, 0.026, "matte_ceramic", "05_Furniture_Soft_Decor", segments=16)
 
-    # Cream leather & dark walnut ergonomic chair
-    make_cylinder("Esports_ChairBase", (4.42, 12.82, 0.06), 0.28, 0.08, "antique_bronze", "05_Furniture_Soft_Decor", segments=5)
-    make_cylinder("Esports_ChairStem", (4.42, 12.82, 0.24), 0.026, 0.32, "dark_bronze_frame", "05_Furniture_Soft_Decor", segments=14)
-    make_box("Esports_ChairSeat", 4.16, 4.66, 12.56, 13.08, 0.42, 0.50, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.035)
-    make_box("Esports_ChairBack", 4.58, 4.70, 12.58, 13.06, 0.48, 1.18, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.035)
-    make_box("Esports_ChairWalnutShell", 4.66, 4.73, 12.60, 13.04, 0.50, 1.14, "black_walnut", "05_Furniture_Soft_Decor", bevel=0.025)
+    # Detailed Panoramic White Tempered-Glass Water-Cooled PC ("海景房水冷主机")
+    make_box("Esports_PC_RearFrame", 4.16, 4.24, 14.06, 14.52, 0.77, 1.25, "matte_ceramic", "05_Furniture_Soft_Decor", bevel=0.005)
+    make_box("Esports_PC_TopRad", 4.16, 4.46, 14.06, 14.52, 1.20, 1.25, "matte_ceramic", "05_Furniture_Soft_Decor", bevel=0.005)
+    make_box("Esports_PC_BotPSU", 4.16, 4.46, 14.06, 14.52, 0.77, 0.84, "matte_ceramic", "05_Furniture_Soft_Decor", bevel=0.005)
+    make_box("Esports_PC_GPU", 4.26, 4.38, 14.14, 14.44, 0.86, 0.98, "dark_bronze_frame", "05_Furniture_Soft_Decor", bevel=0.006)
+    make_cylinder("Esports_PC_AIOGlow", (4.26, 14.32, 1.08), 0.045, 0.035, "led_2700k", "05_Furniture_Soft_Decor", segments=24, rot_euler=(0, math.pi * 0.5, 0))
+    for rf in range(3):
+        make_cylinder(f"Esports_PC_FanGlow_{rf}", (4.22, 14.15 + rf * 0.14, 1.04), 0.052, 0.015, "alabaster_glow", "05_Furniture_Soft_Decor", segments=20, rot_euler=(0, math.pi * 0.5, 0))
+    make_box("Esports_PC_GlassFront", 4.445, 4.465, 14.07, 14.51, 0.84, 1.20, "river_glass", "03_Windows_Doors_Glass")
+    make_box("Esports_PC_GlassSide", 4.24, 4.45, 14.055, 14.072, 0.84, 1.20, "river_glass", "03_Windows_Doors_Glass")
 
-    # 4) East Tall Black Walnut & Smoked-Glass Bookcase / Collectible Cabinet + Reading Chair
-    make_box("Esports_EastBookcase", 5.68, 6.10, 12.30, 14.60, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2)
+    # Sculpted Walnut-Back Cream Leather Ergonomic Chair
+    make_contact_ao("Esports_Chair", 4.14, 4.74, 12.52, 13.12, pad=0.10)
+    for si in range(5):
+        sa = si * (2.0 * math.pi / 5.0)
+        make_curved_tube(f"Esports_ChairLeg_{si}", [(4.42, 12.82, 0.09, 0.018), (4.42 + math.cos(sa) * 0.28, 12.82 + math.sin(sa) * 0.28, 0.02, 0.012)], "antique_bronze", "05_Furniture_Soft_Decor", radial_segs=8)
+    make_cylinder("Esports_ChairGas", (4.42, 12.82, 0.24), 0.024, 0.30, "dark_bronze_frame", "05_Furniture_Soft_Decor", segments=14)
+    make_box("Esports_ChairSeat", 4.16, 4.66, 12.56, 13.08, 0.42, 0.50, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.038)
+    make_box("Esports_ChairBack", 4.58, 4.70, 12.58, 13.06, 0.48, 1.20, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.04)
+    make_box("Esports_ChairWalnutBack", 4.66, 4.73, 12.60, 13.04, 0.50, 1.15, "black_walnut", "05_Furniture_Soft_Decor", bevel=0.03)
+
+    # East Tall Smoked-Glass Bookcase + Curved Bouclé Reading Chair + Strelitzia Plant
+    make_box("Esports_EastBookcase", 5.68, 6.10, 12.35, 14.60, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
     for bs in range(4):
         bz = 0.62 + bs * 0.48
-        make_box(f"Esports_BookShelf_{bs}", 5.71, 6.06, 12.35, 14.55, bz, bz + 0.025, "black_walnut", "04_Millwork_Walnut_Stone")
-        make_box(f"Esports_BookLED_{bs}", 5.73, 5.78, 12.40, 14.50, bz + 0.025, bz + 0.04, "led_2700k", "04_Millwork_Walnut_Stone")
-    make_box("Esports_BookGlassDoor", 5.66, 5.685, 12.32, 14.58, 0.08, 2.68, "smoked_glass", "03_Windows_Doors_Glass")
-    # Cozy arched bouclé reading chair & olive plant
-    make_box("Esports_ReadChairSeat", 5.18, 5.78, 11.72, 12.26, 0.14, 0.40, "cream_boucle", "05_Furniture_Soft_Decor", bevel=0.05)
-    make_box("Esports_ReadChairBack", 5.62, 5.84, 11.72, 12.26, 0.38, 0.76, "cream_boucle", "05_Furniture_Soft_Decor", bevel=0.05)
-    build_olive_tree("Tree_Esports_North", 5.32, 13.55, scale=0.68)
+        make_box(f"Esports_BookShelf_{bs}", 5.71, 6.06, 12.40, 14.55, bz, bz + 0.025, "black_walnut", "04_Millwork_Walnut_Stone")
+        make_box(f"Esports_BookLED_{bs}", 5.73, 5.78, 12.45, 14.50, bz + 0.025, bz + 0.04, "led_2700k", "04_Millwork_Walnut_Stone")
+    make_box("Esports_BookGlass", 5.66, 5.685, 12.37, 14.58, 0.08, 2.68, "smoked_glass", "03_Windows_Doors_Glass")
+    make_tufted_camaleonda_cushion("Esports_ReadChairSeat", 5.15, 5.78, 11.68, 12.28, 0.10, 0.40, nx_tufts=2, ny_tufts=2)
+    make_tufted_camaleonda_cushion("Esports_ReadChairBack", 5.58, 5.84, 11.68, 12.28, 0.38, 0.78, nx_tufts=1, ny_tufts=2)
+    build_strelitzia_plant("Plant_Esports_Strelitzia", 5.26, 13.52, scale=0.78, seed=303)
 
 
-def build_master_suite_and_bedrooms():
-    """
-    - 24.2㎡ Master Bedroom (x = 2.00 .. 6.20, y = 0.10 .. 4.95) with floating King bed + bring-over mattress + fluted walnut/plaster backlit headboard (NO pendants!)
-    - 全敞开 L-Shaped Black Walnut & Smoked-Glass Walk-in Closet (x = 0.00 .. 4.65, y = 4.95 .. 6.95, ZERO dividing wall!)
-    - 8.5㎡ Master Bathroom (x = 0.00 .. 2.00, y = 0.10 .. 4.95): Oval freestanding tub + fluted walnut & Calacatta Viola double vanity + rain shower
-    - Secondary Bedroom A (14.4㎡) & Guest Bedroom B (11.5㎡) & Bathroom A (5.4㎡) & Public Bath (3.4㎡)
-    """
-    # --- 1) MASTER BEDROOM (24.2㎡) ---
-    make_box("Master_WoolRug", 2.48, 5.95, 1.02, 3.92, 0.003, 0.016, "wool_rug", "05_Furniture_Soft_Decor", uv_scale=0.9, bevel=0.005)
-    # East Headboard Feature Wall: Flanking fluted black walnut panels + backlit milky-white plaster center panel
-    make_box("Master_Headboard_WalnutS", 6.04, 6.12, 0.35, 1.38, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
-    make_box("Master_Headboard_WalnutN", 6.04, 6.12, 3.58, 4.65, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
-    for side_y in [0.42, 0.56, 0.70, 0.84, 0.98, 1.12, 1.26, 3.68, 3.82, 3.96, 4.10, 4.24, 4.38, 4.52]:
-        make_cylinder(f"Master_HBFlute_{side_y:.2f}", (6.03, side_y, 1.37), 0.032, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", segments=10, bevel=0.0)
-    make_box("Master_Headboard_LED", 6.05, 6.10, 1.36, 3.60, 1.12, 2.52, "led_2700k", "04_Millwork_Walnut_Stone")
-    make_box("Master_Headboard_Plaster", 5.99, 6.06, 1.32, 3.64, 1.08, 2.56, "milky_plaster", "04_Millwork_Walnut_Stone", uv_scale=1.6, bevel=0.015)
-    make_box("Master_Headboard_Cushion", 5.88, 6.02, 1.44, 3.52, 0.52, 1.16, "cream_boucle", "05_Furniture_Soft_Decor", uv_scale=0.55, bevel=0.04)
-
-    # Floating King Platform Bed + Bring-Over Mattress (自带主卧床垫!)
-    make_box("Master_Bed_RecessedBase", 4.10, 5.95, 1.60, 3.36, 0.016, 0.16, "dark_bronze_frame", "05_Furniture_Soft_Decor")
-    make_box("Master_Bed_UnderLED", 4.02, 5.96, 1.54, 3.42, 0.14, 0.165, "led_2700k", "05_Furniture_Soft_Decor")
-    make_box("Master_Bed_WalnutFrame", 3.82, 6.02, 1.40, 3.56, 0.165, 0.30, "black_walnut", "05_Furniture_Soft_Decor", uv_scale=1.1, bevel=0.02)
-    make_box("Master_BringOverMattress", 3.90, 5.90, 1.48, 3.48, 0.30, 0.54, "ivory_linen", "05_Furniture_Soft_Decor", uv_scale=0.8, bevel=0.045)
-    make_box("Master_Duvet", 3.86, 5.38, 1.45, 3.51, 0.48, 0.58, "ivory_linen", "05_Furniture_Soft_Decor", uv_scale=0.7, bevel=0.04)
-    make_box("Master_CognacThrow", 3.85, 4.45, 1.44, 3.52, 0.50, 0.595, "cognac_leather", "05_Furniture_Soft_Decor", uv_scale=0.6, bevel=0.025)
-    for py in (1.96, 3.00):
-        make_box(f"Master_PillowBack_{py:.1f}", 5.56, 5.86, py - 0.38, py + 0.38, 0.54, 0.72, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.045)
-        make_box(f"Master_PillowFront_{py:.1f}", 5.34, 5.60, py - 0.32, py + 0.32, 0.54, 0.68, "taupe_fabric", "05_Furniture_Soft_Decor", bevel=0.04)
-    # Two cantilevered floating walnut nightstands (NO pendant lights!)
-    make_box("Master_Nightstand_S", 5.55, 6.02, 0.78, 1.34, 0.34, 0.48, "black_walnut", "04_Millwork_Walnut_Stone", bevel=0.008)
-    make_box("Master_Nightstand_N", 5.55, 6.02, 3.62, 4.18, 0.34, 0.48, "black_walnut", "04_Millwork_Walnut_Stone", bevel=0.008)
-    # South Window Lounge Bench + Olive Tree
-    make_box("Master_WindowBench", 3.25, 4.95, 0.30, 0.76, 0.14, 0.42, "cream_boucle", "05_Furniture_Soft_Decor", bevel=0.04)
-    build_olive_tree("Tree_Master_South", 2.48, 0.65, scale=0.88)
-
-    # --- 2) OPEN WALK-IN CLOSET (全敞开 L 型黑胡桃木 + 茶色玻璃发光衣帽间, x = 0.08 .. 4.65, y = 4.95 .. 6.86) ---
-    # North full-height wardrobe wall (x = 0.10 .. 4.55, y = 6.26 .. 6.84)
-    make_box("Closet_NorthCarcass", 0.10, 4.55, 6.26, 6.84, 0.0, 2.75, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2)
-    for wi in range(5):
-        wx0 = 0.16 + wi * 0.87
-        wx1 = wx0 + 0.83
-        make_box(f"Closet_NorthLED_{wi}", wx0 + 0.02, wx0 + 0.05, 6.32, 6.38, 0.15, 2.62, "led_2700k", "04_Millwork_Walnut_Stone")
-        make_cylinder(f"Closet_HangRail_{wi}", ((wx0 + wx1) * 0.5, 6.55, 2.08), 0.014, 0.80, "antique_bronze", "04_Millwork_Walnut_Stone", segments=12, rot_euler=(0, math.pi * 0.5, 0))
-        make_box(f"Closet_Garments_{wi}", wx0 + 0.10, wx1 - 0.12, 6.36, 6.72, 1.18, 2.02, "ivory_linen" if wi % 2 == 0 else "taupe_fabric", "05_Furniture_Soft_Decor", bevel=0.02)
-        make_box(f"Closet_MidShelf_{wi}", wx0, wx1, 6.28, 6.82, 0.96, 0.99, "black_walnut", "04_Millwork_Walnut_Stone")
-        make_box(f"Closet_SmokedDoor_{wi}", wx0, wx1, 6.23, 6.255, 0.06, 2.68, "smoked_glass", "03_Windows_Doors_Glass")
-
-    # West closet wardrobe return + Calacatta Viola backlit dressing vanity (x = 0.10 .. 0.68, y = 5.00 .. 6.26)
-    make_box("Closet_WestVanityTop", 0.12, 0.66, 5.02, 6.22, 0.72, 0.78, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.5, bevel=0.008)
-    make_box("Closet_WestVanityDrawer", 0.12, 0.64, 5.02, 6.22, 0.60, 0.72, "black_walnut", "04_Millwork_Walnut_Stone", bevel=0.006)
-    make_cylinder("Closet_VanityMirrorGlow", (0.14, 5.62, 1.38), 0.38, 0.02, "led_2700k", "04_Millwork_Walnut_Stone", segments=36, rot_euler=(0, math.pi * 0.5, 0))
-    make_cylinder("Closet_VanityMirror", (0.16, 5.62, 1.38), 0.36, 0.02, "mirror", "04_Millwork_Walnut_Stone", segments=36, rot_euler=(0, math.pi * 0.5, 0))
-    make_cylinder("Closet_VanityStool", (0.86, 5.62, 0.23), 0.21, 0.46, "cream_boucle", "05_Furniture_Soft_Decor", segments=24, bevel=0.03)
-
-    # --- 3) 8.5㎡ MASTER BATHROOM (x = 0.00 .. 2.00, y = 0.10 .. 4.95) ---
-    # Sculptural Oval Freestanding Matte-White Stone Bathtub by South Window
+def make_hollow_oval_tub(name, cx, cy):
+    """Builds a true thin-rim hollowed ergonomic oval freestanding stone bathtub + warm spa water + walnut bath caddy!"""
     bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=48, radius1=0.38, radius2=0.43, depth=0.58)
-    bmesh.ops.scale(bm, vec=(1.95, 1.0, 1.0), verts=bm.verts)
-    mesh = bpy.data.meshes.new("MasterBath_FreestandingTub")
+    segs = 48
+    rings_def = [
+        # (z, rx, ry) from outer base -> outer rim -> inner rim -> inner basin floor!
+        (0.00, 0.70, 0.36),
+        (0.18, 0.77, 0.40),
+        (0.56, 0.84, 0.44),
+        (0.58, 0.83, 0.435),
+        (0.57, 0.78, 0.39),
+        (0.24, 0.68, 0.33),
+        (0.12, 0.58, 0.27),
+    ]
+    ring_verts = []
+    for (z, rx, ry) in rings_def:
+        rv = []
+        for i in range(segs):
+            ang = (2.0 * math.pi * i) / segs
+            rv.append(bm.verts.new((cx + rx * math.cos(ang), cy + ry * math.sin(ang), z)))
+        ring_verts.append(rv)
+
+    for r in range(len(ring_verts) - 1):
+        for i in range(segs):
+            j = (i + 1) % segs
+            bm.faces.new([ring_verts[r][i], ring_verts[r][j], ring_verts[r + 1][j], ring_verts[r + 1][i]])
+    bm.faces.new(list(reversed(ring_verts[0])))
+    bm.faces.new(ring_verts[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
     for p in mesh.polygons:
         p.use_smooth = True
-    tub = bpy.data.objects.new("MasterBath_FreestandingTub", mesh)
-    tub.location = (1.02, 0.82, 0.29)
+    tub = bpy.data.objects.new(name, mesh)
     link_obj(tub, "04_Millwork_Walnut_Stone")
     bpy.context.view_layer.update()
     assign_mat(tub, "matte_ceramic", uv_scale=1.0)
-    make_cylinder("MasterBath_TubFiller", (1.72, 0.82, 0.46), 0.022, 0.92, "antique_bronze", "04_Millwork_Walnut_Stone", segments=16)
 
-    # West Floating Fluted Black Walnut & Calacatta Viola Double Vanity + Halo Mirror
-    make_box("MasterBath_DoubleVanity_Cab", 0.12, 0.66, 1.75, 3.65, 0.32, 0.78, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1, bevel=0.008)
-    make_box("MasterBath_DoubleVanity_Viola", 0.12, 0.68, 1.74, 3.66, 0.78, 0.85, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.6, bevel=0.006)
-    make_box("MasterBath_DoubleVanity_LED", 0.14, 0.56, 1.80, 3.60, 0.29, 0.32, "led_2700k", "04_Millwork_Walnut_Stone")
-    make_box("MasterBath_MirrorHalo", 0.12, 0.14, 1.86, 3.54, 1.06, 2.06, "led_2700k", "04_Millwork_Walnut_Stone")
-    make_box("MasterBath_MirrorGlass", 0.14, 0.16, 1.90, 3.50, 1.10, 2.02, "mirror", "04_Millwork_Walnut_Stone")
+    # Translucent spa water surface inside the hollow cavity + walnut bath caddy tray!
+    bm_w = bmesh.new()
+    w_verts = [bm_w.verts.new((cx + 0.74 * math.cos(2 * math.pi * i / segs), cy + 0.36 * math.sin(2 * math.pi * i / segs), 0.44)) for i in range(segs)]
+    bm_w.faces.new(w_verts)
+    wmesh = bpy.data.meshes.new(f"{name}_SpaWater")
+    bm_w.to_mesh(wmesh)
+    bm_w.free()
+    wobj = bpy.data.objects.new(f"{name}_SpaWater", wmesh)
+    link_obj(wobj, "03_Windows_Doors_Glass")
+    bpy.context.view_layer.update()
+    assign_mat(wobj, "spa_water", uv_scale=1.0)
 
-    # East Walk-in Smoked-Glass Rain Shower & Wall-Hung Ceramic Toilet
-    make_box("MasterBath_ShowerGlass", 1.18, 1.205, 2.55, 3.75, 0.0, 2.45, "smoked_glass", "03_Windows_Doors_Glass")
-    make_cylinder("MasterBath_RainHead", (1.58, 3.25, 2.42), 0.16, 0.02, "antique_bronze", "04_Millwork_Walnut_Stone", segments=24)
-    make_box("MasterBath_WallToilet", 1.38, 1.90, 1.75, 2.14, 0.14, 0.43, "matte_ceramic", "04_Millwork_Walnut_Stone", bevel=0.04)
+    make_box(f"{name}_WalnutCaddy", cx - 0.12, cx + 0.12, cy - 0.44, cy + 0.44, 0.575, 0.60, "black_walnut", "05_Furniture_Soft_Decor", bevel=0.008)
+    make_contact_ao("MasterBath_Tub", cx - 0.75, cx + 0.75, cy - 0.38, cy + 0.38, pad=0.14)
 
-    # --- 4) SECONDARY BEDROOM A (14.4㎡, x = 6.20 .. 9.80, y = 0.10 .. 4.45) ---
-    make_box("BedA_WoolRug", 6.55, 9.35, 0.85, 3.25, 0.003, 0.015, "wool_rug", "05_Furniture_Soft_Decor", uv_scale=0.9)
-    make_box("BedA_HeadboardWall", 9.62, 9.70, 0.70, 3.40, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2)
-    make_box("BedA_HeadboardCushion", 9.48, 9.62, 1.15, 2.95, 0.48, 1.12, "cream_boucle", "05_Furniture_Soft_Decor", bevel=0.035)
+
+def build_master_suite_and_bedrooms():
+    # 1) 24.2㎡ Master Bedroom
+    make_box("Master_Rug_Border", 2.42, 5.96, 0.98, 3.96, 0.002, 0.015, "rug_border", "05_Furniture_Soft_Decor", uv_scale=0.9, bevel=0.005)
+    make_box("Master_Rug_Field", 2.52, 5.86, 1.08, 3.86, 0.003, 0.018, "wool_rug", "05_Furniture_Soft_Decor", uv_scale=0.85, bevel=0.005)
+
+    # Asymmetric Luxury Hotel Headboard Wall: Fluted Black Walnut + Roman Travertine + Backlit Plaster + Bronze Reading Sconces
+    make_box("Master_HB_WalnutS", 6.03, 6.12, 0.30, 1.38, 0.045, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
+    make_box("Master_HB_WalnutN", 6.03, 6.12, 3.58, 4.68, 0.045, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
+    for side_y in [0.40, 0.52, 0.64, 0.76, 0.88, 1.00, 1.12, 1.24, 3.68, 3.80, 3.92, 4.04, 4.16, 4.28, 4.40, 4.52]:
+        make_cylinder(f"Master_HBFlute_{side_y:.2f}", (6.02, side_y, 1.39), 0.028, 2.70, "black_walnut", "04_Millwork_Walnut_Stone", segments=10, bevel=0.0)
+    make_box("Master_HB_LED", 6.04, 6.10, 1.36, 3.60, 1.10, 2.56, "led_2700k", "04_Millwork_Walnut_Stone")
+    make_box("Master_HB_Travertine", 5.98, 6.05, 1.32, 3.64, 1.06, 2.60, "travertine", "04_Millwork_Walnut_Stone", uv_scale=1.5, bevel=0.015)
+    make_tufted_camaleonda_cushion("Master_HB_BouclePad", 5.86, 6.02, 1.44, 3.52, 0.50, 1.18, nx_tufts=1, ny_tufts=4)
+
+    # Floating King Bed + Bring-Over Mattress + Sculpted Soft Duvet + Alabaster Nightstand Lamps
+    make_contact_ao("Master_Bed", 3.82, 6.02, 1.40, 3.56, pad=0.18, z=0.019)
+    make_box("Master_Bed_Plinth", 4.12, 5.95, 1.62, 3.34, 0.018, 0.16, "dark_bronze_frame", "05_Furniture_Soft_Decor")
+    make_box("Master_Bed_UnderLED", 4.00, 5.96, 1.54, 3.42, 0.14, 0.165, "led_2700k", "05_Furniture_Soft_Decor")
+    make_box("Master_Bed_WalnutFrame", 3.82, 6.02, 1.40, 3.56, 0.165, 0.30, "black_walnut", "05_Furniture_Soft_Decor", uv_scale=1.1, bevel=0.022)
+    make_box("Master_BringOverMattress", 3.90, 5.90, 1.48, 3.48, 0.30, 0.53, "ivory_linen", "05_Furniture_Soft_Decor", uv_scale=0.8, bevel=0.05)
+    make_tufted_camaleonda_cushion("Master_SculptedDuvet", 3.85, 5.36, 1.44, 3.52, 0.45, 0.60, nx_tufts=2, ny_tufts=2, mat_key="ivory_linen")
+    make_box("Master_CashmereRunner", 3.84, 4.44, 1.43, 3.53, 0.50, 0.615, "taupe_cashmere", "05_Furniture_Soft_Decor", bevel=0.03)
+    for py in (1.96, 3.00):
+        make_tufted_camaleonda_cushion(f"Master_PillowB_{py:.1f}", 5.54, 5.86, py - 0.38, py + 0.38, 0.53, 0.74, nx_tufts=1, ny_tufts=1, mat_key="ivory_linen")
+        make_tufted_camaleonda_cushion(f"Master_PillowF_{py:.1f}", 5.30, 5.58, py - 0.30, py + 0.30, 0.53, 0.70, nx_tufts=1, ny_tufts=1, mat_key="cognac_leather")
+
+    for tag, ny0, ny1 in [("S", 0.76, 1.34), ("N", 3.62, 4.20)]:
+        make_box(f"Master_Nightstand_{tag}", 5.54, 6.02, ny0, ny1, 0.33, 0.47, "black_walnut", "04_Millwork_Walnut_Stone", bevel=0.008)
+        ny_mid = (ny0 + ny1) * 0.5
+        make_cylinder(f"Master_TableLamp_Base_{tag}", (5.78, ny_mid, 0.52), 0.045, 0.10, "antique_bronze", "05_Furniture_Soft_Decor", segments=20)
+        make_cylinder(f"Master_TableLamp_Glow_{tag}", (5.78, ny_mid, 0.63), 0.085, 0.14, "alabaster_glow", "05_Furniture_Soft_Decor", segments=24, bevel=0.02)
+
+    make_tufted_camaleonda_cushion("Master_WindowDaybed", 3.22, 4.98, 0.32, 0.78, 0.16, 0.43, nx_tufts=4, ny_tufts=1)
+    make_box("Master_DaybedBase", 3.30, 4.90, 0.36, 0.74, 0.02, 0.16, "black_walnut", "05_Furniture_Soft_Decor", bevel=0.008)
+    build_strelitzia_plant("Plant_Master_South", 2.46, 0.66, scale=0.92, seed=404)
+
+    # 2) Boutique Open L-Shaped Walk-in Closet (Poliform-style bronze-framed smoked glass + hanging coats + illuminated jewelry vanity)
+    make_box("Closet_NorthCarcass", 0.10, 4.55, 6.26, 6.84, 0.0, 2.75, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
+    for wi in range(5):
+        wx0 = 0.16 + wi * 0.87
+        wx1 = wx0 + 0.83
+        make_box(f"Closet_LED_{wi}", wx0 + 0.02, wx0 + 0.045, 6.32, 6.37, 0.14, 2.64, "led_2700k", "04_Millwork_Walnut_Stone")
+        make_cylinder(f"Closet_Rail_{wi}", ((wx0 + wx1) * 0.5, 6.55, 2.12), 0.013, 0.80, "antique_bronze", "04_Millwork_Walnut_Stone", segments=12, rot_euler=(0, math.pi * 0.5, 0))
+        # Individual hanging garments on hangers (instead of one solid block!)
+        for gi in range(6):
+            gx = wx0 + 0.12 + gi * 0.11
+            gmat = ["ivory_linen", "taupe_cashmere", "cognac_leather"][(wi + gi) % 3]
+            make_box(f"Closet_Coat_{wi}_{gi}", gx, gx + 0.075, 6.36, 6.72, 1.24 + (gi % 2) * 0.10, 2.06, gmat, "05_Furniture_Soft_Decor", bevel=0.018)
+        make_box(f"Closet_MidShelf_{wi}", wx0, wx1, 6.28, 6.82, 0.96, 0.99, "black_walnut", "04_Millwork_Walnut_Stone")
+        make_box(f"Closet_ShoeShelf_{wi}", wx0, wx1, 6.28, 6.82, 0.46, 0.49, "black_walnut", "04_Millwork_Walnut_Stone")
+        # Slim dark-bronze stile frame + smoked glass door
+        make_box(f"Closet_DoorStileL_{wi}", wx0, wx0 + 0.022, 6.225, 6.255, 0.05, 2.70, "dark_bronze_frame", "03_Windows_Doors_Glass")
+        make_box(f"Closet_DoorStileR_{wi}", wx1 - 0.022, wx1, 6.225, 6.255, 0.05, 2.70, "dark_bronze_frame", "03_Windows_Doors_Glass")
+        make_box(f"Closet_SmokedGlass_{wi}", wx0 + 0.022, wx1 - 0.022, 6.23, 6.25, 0.06, 2.69, "smoked_glass", "03_Windows_Doors_Glass")
+
+    make_box("Closet_WestVanityTop", 0.12, 0.66, 5.02, 6.22, 0.73, 0.78, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.4, bevel=0.008)
+    make_box("Closet_WestVanityDrawer", 0.12, 0.64, 5.02, 6.22, 0.61, 0.73, "black_walnut", "04_Millwork_Walnut_Stone", bevel=0.006)
+    make_cylinder("Closet_MirrorHalo", (0.14, 5.62, 1.38), 0.39, 0.018, "led_2700k", "04_Millwork_Walnut_Stone", segments=36, rot_euler=(0, math.pi * 0.5, 0))
+    make_cylinder("Closet_Mirror", (0.16, 5.62, 1.38), 0.37, 0.020, "mirror", "04_Millwork_Walnut_Stone", segments=36, rot_euler=(0, math.pi * 0.5, 0))
+    make_tufted_camaleonda_cushion("Closet_PoufStool", 0.68, 1.08, 5.42, 5.82, 0.04, 0.45, nx_tufts=2, ny_tufts=2)
+
+    # 3) 8.5㎡ Luxury Master Bathroom (Hollow Thin-Rim Oval Tub + Sunken Double Vanity + Walk-in Rain Shower)
+    make_hollow_oval_tub("MasterBath_HollowOvalTub", 1.02, 0.84)
+    make_curved_tube(
+        "MasterBath_FloorTubFiller",
+        [(1.82, 0.84, 0.0, 0.020), (1.82, 0.84, 0.74, 0.016), (1.72, 0.84, 0.80, 0.014), (1.65, 0.84, 0.70, 0.014)],
+        "antique_bronze",
+        "04_Millwork_Walnut_Stone",
+        radial_segs=10,
+    )
+    make_box("MasterBath_VanityCab", 0.12, 0.66, 1.74, 3.66, 0.32, 0.78, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1, bevel=0.008)
+    make_box("MasterBath_VanityViola", 0.12, 0.68, 1.73, 3.67, 0.78, 0.85, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.5, bevel=0.006)
+    for by in (2.22, 3.18):
+        make_box(f"MasterBath_BasinRecess_{by:.2f}", 0.24, 0.56, by - 0.24, by + 0.24, 0.82, 0.854, "matte_ceramic", "04_Millwork_Walnut_Stone", bevel=0.01)
+        make_curved_tube(f"MasterBath_Spout_{by:.2f}", [(0.13, by, 1.00, 0.013), (0.31, by, 1.00, 0.012), (0.34, by, 0.95, 0.011)], "antique_bronze", "04_Millwork_Walnut_Stone", radial_segs=8)
+    make_box("MasterBath_VanityLED", 0.14, 0.56, 1.80, 3.60, 0.29, 0.32, "led_2700k", "04_Millwork_Walnut_Stone")
+    make_box("MasterBath_MirrorHalo", 0.12, 0.14, 1.85, 3.55, 1.06, 2.08, "led_2700k", "04_Millwork_Walnut_Stone")
+    make_box("MasterBath_MirrorGlass", 0.14, 0.16, 1.89, 3.51, 1.10, 2.04, "mirror", "04_Millwork_Walnut_Stone")
+
+    make_box("MasterBath_ShowerFrameT", 1.18, 1.21, 2.55, 3.78, 2.43, 2.46, "dark_bronze_frame", "03_Windows_Doors_Glass")
+    make_box("MasterBath_ShowerGlass", 1.185, 1.205, 2.55, 3.78, 0.0, 2.43, "smoked_glass", "03_Windows_Doors_Glass")
+    make_cylinder("MasterBath_RainHead", (1.60, 3.25, 2.42), 0.16, 0.018, "antique_bronze", "04_Millwork_Walnut_Stone", segments=28)
+    make_cylinder("MasterBath_RainRiser", (1.88, 3.25, 1.72), 0.012, 1.40, "antique_bronze", "04_Millwork_Walnut_Stone", segments=12)
+    make_box("MasterBath_LinearDrain", 1.78, 1.86, 2.65, 3.68, 0.002, 0.006, "antique_bronze", "04_Millwork_Walnut_Stone")
+    make_box("MasterBath_WallToilet", 1.38, 1.90, 1.76, 2.14, 0.15, 0.43, "matte_ceramic", "04_Millwork_Walnut_Stone", bevel=0.05)
+
+    # 4) Secondary Bedroom A (14.4㎡) & Guest Bedroom B (11.5㎡) & Bath A / Public Bath
+    # Bedroom A
+    make_box("BedA_RugBorder", 6.52, 9.38, 0.82, 3.28, 0.002, 0.014, "rug_border", "05_Furniture_Soft_Decor")
+    make_box("BedA_Rug", 6.60, 9.30, 0.90, 3.20, 0.003, 0.017, "wool_rug", "05_Furniture_Soft_Decor", uv_scale=0.85)
+    make_box("BedA_HBWall", 9.60, 9.70, 0.65, 3.45, 0.045, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
+    make_tufted_camaleonda_cushion("BedA_HBPad", 9.46, 9.60, 1.15, 2.95, 0.48, 1.14, nx_tufts=1, ny_tufts=3)
+    make_contact_ao("BedA_Bed", 7.48, 9.60, 1.15, 2.95, pad=0.15, z=0.018)
     make_box("BedA_UnderLED", 7.62, 9.56, 1.24, 2.86, 0.14, 0.17, "led_2700k", "05_Furniture_Soft_Decor")
     make_box("BedA_Frame", 7.48, 9.60, 1.15, 2.95, 0.17, 0.30, "black_walnut", "05_Furniture_Soft_Decor", bevel=0.02)
-    make_box("BedA_Mattress", 7.55, 9.50, 1.20, 2.90, 0.30, 0.52, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.04)
-    make_box("BedA_Throw", 7.52, 8.15, 1.18, 2.92, 0.46, 0.55, "taupe_fabric", "05_Furniture_Soft_Decor", bevel=0.025)
-    make_box("BedA_Wardrobe", 6.28, 6.86, 0.45, 3.25, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2)
+    make_tufted_camaleonda_cushion("BedA_Duvet", 7.52, 9.10, 1.18, 2.92, 0.30, 0.56, nx_tufts=2, ny_tufts=2, mat_key="ivory_linen")
+    make_box("BedA_Runner", 7.50, 8.12, 1.16, 2.94, 0.48, 0.58, "taupe_cashmere", "05_Furniture_Soft_Decor", bevel=0.025)
+    make_tufted_camaleonda_cushion("BedA_Pillow1", 9.18, 9.46, 1.35, 1.98, 0.50, 0.68, nx_tufts=1, ny_tufts=1, mat_key="ivory_linen")
+    make_tufted_camaleonda_cushion("BedA_Pillow2", 9.18, 9.46, 2.12, 2.75, 0.50, 0.68, nx_tufts=1, ny_tufts=1, mat_key="ivory_linen")
+    make_box("BedA_Wardrobe", 6.28, 6.86, 0.45, 3.25, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
+    make_cylinder("BedA_WardPull", (6.88, 1.85, 1.30), 0.010, 1.10, "antique_bronze", "04_Millwork_Walnut_Stone", segments=12)
 
-    # --- 5) GUEST BEDROOM B (11.5㎡, x = 8.00 .. 11.30, y = 10.55 .. 14.75) ---
-    make_box("BedB_WoolRug", 8.45, 10.95, 11.35, 13.75, 0.003, 0.015, "wool_rug", "05_Furniture_Soft_Decor", uv_scale=0.9)
-    make_box("BedB_HeadboardWall", 11.14, 11.22, 11.20, 13.95, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2)
-    make_box("BedB_HeadboardCushion", 11.00, 11.14, 11.72, 13.48, 0.48, 1.12, "cream_boucle", "05_Furniture_Soft_Decor", bevel=0.035)
+    # Bedroom B
+    make_box("BedB_RugBorder", 8.42, 10.98, 11.32, 13.78, 0.002, 0.014, "rug_border", "05_Furniture_Soft_Decor")
+    make_box("BedB_Rug", 8.50, 10.90, 11.40, 13.70, 0.003, 0.017, "wool_rug", "05_Furniture_Soft_Decor", uv_scale=0.85)
+    make_box("BedB_HBWall", 11.12, 11.22, 11.20, 13.95, 0.045, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
+    make_tufted_camaleonda_cushion("BedB_HBPad", 10.98, 11.12, 11.72, 13.48, 0.48, 1.14, nx_tufts=1, ny_tufts=3)
+    make_contact_ao("BedB_Bed", 9.08, 11.12, 11.72, 13.48, pad=0.15, z=0.018)
     make_box("BedB_UnderLED", 9.22, 11.08, 11.80, 13.40, 0.14, 0.17, "led_2700k", "05_Furniture_Soft_Decor")
     make_box("BedB_Frame", 9.08, 11.12, 11.72, 13.48, 0.17, 0.30, "black_walnut", "05_Furniture_Soft_Decor", bevel=0.02)
-    make_box("BedB_Mattress", 9.15, 11.02, 11.77, 13.43, 0.30, 0.52, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.04)
-    make_box("BedB_Wardrobe", 8.85, 11.18, 10.63, 11.18, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.2)
+    make_tufted_camaleonda_cushion("BedB_Duvet", 9.12, 10.62, 11.75, 13.45, 0.30, 0.56, nx_tufts=2, ny_tufts=2, mat_key="ivory_linen")
+    make_box("BedB_Runner", 9.10, 9.68, 11.73, 13.47, 0.48, 0.58, "cognac_leather", "05_Furniture_Soft_Decor", bevel=0.025)
+    make_tufted_camaleonda_cushion("BedB_Pillow1", 10.70, 10.98, 11.90, 12.52, 0.50, 0.68, nx_tufts=1, ny_tufts=1, mat_key="ivory_linen")
+    make_tufted_camaleonda_cushion("BedB_Pillow2", 10.70, 10.98, 12.68, 13.30, 0.50, 0.68, nx_tufts=1, ny_tufts=1, mat_key="ivory_linen")
+    make_box("BedB_Wardrobe", 8.85, 11.18, 10.63, 11.18, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
 
-    # --- 6) BATHROOM A (5.4㎡) & NORTH PUBLIC BATH (3.4㎡) ---
-    # Bathroom A (x = 8.00 .. 9.80, y = 4.45 .. 7.35)
+    # Bathroom A & Public Bath
     make_box("BathA_VanityCab", 9.18, 9.70, 4.65, 5.75, 0.32, 0.78, "black_walnut", "04_Millwork_Walnut_Stone", bevel=0.008)
     make_box("BathA_VanityTop", 9.16, 9.70, 4.64, 5.76, 0.78, 0.84, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.4)
-    make_box("BathA_Mirror", 9.67, 9.70, 4.72, 5.68, 1.08, 1.98, "mirror", "04_Millwork_Walnut_Stone")
+    make_box("BathA_MirrorHalo", 9.66, 9.68, 4.70, 5.70, 1.06, 2.00, "led_2700k", "04_Millwork_Walnut_Stone")
+    make_box("BathA_Mirror", 9.64, 9.66, 4.73, 5.67, 1.09, 1.97, "mirror", "04_Millwork_Walnut_Stone")
     make_box("BathA_ShowerGlass", 8.08, 9.70, 6.38, 6.405, 0.0, 2.40, "smoked_glass", "03_Windows_Doors_Glass")
-    make_box("BathA_Toilet", 9.18, 9.70, 5.88, 6.26, 0.14, 0.43, "matte_ceramic", "04_Millwork_Walnut_Stone", bevel=0.035)
+    make_cylinder("BathA_RainHead", (8.90, 6.88, 2.40), 0.14, 0.018, "antique_bronze", "04_Millwork_Walnut_Stone", segments=24)
+    make_box("BathA_Toilet", 9.18, 9.70, 5.88, 6.26, 0.15, 0.43, "matte_ceramic", "04_Millwork_Walnut_Stone", bevel=0.045)
 
-    # Public Bath (x = 6.20 .. 8.00, y = 12.45 .. 14.75)
     make_box("PubBath_VanityCab", 6.28, 6.78, 12.68, 13.55, 0.32, 0.78, "black_walnut", "04_Millwork_Walnut_Stone", bevel=0.008)
     make_box("PubBath_VanityTop", 6.28, 6.80, 12.67, 13.56, 0.78, 0.84, "calacatta_viola", "04_Millwork_Walnut_Stone", uv_scale=1.4)
     make_box("PubBath_ShowerGlass", 6.28, 7.92, 13.95, 13.975, 0.0, 2.40, "smoked_glass", "03_Windows_Doors_Glass")
-    make_box("PubBath_Toilet", 7.40, 7.92, 13.15, 13.52, 0.14, 0.43, "matte_ceramic", "04_Millwork_Walnut_Stone", bevel=0.035)
+    make_cylinder("PubBath_RainHead", (7.10, 14.35, 2.40), 0.14, 0.018, "antique_bronze", "04_Millwork_Walnut_Stone", segments=24)
+    make_box("PubBath_Toilet", 7.40, 7.92, 13.15, 13.52, 0.15, 0.43, "matte_ceramic", "04_Millwork_Walnut_Stone", bevel=0.045)
 
 
 # ==============================================================================
-# 7. SCULPTED NO-MAIN-LIGHT CEILINGS + 2700K COVES + PROJECTOR + BOSE 950
-#    (All prefixed `Ceiling_` in `07_Ceilings_LED_AV` for 1-click Cutaway Toggle!)
+# 10. DESIGNER NO-MAIN-LIGHT CEILINGS: MAGNETIC TRACKS, PINHOLES, AC SLOTS & AV
 # ==============================================================================
 def build_ceilings_and_av():
     def make_cove_room_ceiling(tag, x0, x1, y0, y1, margin=0.45):
-        """Creates perimeter dropped ceiling soffit + recessed inner plaster deck + 2700K glowing linear LED cove!"""
-        # Upper full deck at z = 2.84..2.92
-        make_box(f"Ceiling_Deck_{tag}", x0, x1, y0, y1, 2.84, 2.91, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.2)
-        # Dropped perimeter soffit frames (z = 2.71..2.84)
-        make_box(f"Ceiling_SoffitS_{tag}", x0, x1, y0, y0 + margin, 2.71, 2.84, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.2)
-        make_box(f"Ceiling_SoffitN_{tag}", x0, x1, y1 - margin, y1, 2.71, 2.84, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.2)
-        make_box(f"Ceiling_SoffitW_{tag}", x0, x0 + margin, y0 + margin, y1 - margin, 2.71, 2.84, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.2)
-        make_box(f"Ceiling_SoffitE_{tag}", x1 - margin, x1, y0 + margin, y1 - margin, 2.71, 2.84, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.2)
-        # Recessed 2700K warm LED cove perimeter strips!
+        make_box(f"Ceiling_Deck_{tag}", x0, x1, y0, y1, 2.84, 2.91, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
+        make_box(f"Ceiling_SoffitS_{tag}", x0, x1, y0, y0 + margin, 2.71, 2.84, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
+        make_box(f"Ceiling_SoffitN_{tag}", x0, x1, y1 - margin, y1, 2.71, 2.84, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
+        make_box(f"Ceiling_SoffitW_{tag}", x0, x0 + margin, y0 + margin, y1 - margin, 2.71, 2.84, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
+        make_box(f"Ceiling_SoffitE_{tag}", x1 - margin, x1, y0 + margin, y1 - margin, 2.71, 2.84, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
         t = 0.035
         make_box(f"Ceiling_LED_S_{tag}", x0 + margin, x1 - margin, y0 + margin, y0 + margin + t, 2.74, 2.78, "led_2700k", "07_Ceilings_LED_AV")
         make_box(f"Ceiling_LED_N_{tag}", x0 + margin, x1 - margin, y1 - margin - t, y1 - margin, 2.74, 2.78, "led_2700k", "07_Ceilings_LED_AV")
         make_box(f"Ceiling_LED_W_{tag}", x0 + margin, x0 + margin + t, y0 + margin, y1 - margin, 2.74, 2.78, "led_2700k", "07_Ceilings_LED_AV")
         make_box(f"Ceiling_LED_E_{tag}", x1 - margin - t, x1 - margin, y0 + margin, y1 - margin, 2.74, 2.78, "led_2700k", "07_Ceilings_LED_AV")
 
-    # Living Room Cinema Ceiling + Curved SE Deck
     make_cove_room_ceiling("Living", 9.85, 16.65, 0.05, 6.80, margin=0.58)
-    # Dining Room Circular Sculpted Cove Ceiling (ZERO chandelier, r_outer=1.65 cleanly separated from y=6.80!)
-    make_box("Ceiling_Deck_Dining", 9.85, 16.65, 6.80, 10.55, 2.84, 2.91, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.2)
+    make_box("Ceiling_Deck_Dining", 9.85, 16.65, 6.80, 10.55, 2.84, 2.91, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
     make_ring_annulus("Ceiling_Dining_RoundCoveLED", 13.15, 8.55, 2.75, 2.81, 1.34, 1.29, "led_2700k", "07_Ceilings_LED_AV", segments=48)
     make_ring_annulus("Ceiling_Dining_RoundSoffit", 13.15, 8.55, 2.73, 2.84, 1.66, 1.34, "milky_plaster", "07_Ceilings_LED_AV", segments=48)
 
-    # 1.8m Four-Bevel Crossroads Octagonal Cove Ceiling
-    make_box("Ceiling_Deck_FoyerCorridor", 3.22, 9.85, 4.45, 12.45, 2.84, 2.91, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.2)
+    make_box("Ceiling_Deck_FoyerCorridor", 3.22, 9.85, 4.45, 12.45, 2.84, 2.91, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
     make_ring_annulus("Ceiling_Crossroads_OctagonLED", 7.10, 9.65, 2.74, 2.80, 0.68, 0.63, "led_2700k", "07_Ceilings_LED_AV", segments=8, rot_offset=math.pi / 8)
 
-    # Kitchen, Master Suite, Esports Study, Bedrooms & Baths
     make_cove_room_ceiling("Kitchen", 11.32, 16.65, 10.55, 14.70, margin=0.42)
     make_cove_room_ceiling("MasterBed", 2.02, 6.18, 0.12, 4.95, margin=0.45)
     make_cove_room_ceiling("MasterClosetBath", 0.02, 4.65, 4.95, 6.92, margin=0.32)
     make_box("Ceiling_Deck_MasterBath", 0.02, 2.02, 0.12, 4.95, 2.76, 2.90, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
-    make_cove_room_ceiling("Esports", 3.22, 6.18, 10.55, 14.72, margin=0.38)
+    make_cove_room_ceiling("Esports", 3.22, 5.74, 11.02, 14.72, margin=0.34)
     make_cove_room_ceiling("BedroomA", 6.22, 9.80, 0.12, 4.45, margin=0.40)
-    make_cove_room_ceiling("BedroomB", 8.02, 11.30, 10.55, 14.72, margin=0.40)
+    make_cove_room_ceiling("BedroomB", 8.46, 11.30, 11.02, 14.72, margin=0.36)
     make_box("Ceiling_Deck_NorthBath", 6.20, 8.02, 12.45, 14.72, 2.76, 2.90, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
 
-    # --- 自带设备：客厅顶部 4K 投影仪 + 4 只嵌入式 Bose 950 吸顶音箱 ---
-    # White Ceiling-Mounted 4K Projector above Sofa aimed West at the 110" ALR Screen
-    px, py, pz = 14.55, 3.85, 2.66
-    make_cylinder("Ceiling_Projector_Mount", (px, py, 2.77), 0.032, 0.14, "matte_ceramic", "07_Ceilings_LED_AV", segments=16)
-    make_box("Ceiling_Projector_Body", px - 0.21, px + 0.21, py - 0.19, py + 0.19, pz - 0.07, pz + 0.07, "matte_ceramic", "07_Ceilings_LED_AV", bevel=0.025)
-    make_cylinder("Ceiling_Projector_Lens", (px - 0.215, py, pz), 0.045, 0.03, "appliance_black_glass", "07_Ceilings_LED_AV", segments=24, rot_euler=(0, math.pi * 0.5, 0))
+    # Trimless Matte-Black Recessed Magnetic Light Tracks + Flood/Grille LED Bars (专业无主灯预埋磁吸轨道!)
+    tracks = [
+        ("Living_WestTrack", 11.45, 11.49, 1.85, 5.75),
+        ("Living_EastTrack", 14.92, 14.96, 1.85, 5.75),
+        ("Kitchen_IslandTrack", 12.60, 15.20, 11.88, 11.92),
+        ("Corridor_Track", 7.08, 7.12, 5.20, 8.40),
+        ("Master_Track", 3.65, 3.69, 1.25, 3.75),
+    ]
+    for (tname, tx0, tx1, ty0, ty1) in tracks:
+        make_box(f"Ceiling_MagTrack_{tname}", tx0, tx1, ty0, ty1, 2.832, 2.845, "dark_bronze_frame", "07_Ceilings_LED_AV")
+        # Inset glowing linear magnetic grille light module in the middle of each track
+        mx0 = tx0 + (tx1 - tx0) * 0.25 if (tx1 - tx0) > 0.2 else tx0 + 0.008
+        mx1 = tx1 - (tx1 - tx0) * 0.25 if (tx1 - tx0) > 0.2 else tx1 - 0.008
+        my0 = ty0 + (ty1 - ty0) * 0.28 if (ty1 - ty0) > 0.2 else ty0 + 0.008
+        my1 = ty1 - (ty1 - ty0) * 0.28 if (ty1 - ty0) > 0.2 else ty1 - 0.008
+        make_box(f"Ceiling_MagLED_{tname}", mx0, mx1, my0, my1, 2.829, 2.835, "led_2700k", "07_Ceilings_LED_AV")
 
-    # 4 Flush Architectural Bose 950 Ceiling Speakers surrounding the Cinema Zone
+    # Ultra-slim Central-AC Linear Slot Diffusers (全屋中央空调极简加长风口)
+    make_box("Ceiling_ACSlot_Living", 10.12, 10.18, 2.10, 5.50, 2.705, 2.715, "dark_bronze_frame", "07_Ceilings_LED_AV")
+    make_box("Ceiling_ACSlot_Dining", 10.12, 10.18, 7.20, 9.60, 2.832, 2.842, "dark_bronze_frame", "07_Ceilings_LED_AV")
+
+    # Deep Anti-Glare Black-Baffle Pinhole Downlights
+    for di, (dx, dy) in enumerate([
+        (10.85, 2.40), (10.85, 5.20), (13.15, 6.95), (13.15, 10.15),
+        (4.50, 9.65), (5.30, 9.65), (4.60, 12.60), (2.30, 5.80),
+    ]):
+        make_cylinder(f"Ceiling_PinholeRim_{di}", (dx, dy, 2.836), 0.038, 0.010, "dark_bronze_frame", "07_Ceilings_LED_AV", segments=18)
+        make_cylinder(f"Ceiling_PinholeGlow_{di}", (dx, dy, 2.833), 0.018, 0.008, "led_2700k", "07_Ceilings_LED_AV", segments=14)
+
+    # 自带设备：客厅顶部 4K 投影仪 + 4 只嵌入式 Bose 950 吸顶音箱
+    px, py, pz = 14.55, 3.85, 2.66
+    make_cylinder("Ceiling_Projector_Mount", (px, py, 2.77), 0.030, 0.14, "matte_ceramic", "07_Ceilings_LED_AV", segments=16)
+    make_box("Ceiling_Projector_Body", px - 0.21, px + 0.21, py - 0.19, py + 0.19, pz - 0.068, pz + 0.068, "matte_ceramic", "07_Ceilings_LED_AV", bevel=0.025)
+    make_cylinder("Ceiling_Projector_LensRing", (px - 0.212, py, pz), 0.050, 0.022, "antique_bronze", "07_Ceilings_LED_AV", segments=24, rot_euler=(0, math.pi * 0.5, 0))
+    make_cylinder("Ceiling_Projector_Lens", (px - 0.218, py, pz), 0.042, 0.022, "appliance_black_glass", "07_Ceilings_LED_AV", segments=24, rot_euler=(0, math.pi * 0.5, 0))
+
     for idx, (bx, by) in enumerate([(11.15, 2.35), (11.15, 5.35), (15.10, 2.35), (15.10, 5.35)], start=1):
-        make_cylinder(f"Ceiling_Bose950_Rim_{idx}", (bx, by, 2.835), 0.115, 0.015, "matte_ceramic", "07_Ceilings_LED_AV", segments=28)
+        make_cylinder(f"Ceiling_Bose950_Rim_{idx}", (bx, by, 2.835), 0.115, 0.014, "matte_ceramic", "07_Ceilings_LED_AV", segments=28)
         make_cylinder(f"Ceiling_Bose950_Grille_{idx}", (bx, by, 2.828), 0.095, 0.012, "dark_bronze_frame", "07_Ceilings_LED_AV", segments=28)
 
 
 # ==============================================================================
-# 8. ARCHITECTURAL LIGHTING & CAMERAS FOR BLENDER CYCLES/EEVEE VERIFICATION
+# 11. HIGH-CONTRAST ARCHITECTURAL LIGHTING & CAMERAS FOR CYCLES RENDERS
 # ==============================================================================
 def setup_lights_and_cameras():
-    # Warm golden-hour river daylight World + Sun
-    world = bpy.data.worlds.new("Xiangjiangwan_Daylight")
+    world = bpy.data.worlds.new("Xiangjiangwan_GalleryDusk")
     scene.world = world
     world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
     if bg:
-        bg.inputs["Color"].default_value = (0.94, 0.91, 0.86, 1.0)
-        bg.inputs["Strength"].default_value = 0.85
+        # Warm charcoal-taupe dusk ambient sky so renders have rich shadow depth & zero whiteout!
+        bg.inputs["Color"].default_value = (0.20, 0.17, 0.15, 1.0)
+        bg.inputs["Strength"].default_value = 0.75
 
+    # Low raking golden-hour afternoon river sunlight through East & Curved SE panoramic glass!
     sun_data = bpy.data.lights.new(name="Sun_RiverGoldenHour", type='SUN')
-    sun_data.energy = 3.2
-    sun_data.color = (1.0, 0.94, 0.84)
-    sun_data.angle = math.radians(4.5)
+    sun_data.energy = 3.4
+    sun_data.color = (1.0, 0.89, 0.73)
+    sun_data.angle = math.radians(3.5)
     sun_obj = bpy.data.objects.new(name="Sun_RiverGoldenHour", object_data=sun_data)
-    sun_obj.location = (22.0, -6.0, 16.0)
-    sun_obj.rotation_euler = (math.radians(52.0), math.radians(18.0), math.radians(-58.0))
+    sun_obj.location = (24.0, -7.0, 12.0)
+    sun_obj.rotation_euler = (math.radians(62.0), math.radians(20.0), math.radians(-56.0))
     link_obj(sun_obj, "08_Cameras_Lights")
 
-    # Warm 2700K interior area fills so every room glows naturally in Cycles interior renders
     room_lights = [
-        ("Area_Living", (13.10, 3.85, 2.55), 3.6, 160.0),
-        ("Area_Dining", (13.15, 8.55, 2.55), 2.8, 120.0),
-        ("Area_Crossroads", (7.10, 9.65, 2.55), 1.6, 65.0),
-        ("Area_Kitchen", (13.85, 12.25, 2.55), 2.4, 95.0),
-        ("Area_Esports", (4.70, 12.65, 2.55), 2.2, 75.0),
-        ("Area_Master", (4.10, 2.65, 2.55), 2.8, 110.0),
-        ("Area_Closet", (2.30, 5.85, 2.55), 1.8, 60.0),
-        ("Area_MasterBath", (1.00, 2.50, 2.55), 1.5, 55.0),
+        ("Area_Living", (13.05, 3.85, 2.52), 3.4, 95.0),
+        ("Area_Dining", (13.15, 8.55, 2.52), 2.6, 75.0),
+        ("Area_Crossroads", (7.10, 9.65, 2.48), 1.5, 45.0),
+        ("Area_Kitchen", (13.85, 12.25, 2.52), 2.4, 65.0),
+        ("Area_Esports", (4.70, 12.65, 2.50), 2.0, 52.0),
+        ("Area_Master", (4.10, 2.65, 2.52), 2.6, 72.0),
+        ("Area_Closet", (2.30, 5.85, 2.48), 1.8, 42.0),
+        ("Area_MasterBath", (1.00, 2.50, 2.48), 1.5, 38.0),
     ]
     for (lname, loc, sz, eng) in room_lights:
         ld = bpy.data.lights.new(name=lname, type='AREA')
         ld.shape = 'SQUARE'
         ld.size = sz
         ld.energy = eng
-        ld.color = (1.0, 0.90, 0.76)
+        ld.color = (1.0, 0.86, 0.66)
         lo = bpy.data.objects.new(name=lname, object_data=ld)
         lo.location = loc
         link_obj(lo, "08_Cameras_Lights")
@@ -1657,27 +2150,26 @@ def setup_lights_and_cameras():
         return co
 
     cams = {
-        "Cam_00_BirdsEye_Cutaway": add_cam("Cam_00_BirdsEye_Cutaway", (10.8, -6.2, 18.8), (8.65, 7.20, 0.6), lens=26.0),
-        "Cam_01_Living_110Cinema": add_cam("Cam_01_Living_110Cinema", (15.85, 1.55, 1.52), (10.20, 4.10, 1.25), lens=18.0),
-        "Cam_02_Crossroads_Foyer": add_cam("Cam_02_Crossroads_Foyer", (4.15, 9.65, 1.55), (9.50, 9.30, 1.30), lens=17.0),
-        "Cam_03_Dining_Fireplace_Glass": add_cam("Cam_03_Dining_Fireplace_Glass", (11.15, 9.80, 1.52), (15.40, 2.60, 1.15), lens=18.0),
-        "Cam_04_MasterSuite_OpenCloset": add_cam("Cam_04_MasterSuite_OpenCloset", (2.45, 0.95, 1.52), (4.60, 5.40, 1.15), lens=18.0),
-        "Cam_05_Esports_Study": add_cam("Cam_05_Esports_Study", (5.80, 11.05, 1.48), (3.65, 13.80, 1.15), lens=17.0),
+        "Cam_00_BirdsEye_Cutaway": add_cam("Cam_00_BirdsEye_Cutaway", (11.0, -7.2, 19.2), (8.45, 7.05, 0.45), lens=26.0),
+        "Cam_01_Living_110Cinema": add_cam("Cam_01_Living_110Cinema", (15.75, 1.65, 1.48), (10.15, 4.10, 1.24), lens=18.5),
+        "Cam_02_Crossroads_Foyer": add_cam("Cam_02_Crossroads_Foyer", (4.20, 9.65, 1.50), (9.50, 9.35, 1.28), lens=17.5),
+        "Cam_03_Dining_Fireplace_Glass": add_cam("Cam_03_Dining_Fireplace_Glass", (11.20, 9.75, 1.48), (15.35, 2.45, 1.10), lens=18.5),
+        "Cam_04_MasterSuite_OpenCloset": add_cam("Cam_04_MasterSuite_OpenCloset", (2.50, 0.95, 1.48), (4.50, 5.35, 1.12), lens=18.0),
+        "Cam_05_Esports_Study": add_cam("Cam_05_Esports_Study", (5.80, 11.05, 1.46), (3.65, 13.70, 1.12), lens=17.5),
     }
     scene.camera = cams["Cam_00_BirdsEye_Cutaway"]
     return cams
 
 
 # ==============================================================================
-# 9. BUILD SCENE, SAVE .BLEND, EXPORT .GLB, AND RENDER VERIFICATION PREVIEWS
+# 12. BUILD ALL, EXPORT GLB & RENDER HIGH-CONTRAST CYCLES PREVIEWS
 # ==============================================================================
-print(">>> Building Lucien & 拯 · 乾道湘江湾 232㎡ Full 3D Residence ...")
+print(">>> Building v2 Ultra-Detail 乾道湘江湾 232㎡ Architectural Masterpiece ...")
 build_floors()
-build_walls_and_windows()
-build_camaleonda_sofa()
-build_living_110_projection_wall()
+build_walls_windows_and_curtains()
+build_living_room_masterpiece()
 build_dining_and_open_kitchen()
-build_foyer_and_dual_storage_rooms()
+build_foyer_and_storage_rooms()
 build_esports_study_room()
 build_master_suite_and_bedrooms()
 build_ceilings_and_av()
@@ -1685,14 +2177,12 @@ CAMS = setup_lights_and_cameras()
 
 mesh_objs = [o for o in bpy.data.objects if o.type == 'MESH']
 total_polys = sum(len(o.data.polygons) for o in mesh_objs)
-print(f">>> Geometry built: {len(mesh_objs)} mesh objects, {total_polys} polygons.")
+print(f">>> v2 Geometry built: {len(mesh_objs)} mesh objects, {total_polys} polygons.")
 
-# Pack all PBR textures into .blend so the user can open 乾道湘江湾_232平_全屋精细模型.blend directly in Blender!
 bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=BLEND_OUT)
 print(f">>> Saved native Blender file: {BLEND_OUT} ({os.path.getsize(BLEND_OUT)//1024} KB)")
 
-# Export WebGL-ready .glb (mesh objects only; lights/cameras omitted so Three.js drives dynamic lighting & cutaway toggle cleanly)
 bpy.ops.object.select_all(action='DESELECT')
 for o in mesh_objs:
     o.select_set(True)
@@ -1706,13 +2196,16 @@ bpy.ops.export_scene.gltf(
     export_normals=True,
     export_materials='EXPORT',
     export_image_format='AUTO',
-    export_jpeg_quality=88,
+    export_jpeg_quality=90,
 )
 print(f">>> Exported WebGL GLB: {GLB_OUT} ({os.path.getsize(GLB_OUT)//1024} KB)")
 
-# Render 4 native Blender Cycles verification previews (Apple Metal GPU accelerated!)
 if "--render-previews" in sys.argv:
     scene.render.engine = 'CYCLES'
+    try:
+        scene.view_settings.look = 'AgX - Medium High Contrast'
+    except Exception:
+        pass
     prefs = bpy.context.preferences
     if 'cycles' in prefs.addons:
         cprefs = prefs.addons['cycles'].preferences
@@ -1722,12 +2215,10 @@ if "--render-previews" in sys.argv:
             for d in cprefs.devices:
                 d.use = True
             scene.cycles.device = 'GPU'
-            print(">>> Cycles Apple Metal GPU enabled!")
-        except Exception as exc:
-            print(f">>> Cycles fallback CPU: {exc}")
+        except Exception:
+            pass
 
-    scene.cycles.samples = 48
-    scene.cycles.use_denoising = False
+    scene.cycles.samples = 56
     try:
         scene.cycles.use_denoising = True
     except Exception:
@@ -1735,26 +2226,25 @@ if "--render-previews" in sys.argv:
     scene.render.resolution_x = 1440
     scene.render.resolution_y = 960
     scene.render.image_settings.file_format = 'JPEG'
-    scene.render.image_settings.quality = 92
+    scene.render.image_settings.quality = 93
 
-    # 1) Cutaway Bird's-Eye Dollhouse Render (hide Ceiling_ collection so full 232㎡ floorplan + soft-matte porcelain shines!)
     COLLECTIONS["07_Ceilings_LED_AV"].hide_render = True
     scene.camera = CAMS["Cam_00_BirdsEye_Cutaway"]
     scene.render.filepath = os.path.join(RENDER_DIR, "blender_00_birdseye_cutaway.jpg")
     bpy.ops.render.render(write_still=True)
 
-    # 2) Interior Renders WITH sculpted no-main-light ceilings, 2700K LED coves, projector & Bose 950 visible!
     COLLECTIONS["07_Ceilings_LED_AV"].hide_render = False
     for cam_key, fname in [
         ("Cam_01_Living_110Cinema", "blender_01_living_cinema.jpg"),
         ("Cam_02_Crossroads_Foyer", "blender_02_crossroads_foyer.jpg"),
         ("Cam_03_Dining_Fireplace_Glass", "blender_03_dining_curved_glass.jpg"),
+        ("Cam_04_MasterSuite_OpenCloset", "blender_04_master_suite.jpg"),
+        ("Cam_05_Esports_Study", "blender_05_esports_study.jpg"),
     ]:
         scene.camera = CAMS[cam_key]
         scene.render.filepath = os.path.join(RENDER_DIR, fname)
         bpy.ops.render.render(write_still=True)
 
-    # Re-save .blend with ceilings visible for normal editing, while setting default viewport camera to Bird's-Eye
     scene.camera = CAMS["Cam_00_BirdsEye_Cutaway"]
     bpy.ops.wm.save_as_mainfile(filepath=BLEND_OUT)
-    print(">>> All Blender Cycles verification renders completed!")
+    print(">>> All v2 Blender Cycles high-contrast renders completed!")
