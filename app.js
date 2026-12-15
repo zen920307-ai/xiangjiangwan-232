@@ -9,6 +9,7 @@ import {
   DEFAULT_PHASES,
 } from './data.js';
 import { PanoViewer } from './pano-viewer.js';
+import { ArchitecturalModelViewer, MODEL_CAMERA_PRESETS } from './model-viewer.js';
 
 const STORAGE_KEY = 'xiangjiangwan_232_state_v1';
 
@@ -42,6 +43,7 @@ let budgetFilter = 'all';
 let budgetQuery = '';
 let processFilter = 'all';
 let panoViewer = null;
+let modelViewer = null;
 let saveTimer = null;
 let serverAvailable = true;
 
@@ -198,8 +200,11 @@ function switchTab(tab) {
   });
   fabQuickAdd.classList.toggle('hidden', tab !== 'budget');
   window.scrollTo({ top: 0, behavior: 'instant' });
-  if (tab === 'pano' && panoViewer) {
-    setTimeout(() => panoViewer.resize(), 40);
+  if (tab === 'pano') {
+    setTimeout(() => {
+      if (panoViewer) panoViewer.resize();
+      if (modelViewer) modelViewer.resize();
+    }, 40);
   }
 }
 
@@ -257,8 +262,9 @@ function openRoomSpotlight(roomId) {
     <div class="room-desc-box">${escapeHtml(room.desc)}</div>
 
     <div class="room-action-bar">
-      <button type="button" class="primary-btn" style="flex:1;" id="btnJumpRoomPano">进入本区 360° 全景 ↻</button>
-      <button type="button" class="outline-btn" id="btnRoomQuickExpense">+ 记本区支出</button>
+      <button type="button" class="primary-btn" style="flex:1;" id="btnJumpRoom3D">查看 3D 实景 ◈</button>
+      <button type="button" class="outline-btn" style="flex:1;" id="btnJumpRoomPano">360° 全景 ↻</button>
+      <button type="button" class="outline-btn" id="btnRoomQuickExpense">+ 记支出</button>
     </div>
 
     <div class="sheet-summary-strip">
@@ -302,6 +308,16 @@ function openRoomSpotlight(roomId) {
   document.getElementById('roomHeroGallery').onclick = (ev) => {
     const slide = ev.target.closest('[data-zoom-img]');
     if (slide) openLightbox(slide.dataset.zoomImg, slide.dataset.zoomTitle, room.desc);
+  };
+
+  document.getElementById('btnJumpRoom3D').onclick = () => {
+    closeSheet();
+    switchTab('pano');
+    if (modelViewer) {
+      modelViewer.goToRoomId(room.id);
+    }
+    const card3d = document.getElementById('model3dCard');
+    if (card3d) card3d.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   document.getElementById('btnJumpRoomPano').onclick = () => {
@@ -1428,9 +1444,115 @@ function renderAll() {
   renderPlanTab();
 }
 
+function initModel3D() {
+  const stageEl = document.getElementById('model3dStage');
+  if (!stageEl) return;
+
+  const appShell = document.querySelector('.app-shell');
+  const titleEl = document.getElementById('model3dTitle');
+  const captionEl = document.getElementById('model3dCaption');
+  const presetsEl = document.getElementById('model3dPresets');
+  const loadingEl = document.getElementById('model3dLoading');
+  const loadingTextEl = document.getElementById('model3dLoadingText');
+  const hintEl = document.getElementById('model3dHint');
+  const btnMode = document.getElementById('btn3dModeToggle');
+  const btnCeiling = document.getElementById('btn3dCeiling');
+  const btnRotate = document.getElementById('btn3dRotate');
+  const btnWide = document.getElementById('btn3dWide');
+  const btnFull = document.getElementById('btn3dFullscreen');
+
+  // Default wide mode ON when viewed on a desktop monitor (>= 900px)
+  if (window.innerWidth >= 900 && appShell) {
+    appShell.classList.add('wide-mode');
+    btnWide.classList.add('active');
+  }
+
+  function sync3dButtons(preset) {
+    const isCut = modelViewer ? modelViewer.cutaway : true;
+    btnMode.textContent = isCut ? '开顶沙盘' : '室内无主灯';
+    btnMode.classList.toggle('active', isCut);
+    btnCeiling.textContent = isCut ? '装吊顶' : '开顶看';
+    btnCeiling.classList.toggle('active', !isCut);
+
+    const p = preset || MODEL_CAMERA_PRESETS.find((x) => x.id === (modelViewer?.activePresetId || 'birdseye')) || MODEL_CAMERA_PRESETS[0];
+    titleEl.textContent = `${p.label} · ${isCut ? '开顶沙盘' : '室内无主灯'}`;
+    captionEl.textContent = p.caption;
+    presetsEl.querySelectorAll('.pano-pill').forEach((el) => {
+      el.classList.toggle('active', el.dataset.presetId === p.id);
+    });
+  }
+
+  presetsEl.innerHTML = MODEL_CAMERA_PRESETS.map(
+    (p, idx) => `<button type="button" class="pano-pill ${idx === 0 ? 'active' : ''}" data-preset-id="${p.id}">${escapeHtml(p.label)}</button>`
+  ).join('');
+
+  modelViewer = new ArchitecturalModelViewer(stageEl, {
+    onPresetChange: (preset) => sync3dButtons(preset),
+    onLoadProgress: (pct) => {
+      if (pct < 0) {
+        loadingTextEl.textContent = '3D 模型加载失败，请刷新页面重试';
+      } else {
+        loadingTextEl.textContent = `正在加载 232㎡ Blender 精细模型与哑光柔光砖 PBR 材质… ${pct}%`;
+      }
+    },
+    onLoaded: () => {
+      loadingEl.classList.add('hidden');
+      sync3dButtons(MODEL_CAMERA_PRESETS[0]);
+      setTimeout(() => {
+        if (hintEl) hintEl.style.opacity = '0.78';
+      }, 3500);
+    },
+  });
+
+  modelViewer.loadModel('./assets/xiangjiangwan_232.glb');
+  sync3dButtons(MODEL_CAMERA_PRESETS[0]);
+
+  presetsEl.addEventListener('click', (e) => {
+    const pill = e.target.closest('[data-preset-id]');
+    if (!pill || !modelViewer) return;
+    modelViewer.goToPreset(pill.dataset.presetId);
+    pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  });
+
+  const toggleCutaway = () => {
+    if (!modelViewer) return;
+    modelViewer.setCutaway(!modelViewer.cutaway);
+    sync3dButtons();
+    showToast(modelViewer.cutaway ? '已切换为开顶鸟瞰沙盘（隐藏吊顶）' : '已切换为室内实景（显示无主灯吊顶、投影仪与 Bose 950）');
+  };
+  btnMode.addEventListener('click', toggleCutaway);
+  btnCeiling.addEventListener('click', toggleCutaway);
+
+  btnRotate.addEventListener('click', () => {
+    if (!modelViewer) return;
+    const next = !modelViewer.autoRotate;
+    modelViewer.setAutoRotate(next);
+    btnRotate.classList.toggle('active', next);
+  });
+
+  btnWide.addEventListener('click', () => {
+    if (!appShell) return;
+    const isWide = appShell.classList.toggle('wide-mode');
+    btnWide.classList.toggle('active', isWide);
+    setTimeout(() => {
+      if (modelViewer) modelViewer.resize();
+      if (panoViewer) panoViewer.resize();
+    }, 60);
+  });
+
+  btnFull.addEventListener('click', () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.();
+    } else {
+      (stageEl.requestFullscreen || stageEl.webkitRequestFullscreen)?.call(stageEl);
+    }
+  });
+}
+
 // Boot
 async function init() {
   await loadState();
+  initModel3D();
   initPanorama();
   renderAll();
   const h = (location.hash || '').replace('#', '');

@@ -1889,3 +1889,158 @@ html, body { font-size: 16px; }
   background: var(--surface-muted);
 }
 
+
+
+/* ==========================================
+   BLENDER 1:1 PBR 3D INTERACTIVE MODEL VIEWER & DESKTOP WIDE MODE
+   ========================================== */
+@media (min-width: 900px) {
+  .app-shell.wide-mode {
+    max-width: 980px;
+  }
+  .app-shell.wide-mode .bottom-nav {
+    max-width: 980px;
+  }
+  .app-shell.wide-mode .gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.model3d-card {
+  padding: 14px 14px 0;
+  margin-bottom: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(163, 130, 91, 0.25);
+  box-shadow: 0 12px 34px rgba(36, 27, 22, 0.08);
+}
+
+.model3d-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.model3d-head-actions a.ghost-chip {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ghost-chip.dark.active {
+  background: var(--walnut);
+  color: #FFFFFF;
+  border-color: var(--walnut);
+}
+
+.model3d-stage {
+  position: relative;
+  width: calc(100% + 28px);
+  margin-left: -14px;
+  height: 360px;
+  background: radial-gradient(circle at 50% 42%, #F3EEE6 0%, #E5DDD0 100%);
+  overflow: hidden;
+  touch-action: none;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+@media (min-width: 900px) {
+  .app-shell.wide-mode .model3d-stage {
+    height: 540px;
+  }
+  .app-shell.wide-mode .pano-stage {
+    height: 460px;
+  }
+}
+
+.model3d-stage:fullscreen,
+.model3d-stage:-webkit-full-screen {
+  width: 100vw;
+  height: 100vh;
+  margin-left: 0;
+}
+
+.model3d-canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+  cursor: grab;
+}
+.model3d-canvas:active {
+  cursor: grabbing;
+}
+
+.model3d-mat-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 252, 247, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--walnut);
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1px solid rgba(36, 27, 22, 0.12);
+  pointer-events: none;
+}
+
+@media (max-width: 440px) {
+  .model3d-mat-tag {
+    display: none;
+  }
+}
+
+.model3d-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  background: rgba(244, 239, 231, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 12;
+  transition: opacity 0.35s ease;
+}
+
+.model3d-loading.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.model3d-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(36, 27, 22, 0.15);
+  border-top-color: var(--walnut);
+  animation: spin3d 0.85s linear infinite;
+}
+
+@keyframes spin3d {
+  to { transform: rotate(360deg); }
+}
+
+.model3d-loading-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--walnut-soft);
+  text-align: center;
+}
+
+.model3d-presets {
+  margin: 0 -14px;
+  padding: 11px 14px 8px;
+}
+
+.model3d-caption {
+  margin: 0 -14px;
+  padding: 0 14px 14px;
+}
