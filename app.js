@@ -1456,6 +1456,7 @@ function initModel3D() {
   const loadingTextEl = document.getElementById('model3dLoadingText');
   const hintEl = document.getElementById('model3dHint');
   const btnMode = document.getElementById('btn3dModeToggle');
+  const btnMood = document.getElementById('btn3dMood');
   const btnCeiling = document.getElementById('btn3dCeiling');
   const btnRotate = document.getElementById('btn3dRotate');
   const btnWide = document.getElementById('btn3dWide');
@@ -1497,15 +1498,39 @@ function initModel3D() {
     },
     onLoaded: () => {
       loadingEl.classList.add('hidden');
-      sync3dButtons(MODEL_CAMERA_PRESETS[0]);
+      const qp = new URLSearchParams(location.search);
+      const initPreset = qp.get('preset');
+      const initMood = qp.get('mood');
+      if (initMood && modelViewer) {
+        while (modelViewer.getCurrentMood().id !== initMood) {
+          const m = modelViewer.cycleLightingMood();
+          if (btnMood) btnMood.textContent = m.label;
+          if (modelViewer.moodIndex === 0) break;
+        }
+      }
+      if (initPreset && modelViewer) {
+        modelViewer.goToPreset(initPreset, 0);
+      } else {
+        sync3dButtons(MODEL_CAMERA_PRESETS[0]);
+      }
       setTimeout(() => {
         if (hintEl) hintEl.style.opacity = '0.78';
       }, 3500);
     },
   });
 
-  modelViewer.loadModel('./assets/xiangjiangwan_232.glb');
+  // Bust browser cache on updated v2 high-detail GLB
+  modelViewer.loadModel('./assets/xiangjiangwan_232.glb?v=2');
   sync3dButtons(MODEL_CAMERA_PRESETS[0]);
+
+  if (btnMood) {
+    btnMood.addEventListener('click', () => {
+      if (!modelViewer) return;
+      const mood = modelViewer.cycleLightingMood();
+      btnMood.textContent = mood.label;
+      showToast(`已切换 3D 光影：${mood.label}`);
+    });
+  }
 
   presetsEl.addEventListener('click', (e) => {
     const pill = e.target.closest('[data-preset-id]');
