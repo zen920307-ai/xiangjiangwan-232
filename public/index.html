@@ -25,8 +25,45 @@
 
     <!-- Main scrollable content -->
     <main class="main-scroll" id="mainScroll">
-      <!-- TAB 1: 首页（可点击交互户型图 + 修复版 360° 全景 + 全屋实景方案） -->
+      <!-- TAB 1: 首页（Blender 1:1 精细 3D 实景模型 + 可点击交互户型图 + 360° 全景 + 全屋实景方案） -->
       <section class="tab-panel active" id="tab-pano">
+        <!-- Live Blender 1:1 Interactive 3D Architectural Model Card -->
+        <div class="card model3d-card" id="model3dCard">
+          <div class="card-head" style="margin-bottom:8px;">
+            <div>
+              <div class="section-eyebrow">BLENDER 4.5 · 1:1 PBR 3D MODEL</div>
+              <h2 class="section-title">全屋 1:1 精细 3D 实景模型</h2>
+            </div>
+            <div class="model3d-head-actions">
+              <button type="button" class="ghost-chip dark active" id="btn3dModeToggle">开顶沙盘</button>
+              <a href="./assets/xiangjiangwan_232.glb" download="乾道湘江湾_232平_精细3D模型.glb" class="ghost-chip dark" title="下载 3D GLB 模型文件">下载模型</a>
+            </div>
+          </div>
+          <p class="card-sub" style="margin-bottom:10px;">Blender 毫米级实景建模 · 公区通铺<strong>乳白色无缝哑光柔光砖</strong>（Roughness 0.36 丝绒柔光 PBR 贴图），卧室通铺北美黑胡桃木，支持 360° 自由旋转、拉近察看材质肌理、一键切换开顶沙盘与室内无主灯漫游。</p>
+
+          <div class="model3d-stage" id="model3dStage">
+            <div class="pano-badge-top">
+              <span class="live-dot"></span>
+              <span id="model3dTitle">全局鸟瞰沙盘 · 开顶</span>
+            </div>
+            <div class="model3d-mat-tag">哑光柔光砖 · 北美黑胡桃木 · 紫金花奢石</div>
+            <div class="pano-hint" id="model3dHint">单指/左键旋转 · 双指/滚轮缩放近看材质 · 右键平移</div>
+            <div class="pano-tools">
+              <button type="button" class="pano-tool-btn" id="btn3dCeiling" aria-label="切换室内吊顶">室内顶</button>
+              <button type="button" class="pano-tool-btn" id="btn3dRotate" aria-label="自动旋转">自转</button>
+              <button type="button" class="pano-tool-btn" id="btn3dWide" aria-label="电脑宽屏模式">宽屏</button>
+              <button type="button" class="pano-tool-btn" id="btn3dFullscreen" aria-label="全屏查看">全屏</button>
+            </div>
+            <div class="model3d-loading" id="model3dLoading">
+              <div class="model3d-spinner"></div>
+              <div class="model3d-loading-text" id="model3dLoadingText">正在加载 232㎡ Blender 精细模型与哑光柔光砖 PBR 材质…</div>
+            </div>
+          </div>
+
+          <div class="pano-room-pills model3d-presets" id="model3dPresets"></div>
+          <div class="pano-caption model3d-caption" id="model3dCaption"></div>
+        </div>
+
         <!-- Home Interactive Floor Plan Card -->
         <div class="card floorplan-home-card">
           <div class="card-head" style="margin-bottom:10px;">
