@@ -513,6 +513,15 @@ MATS = {
         emission_color=(1.0, 0.58, 0.16),
         emission_strength=10.5,
     ),
+    "smart_screen": make_pbr_mat(
+        "Mat_SmartHomeOLED_Panel",
+        albedo_tex="smart_panel_ui.jpg",
+        emission_tex="smart_panel_ui.jpg",
+        emission_strength=1.50,
+        roughness=0.10,
+        coat_weight=0.35,
+        coat_roughness=0.08,
+    ),
 }
 
 
@@ -2056,68 +2065,280 @@ def build_master_suite_and_bedrooms():
 
 
 # ==============================================================================
-# 10. DESIGNER NO-MAIN-LIGHT CEILINGS: MAGNETIC TRACKS, PINHOLES, AC SLOTS & AV
+# 10. V4 SCULPTED CURVED BULLNOSE CEILINGS, PRECISION NO-MAIN-LIGHT & AV
 # ==============================================================================
+def sample_rounded_rect_loop(x0, x1, y0, y1, radius, per_corner=12):
+    """Returns closed list of ((px, py), (inward_nx, inward_ny)) around a smooth rounded rectangle."""
+    r = min(radius, (x1 - x0) * 0.46, (y1 - y0) * 0.46)
+    corners = [
+        (x1 - r, y1 - r, 0.0, 0.5 * math.pi),
+        (x0 + r, y1 - r, 0.5 * math.pi, math.pi),
+        (x0 + r, y0 + r, math.pi, 1.5 * math.pi),
+        (x1 - r, y0 + r, 1.5 * math.pi, 2.0 * math.pi),
+    ]
+    pts = []
+    for (ccx, ccy, a0, a1) in corners:
+        for k in range(per_corner):
+            u = k / float(per_corner)
+            ang = a0 + u * (a1 - a0)
+            ca, sa = math.cos(ang), math.sin(ang)
+            pts.append(((ccx + r * ca, ccy + r * sa), (-ca, -sa)))
+    return pts
+
+
+def make_sculpted_curved_cove_ceiling(tag, x0, x1, y0, y1, margin=0.48, corner_r=0.56):
+    """
+    Builds a true architectural rounded-corner bullnose curved plaster floating cove ceiling!
+    - Smooth R560 rounded inner corners (48 radial slices)
+    - Rolled 3D bullnose gooseneck plaster lip (z=2.695 -> 2.765 -> recessed 2.84 cove pocket)
+    - Continuous curved 2700K indirect COB light ribbon tucked inside the curved recess!
+    """
+    make_box(f"Ceiling_Deck_{tag}", x0, x1, y0, y1, 2.84, 2.91, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
+
+    ix0, ix1 = x0 + margin, x1 - margin
+    iy0, iy1 = y0 + margin, y1 - margin
+    if ix1 - ix0 < 0.35 or iy1 - iy0 < 0.35:
+        return
+
+    cx, cy = (x0 + x1) * 0.5, (y0 + y1) * 0.5
+    hx, hy = (x1 - x0) * 0.5, (y1 - y0) * 0.5
+    loop = sample_rounded_rect_loop(ix0, ix1, iy0, iy1, corner_r, per_corner=12)
+    N = len(loop)
+
+    bm = bmesh.new()
+    # 7 profile rings from outer wall junction -> flat soffit -> 4-point rolled bullnose arc -> recessed cove back
+    prof = [
+        # (use_outer, normal_offset, z)
+        (True, 0.0, 2.84),
+        (True, 0.0, 2.695),
+        (False, -0.060, 2.695),
+        (False, -0.022, 2.704),
+        (False, 0.000, 2.726),
+        (False, -0.020, 2.752),
+        (False, -0.080, 2.760),
+        (False, -0.080, 2.84),
+    ]
+
+    rings = [[] for _ in prof]
+    led_pts = []
+
+    for ((px, py), (nx, ny)) in loop:
+        dx, dy = px - cx, py - cy
+        tx = hx / max(1e-5, abs(dx))
+        ty = hy / max(1e-5, abs(dy))
+        t_hit = min(tx, ty)
+        ox, oy = cx + dx * t_hit, cy + dy * t_hit
+
+        for ri, (is_out, n_off, zz) in enumerate(prof):
+            if is_out:
+                rings[ri].append(bm.verts.new((ox, oy, zz)))
+            else:
+                rings[ri].append(bm.verts.new((px + nx * n_off, py + ny * n_off, zz)))
+
+        led_pts.append((px - nx * 0.046, py - ny * 0.046, 2.768, 0.015))
+
+    for ri in range(len(prof) - 1):
+        for i in range(N):
+            j = (i + 1) % N
+            bm.faces.new([rings[ri][i], rings[ri][j], rings[ri + 1][j], rings[ri + 1][i]])
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(f"Ceiling_CurvedSoffit_{tag}")
+    bm.to_mesh(mesh)
+    bm.free()
+    for p in mesh.polygons:
+        p.use_smooth = True
+    sobj = bpy.data.objects.new(f"Ceiling_CurvedSoffit_{tag}", mesh)
+    link_obj(sobj, "07_Ceilings_LED_AV")
+    bpy.context.view_layer.update()
+    assign_mat(sobj, "milky_plaster", uv_scale=1.9)
+
+    # Close the continuous curved 2700K indirect COB LED loop inside the curved bullnose pocket!
+    led_pts.append(led_pts[0])
+    make_curved_tube(f"Ceiling_CurvedLED_{tag}", led_pts, "led_2700k", "07_Ceilings_LED_AV", radial_segs=8, cap_ends=False)
+
+
+def build_magnetic_track_system(tname, x0, x1, y0, y1, spots=None, grilles=None):
+    """
+    Precision Recessed Trimless Matte-Black Magnetic Track:
+    - Recessed U-channel housing + internal copper conductor rails
+    - Multi-cell Dark-Light Honeycomb Grille Modules (individual anti-glare cells + brass micro-cups + 2700K COB)
+    - Articulated Fold-Out Gimbal Accent Spotlights aimed at art/tables/textures!
+    """
+    along_y = (y1 - y0) > (x1 - x0)
+    # Recessed black magnetic track channel + subtle dual brass power busbars
+    make_box(f"Ceiling_MagChannel_{tname}", x0, x1, y0, y1, 2.834, 2.852, "dark_bronze_frame", "07_Ceilings_LED_AV")
+
+    for gi, (g0, g1, n_cells) in enumerate(grilles or []):
+        if along_y:
+            make_box(f"Ceiling_MagGrilleBody_{tname}_{gi}", x0 + 0.005, x1 - 0.005, g0, g1, 2.826, 2.840, "dark_bronze_frame", "07_Ceilings_LED_AV", bevel=0.002)
+            step = (g1 - g0) / n_cells
+            cx_m = (x0 + x1) * 0.5
+            for ci in range(n_cells):
+                cy_c = g0 + (ci + 0.5) * step
+                make_cylinder(f"Ceiling_MagCellCup_{tname}_{gi}_{ci}", (cx_m, cy_c, 2.828), 0.011, 0.008, "antique_bronze", "07_Ceilings_LED_AV", segments=12, bevel=0.0)
+                make_cylinder(f"Ceiling_MagCellCOB_{tname}_{gi}_{ci}", (cx_m, cy_c, 2.825), 0.007, 0.004, "led_2700k", "07_Ceilings_LED_AV", segments=10, bevel=0.0)
+        else:
+            make_box(f"Ceiling_MagGrilleBody_{tname}_{gi}", g0, g1, y0 + 0.005, y1 - 0.005, 2.826, 2.840, "dark_bronze_frame", "07_Ceilings_LED_AV", bevel=0.002)
+            step = (g1 - g0) / n_cells
+            cy_m = (y0 + y1) * 0.5
+            for ci in range(n_cells):
+                cx_c = g0 + (ci + 0.5) * step
+                make_cylinder(f"Ceiling_MagCellCup_{tname}_{gi}_{ci}", (cx_c, cy_m, 2.828), 0.011, 0.008, "antique_bronze", "07_Ceilings_LED_AV", segments=12, bevel=0.0)
+                make_cylinder(f"Ceiling_MagCellCOB_{tname}_{gi}_{ci}", (cx_c, cy_m, 2.825), 0.007, 0.004, "led_2700k", "07_Ceilings_LED_AV", segments=10, bevel=0.0)
+
+    # Fold-out gimbal accent spotlights angled toward walls/art/tables!
+    for si, (s_pos, tilt_x_deg, tilt_y_deg) in enumerate(spots or []):
+        sx = (x0 + x1) * 0.5 if along_y else s_pos
+        sy = s_pos if along_y else (y0 + y1) * 0.5
+        rot = (math.radians(tilt_x_deg), math.radians(tilt_y_deg), 0.0)
+        make_cylinder(f"Ceiling_MagSpotStem_{tname}_{si}", (sx, sy, 2.815), 0.008, 0.05, "dark_bronze_frame", "07_Ceilings_LED_AV", segments=12)
+        make_cylinder(f"Ceiling_MagSpotHead_{tname}_{si}", (sx, sy, 2.775), 0.024, 0.088, "dark_bronze_frame", "07_Ceilings_LED_AV", segments=20, bevel=0.003, rot_euler=rot)
+        make_cylinder(f"Ceiling_MagSpotRing_{tname}_{si}", (sx, sy, 2.735), 0.0245, 0.012, "antique_bronze", "07_Ceilings_LED_AV", segments=20, bevel=0.0, rot_euler=rot)
+        make_cylinder(f"Ceiling_MagSpotLens_{tname}_{si}", (sx, sy, 2.733), 0.018, 0.006, "led_2700k", "07_Ceilings_LED_AV", segments=16, bevel=0.0, rot_euler=rot)
+
+
 def build_ceilings_and_av():
-    def make_cove_room_ceiling(tag, x0, x1, y0, y1, margin=0.45):
-        make_box(f"Ceiling_Deck_{tag}", x0, x1, y0, y1, 2.84, 2.91, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
-        make_box(f"Ceiling_SoffitS_{tag}", x0, x1, y0, y0 + margin, 2.71, 2.84, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
-        make_box(f"Ceiling_SoffitN_{tag}", x0, x1, y1 - margin, y1, 2.71, 2.84, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
-        make_box(f"Ceiling_SoffitW_{tag}", x0, x0 + margin, y0 + margin, y1 - margin, 2.71, 2.84, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
-        make_box(f"Ceiling_SoffitE_{tag}", x1 - margin, x1, y0 + margin, y1 - margin, 2.71, 2.84, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
-        t = 0.035
-        make_box(f"Ceiling_LED_S_{tag}", x0 + margin, x1 - margin, y0 + margin, y0 + margin + t, 2.74, 2.78, "led_2700k", "07_Ceilings_LED_AV")
-        make_box(f"Ceiling_LED_N_{tag}", x0 + margin, x1 - margin, y1 - margin - t, y1 - margin, 2.74, 2.78, "led_2700k", "07_Ceilings_LED_AV")
-        make_box(f"Ceiling_LED_W_{tag}", x0 + margin, x0 + margin + t, y0 + margin, y1 - margin, 2.74, 2.78, "led_2700k", "07_Ceilings_LED_AV")
-        make_box(f"Ceiling_LED_E_{tag}", x1 - margin - t, x1 - margin, y0 + margin, y1 - margin, 2.74, 2.78, "led_2700k", "07_Ceilings_LED_AV")
+    # 1) 全屋流线大圆弧内角 + 鹅颈圆弧海棠角跌级悬浮灯槽顶!
+    make_sculpted_curved_cove_ceiling("Living", 9.85, 16.65, 0.05, 6.68, margin=0.56, corner_r=0.68)
 
-    make_cove_room_ceiling("Living", 9.85, 16.65, 0.05, 6.80, margin=0.58)
-    make_box("Ceiling_Deck_Dining", 9.85, 16.65, 6.80, 10.55, 2.84, 2.91, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
-    make_ring_annulus("Ceiling_Dining_RoundCoveLED", 13.15, 8.55, 2.75, 2.81, 1.34, 1.29, "led_2700k", "07_Ceilings_LED_AV", segments=48)
-    make_ring_annulus("Ceiling_Dining_RoundSoffit", 13.15, 8.55, 2.73, 2.84, 1.66, 1.34, "milky_plaster", "07_Ceilings_LED_AV", segments=48)
+    # SE 90° Curved River Window Concentric Curved Ceiling Pelmet Sweep (呼应东南大圆弧落地玻璃!)
+    cx_a, cy_a = 15.25, 1.45
+    arc_led_pts = []
+    for i in range(17):
+        ang = -0.5 * math.pi * (i / 16.0)
+        arc_led_pts.append((cx_a + 1.28 * math.cos(ang), cy_a + 1.28 * math.sin(ang), 2.725, 0.014))
+    make_curved_tube("Ceiling_SECurvedPelmet_LED", arc_led_pts, "led_2700k", "07_Ceilings_LED_AV", radial_segs=8)
 
+    # 客餐厅过渡带（y = 6.74）：极简内嵌黑金蜂窝防眩磁吸横梁轨道，彻底避免与客厅圆弧顶及餐厅圆弧穹顶重叠！
+    build_magnetic_track_system(
+        "Living_Dining_Bridge",
+        11.25, 15.15, 6.72, 6.77,
+        grilles=[(12.65, 13.75, 8)],
+        spots=[(11.65, -22.0, 0.0), (14.75, 22.0, 0.0)],
+    )
+
+    # 餐厅：双层同心大圆弧鹅颈叠级穹顶灯槽 (True Rolled-Bullnose Double-Tiered Concentric Dome over 1.8m Round Table!)
+    make_box("Ceiling_Deck_Dining", 9.85, 16.65, 6.68, 10.55, 2.84, 2.91, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
+    dcx, dcy = 13.15, 8.58
+    for tier_name, r_out, r_lip, z_drop in [
+        ("Outer", 1.72, 1.40, 2.705),
+        ("Inner", 1.40, 1.04, 2.755),
+    ]:
+        bm_d = bmesh.new()
+        segs_d = 72
+        # Rolled bullnose circular cove profile: outer step -> flat soffit -> 3-point bullnose curve -> recessed pocket
+        d_prof = [
+            (r_out, 2.84),
+            (r_out, z_drop),
+            (r_lip + 0.045, z_drop),
+            (r_lip + 0.014, z_drop + 0.010),
+            (r_lip, z_drop + 0.026),
+            (r_lip + 0.016, z_drop + 0.045),
+            (r_lip + 0.065, z_drop + 0.052),
+            (r_lip + 0.065, 2.84),
+        ]
+        d_rings = [[] for _ in d_prof]
+        d_led = []
+        for si in range(segs_d):
+            ang = (2.0 * math.pi * si) / segs_d
+            ca, sa = math.cos(ang), math.sin(ang)
+            for ri, (rr, zz) in enumerate(d_prof):
+                d_rings[ri].append(bm_d.verts.new((dcx + rr * ca, dcy + rr * sa, zz)))
+            d_led.append((dcx + (r_lip + 0.036) * ca, dcy + (r_lip + 0.036) * sa, z_drop + 0.058, 0.013))
+        for ri in range(len(d_prof) - 1):
+            for si in range(segs_d):
+                sj = (si + 1) % segs_d
+                bm_d.faces.new([d_rings[ri][si], d_rings[ri][sj], d_rings[ri + 1][sj], d_rings[ri + 1][si]])
+        bmesh.ops.recalc_face_normals(bm_d, faces=bm_d.faces)
+        d_mesh = bpy.data.meshes.new(f"Ceiling_Dining_{tier_name}Bullnose")
+        bm_d.to_mesh(d_mesh)
+        bm_d.free()
+        for p in d_mesh.polygons:
+            p.use_smooth = True
+        d_obj = bpy.data.objects.new(f"Ceiling_Dining_{tier_name}Bullnose", d_mesh)
+        link_obj(d_obj, "07_Ceilings_LED_AV")
+        bpy.context.view_layer.update()
+        assign_mat(d_obj, "milky_plaster", uv_scale=1.9)
+        d_led.append(d_led[0])
+        make_curved_tube(f"Ceiling_Dining_{tier_name}LED", d_led, "led_2700k", "07_Ceilings_LED_AV", radial_segs=8, cap_ends=False)
+
+    # 1.8m 四斜角十字路口 & 玄关走廊：圆弧倒角八角穹顶灯槽 + 玄关圆弧悬浮顶
     make_box("Ceiling_Deck_FoyerCorridor", 3.22, 9.85, 4.45, 12.45, 2.84, 2.91, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
-    make_ring_annulus("Ceiling_Crossroads_OctagonLED", 7.10, 9.65, 2.74, 2.80, 0.68, 0.63, "led_2700k", "07_Ceilings_LED_AV", segments=8, rot_offset=math.pi / 8)
+    make_ring_annulus("Ceiling_Crossroads_OuterVault", 7.10, 9.65, 2.71, 2.84, 0.86, 0.66, "milky_plaster", "07_Ceilings_LED_AV", segments=16, rot_offset=math.pi / 16)
+    make_ring_annulus("Ceiling_Crossroads_OctagonLED", 7.10, 9.65, 2.745, 2.80, 0.66, 0.61, "led_2700k", "07_Ceilings_LED_AV", segments=16, rot_offset=math.pi / 16)
+    make_sculpted_curved_cove_ceiling("FoyerEntry", 3.28, 5.85, 8.80, 10.50, margin=0.28, corner_r=0.35)
 
-    make_cove_room_ceiling("Kitchen", 11.32, 16.65, 10.55, 14.70, margin=0.42)
-    make_cove_room_ceiling("MasterBed", 2.02, 6.18, 0.12, 4.95, margin=0.45)
-    make_cove_room_ceiling("MasterClosetBath", 0.02, 4.65, 4.95, 6.92, margin=0.32)
+    # 西厨、主卧、衣帽间、电竞书房、次卧 A/B 全部升级为大圆弧内角鹅颈灯槽吊顶!
+    make_sculpted_curved_cove_ceiling("Kitchen", 11.35, 16.62, 10.58, 14.68, margin=0.42, corner_r=0.48)
+    make_sculpted_curved_cove_ceiling("MasterBed", 2.04, 6.16, 0.14, 4.94, margin=0.46, corner_r=0.56)
+    make_sculpted_curved_cove_ceiling("MasterCloset", 0.06, 4.62, 4.96, 6.90, margin=0.30, corner_r=0.36)
     make_box("Ceiling_Deck_MasterBath", 0.02, 2.02, 0.12, 4.95, 2.76, 2.90, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
-    make_cove_room_ceiling("Esports", 3.22, 5.74, 11.02, 14.72, margin=0.34)
-    make_cove_room_ceiling("BedroomA", 6.22, 9.80, 0.12, 4.45, margin=0.40)
-    make_cove_room_ceiling("BedroomB", 8.46, 11.30, 11.02, 14.72, margin=0.36)
+    make_ring_annulus("Ceiling_MasterBath_OvalCove", 1.02, 0.92, 2.73, 2.76, 0.62, 0.58, "led_2700k", "07_Ceilings_LED_AV", segments=40)
+    make_sculpted_curved_cove_ceiling("Esports", 3.24, 5.74, 11.02, 14.70, margin=0.34, corner_r=0.42)
+    make_sculpted_curved_cove_ceiling("BedroomA", 6.24, 9.78, 0.14, 4.43, margin=0.40, corner_r=0.48)
+    make_sculpted_curved_cove_ceiling("BedroomB", 8.46, 11.28, 11.02, 14.70, margin=0.36, corner_r=0.44)
     make_box("Ceiling_Deck_NorthBath", 6.20, 8.02, 12.45, 14.72, 2.76, 2.90, "milky_plaster", "07_Ceilings_LED_AV", uv_scale=2.0)
 
-    # Trimless Matte-Black Recessed Magnetic Light Tracks + Flood/Grille LED Bars (专业无主灯预埋磁吸轨道!)
-    tracks = [
-        ("Living_WestTrack", 11.45, 11.49, 1.85, 5.75),
-        ("Living_EastTrack", 14.92, 14.96, 1.85, 5.75),
-        ("Kitchen_IslandTrack", 12.60, 15.20, 11.88, 11.92),
-        ("Corridor_Track", 7.08, 7.12, 5.20, 8.40),
-        ("Master_Track", 3.65, 3.69, 1.25, 3.75),
+    # 2) 专业无主灯磁吸轨道矩阵（6格/8格黑金蜂窝防眩格栅灯 + 可调偏光折叠射灯!）
+    build_magnetic_track_system(
+        "Living_West",
+        11.35, 11.40, 1.55, 5.95,
+        grilles=[(2.30, 3.15, 8), (4.35, 5.20, 8)],
+        spots=[(1.85, 0.0, -28.0), (3.75, 0.0, -24.0), (5.65, 0.0, -28.0)],
+    )
+    build_magnetic_track_system(
+        "Living_East",
+        14.88, 14.93, 1.75, 5.85,
+        grilles=[(2.55, 3.35, 6), (4.35, 5.15, 6)],
+        spots=[(2.05, 0.0, 26.0), (5.55, 0.0, 22.0)],
+    )
+    build_magnetic_track_system(
+        "Kitchen_Island",
+        12.50, 15.30, 11.88, 11.93,
+        grilles=[(13.35, 14.45, 8)],
+        spots=[(12.80, -18.0, 0.0), (14.95, 22.0, 0.0)],
+    )
+    build_magnetic_track_system(
+        "Corridor_Gallery",
+        7.08, 7.13, 4.95, 8.55,
+        grilles=[(6.25, 7.15, 6)],
+        spots=[(5.25, -28.0, 0.0), (8.15, 0.0, 24.0)],
+    )
+    build_magnetic_track_system(
+        "Master_Suite",
+        3.55, 3.60, 1.15, 4.05,
+        grilles=[(2.05, 2.95, 6)],
+        spots=[(1.45, 0.0, -26.0), (3.65, 0.0, 24.0)],
+    )
+
+    # 3) 无边框深防眩黑金双头/单头小山丘射灯 (Trimless Deep-Baffle Anti-Glare Downlights)
+    downlight_coords = [
+        # Living & Dining wall-wash pairs
+        (10.55, 1.55), (10.55, 6.10), (10.65, 7.55), (10.65, 8.28),
+        (13.15, 8.55),  # Center starlight pinpoint over Dining Lazy Susan!
+        (7.10, 9.65),   # Center starlight pinpoint over 1.8m Crossroads Medallion!
+        # Foyer, Kitchen, Esports, Master & Baths
+        (4.50, 9.18), (4.50, 10.15),
+        (12.25, 11.35), (12.25, 12.95), (15.40, 13.55),
+        (4.25, 12.15), (4.25, 13.45),
+        (5.25, 1.05), (5.25, 3.92), (2.45, 2.48),
+        (1.05, 5.85), (2.45, 5.85), (3.85, 5.85),
+        (0.95, 2.20), (0.95, 3.18),
     ]
-    for (tname, tx0, tx1, ty0, ty1) in tracks:
-        make_box(f"Ceiling_MagTrack_{tname}", tx0, tx1, ty0, ty1, 2.832, 2.845, "dark_bronze_frame", "07_Ceilings_LED_AV")
-        # Inset glowing linear magnetic grille light module in the middle of each track
-        mx0 = tx0 + (tx1 - tx0) * 0.25 if (tx1 - tx0) > 0.2 else tx0 + 0.008
-        mx1 = tx1 - (tx1 - tx0) * 0.25 if (tx1 - tx0) > 0.2 else tx1 - 0.008
-        my0 = ty0 + (ty1 - ty0) * 0.28 if (ty1 - ty0) > 0.2 else ty0 + 0.008
-        my1 = ty1 - (ty1 - ty0) * 0.28 if (ty1 - ty0) > 0.2 else ty1 - 0.008
-        make_box(f"Ceiling_MagLED_{tname}", mx0, mx1, my0, my1, 2.829, 2.835, "led_2700k", "07_Ceilings_LED_AV")
+    for di, (dx, dy) in enumerate(downlight_coords):
+        # Plaster-in trimless outer bevel + deep anti-glare antique-bronze inner cone + recessed 2700K COB
+        make_cylinder(f"Ceiling_TrimlessFlare_{di}", (dx, dy, 2.838), 0.044, 0.008, "milky_plaster", "07_Ceilings_LED_AV", segments=20, r2=0.035, bevel=0.0)
+        make_cylinder(f"Ceiling_AntiGlareCup_{di}", (dx, dy, 2.845), 0.034, 0.022, "dark_bronze_frame", "07_Ceilings_LED_AV", segments=20, r2=0.018, bevel=0.0)
+        make_cylinder(f"Ceiling_GoldReflector_{di}", (dx, dy, 2.852), 0.020, 0.010, "antique_bronze", "07_Ceilings_LED_AV", segments=16, bevel=0.0)
+        make_cylinder(f"Ceiling_DownlightCOB_{di}", (dx, dy, 2.856), 0.013, 0.005, "led_2700k", "07_Ceilings_LED_AV", segments=14, bevel=0.0)
 
-    # Ultra-slim Central-AC Linear Slot Diffusers (全屋中央空调极简加长风口)
-    make_box("Ceiling_ACSlot_Living", 10.12, 10.18, 2.10, 5.50, 2.705, 2.715, "dark_bronze_frame", "07_Ceilings_LED_AV")
-    make_box("Ceiling_ACSlot_Dining", 10.12, 10.18, 7.20, 9.60, 2.832, 2.842, "dark_bronze_frame", "07_Ceilings_LED_AV")
+    # 4) 全屋中央空调极简加长黑古铜线型出风口与回风口
+    make_box("Ceiling_ACSlot_Living", 10.02, 10.10, 1.95, 5.65, 2.692, 2.702, "dark_bronze_frame", "07_Ceilings_LED_AV")
+    make_box("Ceiling_ACSlot_Dining", 10.02, 10.10, 7.15, 9.75, 2.832, 2.842, "dark_bronze_frame", "07_Ceilings_LED_AV")
+    make_box("Ceiling_ACSlot_Master", 5.82, 5.89, 1.45, 3.65, 2.692, 2.702, "dark_bronze_frame", "07_Ceilings_LED_AV")
 
-    # Deep Anti-Glare Black-Baffle Pinhole Downlights
-    for di, (dx, dy) in enumerate([
-        (10.85, 2.40), (10.85, 5.20), (13.15, 6.95), (13.15, 10.15),
-        (4.50, 9.65), (5.30, 9.65), (4.60, 12.60), (2.30, 5.80),
-    ]):
-        make_cylinder(f"Ceiling_PinholeRim_{di}", (dx, dy, 2.836), 0.038, 0.010, "dark_bronze_frame", "07_Ceilings_LED_AV", segments=18)
-        make_cylinder(f"Ceiling_PinholeGlow_{di}", (dx, dy, 2.833), 0.018, 0.008, "led_2700k", "07_Ceilings_LED_AV", segments=14)
-
-    # 自带设备：客厅顶部 4K 投影仪 + 4 只嵌入式 Bose 950 吸顶音箱
+    # 5) 自带设备：客厅顶部 4K 投影仪 + 4 只嵌入式 Bose 950 吸顶音箱
     px, py, pz = 14.55, 3.85, 2.66
     make_cylinder("Ceiling_Projector_Mount", (px, py, 2.77), 0.030, 0.14, "matte_ceramic", "07_Ceilings_LED_AV", segments=16)
     make_box("Ceiling_Projector_Body", px - 0.21, px + 0.21, py - 0.19, py + 0.19, pz - 0.068, pz + 0.068, "matte_ceramic", "07_Ceilings_LED_AV", bevel=0.025)
@@ -2596,6 +2817,196 @@ def build_immersive_home_soul_and_lamps():
 
 
 # ==============================================================================
+# 10C. V4 LUXURY SMART HOME OLED PANELS, KNURLED BRASS SWITCHES & NIGHT FOOTLIGHTS
+#      (All switch meshes prefixed `Switch_` for real-time interactive scene click!)
+# ==============================================================================
+def build_smart_touch_panel_combo(tag, wall_xy, normal_deg, z_center=1.32):
+    """
+    Moorgen / Aqara-style 2-Gang Flush Dark-Bronze Bezel Smart Panel:
+    - Left 86x86mm HD OLED Smart Central Screen (fitted `smart_panel_ui.jpg` glowing softly!)
+    - Right 86x86mm 4-Key Tactile Piano Scene Keypad + Brushed Brass Dividers + 4 Warm Amber Status LEDs!
+    """
+    rad = math.radians(normal_deg)
+    nx, ny = math.cos(rad), math.sin(rad)
+    tx, ty = -ny, nx
+    wx, wy = wall_xy
+
+    def panel_part(sub, out_d, along_t, dz, sx, sy, sz, mat_k, bev=0.0015):
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.scale(bm, vec=(sx, sy, sz), verts=bm.verts)
+        if bev > 0:
+            bmesh.ops.bevel(bm, geom=list(bm.edges), offset=min(bev, min(sx, sy, sz) * 0.35), segments=2, affect='EDGES')
+        mesh = bpy.data.meshes.new(f"Switch_{tag}_{sub}")
+        bm.to_mesh(mesh)
+        bm.free()
+        obj = bpy.data.objects.new(f"Switch_{tag}_{sub}", mesh)
+        obj.location = (wx + nx * out_d + tx * along_t, wy + ny * out_d + ty * along_t, z_center + dz)
+        obj.rotation_euler = (0.0, 0.0, rad)
+        link_obj(obj, "04_Millwork_Walnut_Stone")
+        bpy.context.view_layer.update()
+        assign_mat(obj, mat_k, uv_scale=0.3)
+        return obj
+
+    # Integrated 2-gang ultra-slim brushed dark-bronze outer frame (176mm wide x 90mm tall x 7mm thin)
+    panel_part("OuterFrame", 0.0035, 0.0, 0.0, 0.007, 0.178, 0.090, "dark_bronze_frame", bev=0.002)
+    panel_part("BrassTrim", 0.005, 0.0, 0.0, 0.005, 0.172, 0.084, "antique_bronze", bev=0.001)
+
+    # Left Gang (-0.043m): Glowing Smart Home OLED Glass Screen
+    scr_cx = wx + nx * 0.0082 - tx * 0.043
+    scr_cy = wy + ny * 0.0082 - ty * 0.043
+    p1 = (scr_cx - tx * 0.038, scr_cy - ty * 0.038)
+    p2 = (scr_cx + tx * 0.038, scr_cy + ty * 0.038)
+    make_fitted_vertical_panel(f"Switch_{tag}_OLED", p1, p2, z_center - 0.038, z_center + 0.038, "smart_screen", "04_Millwork_Walnut_Stone")
+
+    # Right Gang (+0.043m): 4 Piano Rocker Keys + 4 Glowing Warm Amber Status Dots!
+    for ki in range(4):
+        kt = 0.043 - 0.0285 + ki * 0.019
+        panel_part(f"Key_{ki}", 0.0085, kt, 0.0, 0.005, 0.017, 0.074, "dark_bronze_frame", bev=0.001)
+        panel_part(f"LED_{ki}", 0.0112, kt, 0.024, 0.002, 0.006, 0.0022, "led_2700k", bev=0.0)
+
+
+def build_brass_toggle_switch(tag, wall_xy, normal_deg, z_center=1.28, levers=3):
+    """Buster+Punch-style Brushed Dark-Bronze 86x86mm Plate + Knurled Antique-Brass Toggle Levers & Locator Glow."""
+    rad = math.radians(normal_deg)
+    nx, ny = math.cos(rad), math.sin(rad)
+    tx, ty = -ny, nx
+    wx, wy = wall_xy
+
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(0.006, 0.088, 0.088), verts=bm.verts)
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.0015, segments=2, affect='EDGES')
+    mesh = bpy.data.meshes.new(f"Switch_{tag}_Plate")
+    bm.to_mesh(mesh)
+    bm.free()
+    plate = bpy.data.objects.new(f"Switch_{tag}_Plate", mesh)
+    plate.location = (wx + nx * 0.003, wy + ny * 0.003, z_center)
+    plate.rotation_euler = (0.0, 0.0, rad)
+    link_obj(plate, "04_Millwork_Walnut_Stone")
+    bpy.context.view_layer.update()
+    assign_mat(plate, "dark_bronze_frame", uv_scale=0.2)
+
+    span = 0.046 if levers > 1 else 0.0
+    for li in range(levers):
+        off_t = -span * 0.5 + (span * li / max(1, levers - 1)) if levers > 1 else 0.0
+        bx = wx + nx * 0.007 + tx * off_t
+        by = wy + ny * 0.007 + ty * off_t
+        # Knurled brass collar + angled toggle pin + tiny 2700K locator dot
+        make_cylinder(f"Switch_{tag}_Collar_{li}", (bx, by, z_center), 0.0055, 0.005, "antique_bronze", "04_Millwork_Walnut_Stone", segments=14, bevel=0.0, rot_euler=(0, math.pi * 0.5, rad))
+        tip_x = bx + nx * 0.015
+        tip_y = by + ny * 0.015
+        make_curved_tube(f"Switch_{tag}_Toggle_{li}", [(bx, by, z_center, 0.0024), (tip_x, tip_y, z_center + 0.007, 0.0032)], "antique_bronze", "04_Millwork_Walnut_Stone", radial_segs=10)
+        make_cylinder(f"Switch_{tag}_Dot_{li}", (bx + nx * 0.001, by + ny * 0.001, z_center - 0.024), 0.0016, 0.002, "led_2700k", "04_Millwork_Walnut_Stone", segments=10, bevel=0.0, rot_euler=(0, math.pi * 0.5, rad))
+
+
+def build_power_track_outlet(tag, wall_xy, normal_deg, z_center, length=0.54, adapters=3):
+    """Sleek Matte-Black & Brushed-Brass Linear Power Track + Round Twist-Lock Socket Adapters with Amber Halo!"""
+    rad = math.radians(normal_deg)
+    nx, ny = math.cos(rad), math.sin(rad)
+    tx, ty = -ny, nx
+    wx, wy = wall_xy
+
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(0.014, length, 0.082), verts=bm.verts)
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.003, segments=2, affect='EDGES')
+    mesh = bpy.data.meshes.new(f"PowerTrack_{tag}_Rail")
+    bm.to_mesh(mesh)
+    bm.free()
+    rail = bpy.data.objects.new(f"PowerTrack_{tag}_Rail", mesh)
+    rail.location = (wx + nx * 0.007, wy + ny * 0.007, z_center)
+    rail.rotation_euler = (0.0, 0.0, rad)
+    link_obj(rail, "04_Millwork_Walnut_Stone")
+    bpy.context.view_layer.update()
+    assign_mat(rail, "dark_bronze_frame", uv_scale=0.5)
+
+    # Center brass power slot groove
+    p1 = (wx + nx * 0.0145 - tx * (length * 0.46), wy + ny * 0.0145 - ty * (length * 0.46), z_center, 0.0022)
+    p2 = (wx + nx * 0.0145 + tx * (length * 0.46), wy + ny * 0.0145 + ty * (length * 0.46), z_center, 0.0022)
+    make_curved_tube(f"PowerTrack_{tag}_Slot", [p1, p2], "antique_bronze", "04_Millwork_Walnut_Stone", radial_segs=8)
+
+    for ai in range(adapters):
+        at = -length * 0.32 + (length * 0.64) * (ai / max(1, adapters - 1))
+        ax = wx + nx * 0.018 + tx * at
+        ay = wy + ny * 0.018 + ty * at
+        make_cylinder(f"PowerTrack_{tag}_Adapter_{ai}", (ax, ay, z_center), 0.030, 0.014, "dark_bronze_frame", "04_Millwork_Walnut_Stone", segments=24, bevel=0.002, rot_euler=(0, math.pi * 0.5, rad))
+        make_cylinder(f"PowerTrack_{tag}_Halo_{ai}", (ax - nx * 0.003, ay - ny * 0.003, z_center), 0.0315, 0.003, "led_2700k", "04_Millwork_Walnut_Stone", segments=24, bevel=0.0, rot_euler=(0, math.pi * 0.5, rad))
+
+
+def build_night_footlight(tag, wall_xy, normal_deg, z_center=0.24):
+    """Recessed 86x86mm Motion-Sensor Night Footlight casting warm 2700K glow onto the floor."""
+    rad = math.radians(normal_deg)
+    nx, ny = math.cos(rad), math.sin(rad)
+    wx, wy = wall_xy
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(0.006, 0.086, 0.086), verts=bm.verts)
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.0015, segments=2, affect='EDGES')
+    mesh = bpy.data.meshes.new(f"Footlight_{tag}_Frame")
+    bm.to_mesh(mesh)
+    bm.free()
+    fl = bpy.data.objects.new(f"Footlight_{tag}_Frame", mesh)
+    fl.location = (wx + nx * 0.003, wy + ny * 0.003, z_center)
+    fl.rotation_euler = (0.0, 0.0, rad)
+    link_obj(fl, "04_Millwork_Walnut_Stone")
+    bpy.context.view_layer.update()
+    assign_mat(fl, "dark_bronze_frame", uv_scale=0.2)
+
+    bm_g = bmesh.new()
+    bmesh.ops.create_cube(bm_g, size=1.0)
+    bmesh.ops.scale(bm_g, vec=(0.004, 0.056, 0.018), verts=bm_g.verts)
+    gmesh = bpy.data.meshes.new(f"Footlight_{tag}_Glow")
+    bm_g.to_mesh(gmesh)
+    bm_g.free()
+    gl = bpy.data.objects.new(f"Footlight_{tag}_Glow", gmesh)
+    gl.location = (wx + nx * 0.0055, wy + ny * 0.0055, z_center - 0.010)
+    gl.rotation_euler = (0.0, 0.0, rad)
+    link_obj(gl, "04_Millwork_Walnut_Stone")
+    bpy.context.view_layer.update()
+    assign_mat(gl, "led_2700k", uv_scale=0.2)
+
+
+def build_smart_switches_and_footlights():
+    # 1) 6 Prime Multi-Gang Smart OLED Central Touch Panels + 4-Button Scene Keypads
+    build_smart_touch_panel_combo("Foyer_Welcome", (3.62, 10.48), -90.0, z_center=1.34)
+    # Right beside Foyer OLED panel: Buster+Punch Knurled Antique-Brass 3-Gang Toggle Switch (aligned side-by-side!)
+    build_brass_toggle_switch("Foyer_BrassScene", (3.83, 10.48), -90.0, z_center=1.34, levers=3)
+
+    build_smart_touch_panel_combo("Living_Dining_Hub", (9.91, 6.64), 0.0, z_center=1.34)
+    build_brass_toggle_switch("Living_Dining_Toggle", (9.91, 6.84), 0.0, z_center=1.34, levers=3)
+    build_smart_touch_panel_combo("Kitchen_Entry", (11.37, 10.82), 0.0, z_center=1.32)
+    build_smart_touch_panel_combo("Esports_Entry", (6.13, 12.22), 180.0, z_center=1.32)
+    build_smart_touch_panel_combo("Master_Entry", (6.13, 5.38), 180.0, z_center=1.32)
+    build_smart_touch_panel_combo("Master_BedsideN", (6.02, 3.92), 180.0, z_center=0.66)
+
+    # 2) 10 Knurled Antique-Brass Toggle Switch Panels beside Every Room Doorway & Bedside!
+    build_brass_toggle_switch("Master_BedsideS", (6.02, 1.05), 180.0, z_center=0.66, levers=3)
+    build_brass_toggle_switch("MasterBath_Door", (2.07, 3.74), 0.0, z_center=1.30, levers=3)
+    build_brass_toggle_switch("Corridor_MasterDoor", (6.27, 5.38), 0.0, z_center=1.30, levers=3)
+    build_brass_toggle_switch("BedroomA_Door", (7.70, 4.52), 90.0, z_center=1.30, levers=2)
+    build_brass_toggle_switch("BedroomA_Bedside", (9.60, 3.16), 180.0, z_center=0.64, levers=2)
+    build_brass_toggle_switch("BathA_Door", (7.93, 5.65), 180.0, z_center=1.30, levers=2)
+    build_brass_toggle_switch("NewStorage_Door", (7.93, 8.24), 180.0, z_center=1.30, levers=1)
+    build_brass_toggle_switch("Storage800_Door", (6.27, 7.08), 0.0, z_center=1.30, levers=1)
+    build_brass_toggle_switch("BedroomB_Door", (8.07, 12.24), 0.0, z_center=1.30, levers=3)
+    build_brass_toggle_switch("PublicBath_Door", (6.42, 12.38), -90.0, z_center=1.30, levers=2)
+
+    # 3) 3 Linear Matte-Black & Brass Power Track Outlets (电力轨道插座)
+    build_power_track_outlet("Kitchen_Barista", (11.42, 12.95), 0.0, z_center=1.06, length=0.56, adapters=3)
+    build_power_track_outlet("Dining_Sideboard", (9.96, 7.62), 0.0, z_center=0.98, length=0.48, adapters=2)
+    build_power_track_outlet("Esports_Desk", (4.85, 14.64), -90.0, z_center=0.88, length=0.52, adapters=3)
+
+    # 4) 6 Recessed Motion-Sensor Night Footlights (感应地脚夜灯)
+    build_night_footlight("Foyer_South", (5.58, 8.82), 90.0)
+    build_night_footlight("Crossroads_North", (7.10, 12.38), -90.0)
+    build_night_footlight("Corridor_West", (6.27, 5.15), 0.0)
+    build_night_footlight("Corridor_East", (7.93, 6.20), 180.0)
+    build_night_footlight("Master_ToBath", (2.07, 3.74), 0.0)
+    build_night_footlight("Living_Entry", (9.91, 6.64), 0.0)
+
+
+# ==============================================================================
 # 11. HIGH-CONTRAST ARCHITECTURAL LIGHTING & CAMERAS FOR CYCLES RENDERS
 # ==============================================================================
 def setup_lights_and_cameras():
@@ -2675,6 +3086,7 @@ build_esports_study_room()
 build_master_suite_and_bedrooms()
 build_ceilings_and_av()
 build_immersive_home_soul_and_lamps()
+build_smart_switches_and_footlights()
 CAMS = setup_lights_and_cameras()
 
 mesh_objs = [o for o in bpy.data.objects if o.type == 'MESH']

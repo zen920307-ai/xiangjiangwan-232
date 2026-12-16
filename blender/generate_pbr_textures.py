@@ -407,3 +407,48 @@ vista_img = vista_img.filter(ImageFilter.GaussianBlur(radius=0.35))
 vpath = os.path.join(OUT_DIR, "xiangjiang_dusk_vista.jpg")
 vista_img.save(vpath, "JPEG", quality=92, optimize=True)
 print(f"Saved xiangjiang_dusk_vista.jpg ({os.path.getsize(vpath)//1024} KB)")
+
+
+# ==============================================================================
+# 9. V4 SMART HOME OLED TOUCH PANEL UI & KNURLED SWITCH GRAPHICS
+# ==============================================================================
+# Crisp Dark-Glass Smart Home Central Control Screen (512x512 -> Moorgen / Aqara MagicPad Luxury UI)
+sp_w, sp_h = 512, 512
+sp_img = Image.new("RGB", (sp_w, sp_h), (14, 13, 15))
+sp_draw = ImageDraw.Draw(sp_img)
+
+# Soft warm bronze header card: Temperature & Time / Residence Status
+sp_draw.rounded_rectangle([24, 24, 488, 176], radius=24, fill=(28, 23, 20), outline=(92, 68, 46), width=2)
+# Minimalist circular climate dial on right of top card
+sp_draw.arc([336, 46, 456, 166], start=135, end=405, fill=(65, 52, 42), width=10)
+sp_draw.arc([336, 46, 456, 166], start=135, end=330, fill=(232, 178, 112), width=10)
+sp_draw.ellipse([386, 96, 406, 116], fill=(245, 198, 135))
+# Warm geometric status bars representing "24.5°C · 恒温新风"
+sp_draw.rounded_rectangle([48, 52, 168, 66], radius=6, fill=(235, 188, 128))
+sp_draw.rounded_rectangle([48, 86, 235, 122], radius=8, fill=(250, 236, 214))
+sp_draw.rounded_rectangle([48, 138, 195, 150], radius=5, fill=(138, 115, 92))
+
+# 4 Smart Scene Tiles (回家模式 [Active Glowing Bronze], 影院观影, 烛光会客, 静谧夜影)
+tiles = [
+    (24, 198, 246, 326, True),
+    (266, 198, 488, 326, False),
+    (24, 344, 246, 412, False),
+    (266, 344, 488, 412, False),
+]
+for idx, (x0, y0, x1, y1, active) in enumerate(tiles):
+    bg_c = (158, 112, 66) if active else (27, 23, 21)
+    bd_c = (242, 196, 138) if active else (72, 56, 44)
+    sp_draw.rounded_rectangle([x0, y0, x1, y1], radius=20, fill=bg_c, outline=bd_c, width=2)
+    ic_c = (255, 244, 228) if active else (188, 152, 112)
+    sp_draw.ellipse([x0 + 22, y0 + 20, x0 + 48, y0 + 46], outline=ic_c, width=3)
+    sp_draw.rounded_rectangle([x0 + 22, y1 - 30, x0 + 132, y1 - 18], radius=5, fill=ic_c)
+
+# Bottom 2700K Dimming Slider Bar
+sp_draw.rounded_rectangle([24, 430, 488, 488], radius=18, fill=(25, 21, 19), outline=(72, 56, 44), width=2)
+sp_draw.rounded_rectangle([48, 454, 464, 464], radius=5, fill=(58, 48, 40))
+sp_draw.rounded_rectangle([48, 454, 356, 464], radius=5, fill=(244, 188, 116))
+sp_draw.ellipse([344, 444, 372, 472], fill=(255, 236, 206))
+
+sp_path = os.path.join(OUT_DIR, "smart_panel_ui.jpg")
+sp_img.save(sp_path, "JPEG", quality=94, optimize=True)
+print(f"Saved smart_panel_ui.jpg ({os.path.getsize(sp_path)//1024} KB)")
