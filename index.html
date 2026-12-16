@@ -35,20 +35,37 @@
               <h2 class="section-title">全屋 1:1 精细 3D 实景模型</h2>
             </div>
             <div class="model3d-head-actions">
+              <button type="button" class="ghost-chip bronze-cta" id="btn3dWalkToggle">🚶 沉浸漫步</button>
               <button type="button" class="ghost-chip dark active" id="btn3dModeToggle">开顶沙盘</button>
-              <a href="./assets/xiangjiangwan_232.glb" download="乾道湘江湾_232平_精细3D模型.glb" class="ghost-chip dark" title="下载 3D GLB 模型文件">下载模型</a>
+              <a href="./assets/xiangjiangwan_232.glb" download="乾道湘江湾_232平_精细3D模型.glb" class="ghost-chip dark" title="下载 3D GLB 模型文件">下载</a>
             </div>
           </div>
-          <p class="card-sub" style="margin-bottom:10px;">Blender 毫米级实景建模 · 公区通铺<strong>乳白色无缝哑光柔光砖</strong>（Roughness 0.36 丝绒柔光 PBR 贴图），卧室通铺北美黑胡桃木，支持 360° 自由旋转、拉近察看材质肌理、一键切换开顶沙盘与室内无主灯漫游。</p>
+          <p class="card-sub" style="margin-bottom:10px;">1:1 精雕设计师灯具、人字纹垂坠羊绒毯、归家拖鞋香薰与窗外湘江暮色 · 点右上<strong>「沉浸漫步」</strong>即可推门回家，用摇杆或轻点地面在全屋自由走动。</p>
 
           <div class="model3d-stage" id="model3dStage">
             <div class="pano-badge-top">
               <span class="live-dot"></span>
-              <span id="model3dTitle">全局鸟瞰沙盘 · 开顶</span>
+              <span id="model3dTitle">全局高精沙盘 · 开顶</span>
             </div>
-            <div class="model3d-mat-tag">哑光柔光砖 · 北美黑胡桃木 · 紫金花奢石</div>
-            <div class="pano-hint" id="model3dHint">单指/左键旋转 · 双指/滚轮缩放近看材质 · 右键平移</div>
+            <div class="model3d-mat-tag">哑光柔光砖 · 设计师灯具 · 垂坠羊绒毯</div>
+            <div class="pano-hint" id="model3dHint">单指/左键旋转 · 双指/滚轮缩放近看细节</div>
+
+            <!-- Virtual Thumb Joystick & Auto-Tour HUD (active in First-Person Walkthrough Mode!) -->
+            <div class="walk-hud hidden" id="walkHud">
+              <div class="walk-joystick" id="walkJoystick" aria-label="漫步移动摇杆">
+                <div class="walk-joy-ring">
+                  <span class="joy-dir joy-n">▲</span>
+                  <span class="joy-dir joy-s">▼</span>
+                  <span class="joy-dir joy-w">◀</span>
+                  <span class="joy-dir joy-e">▶</span>
+                </div>
+                <div class="walk-joy-knob" id="walkJoyKnob"></div>
+              </div>
+              <div class="walk-subhint">推摇杆/点地面走动 · 划屏幕看四周</div>
+            </div>
+
             <div class="pano-tools">
+              <button type="button" class="pano-tool-btn hidden" id="btn3dAutoTour" aria-label="自动回家巡游">自动巡游</button>
               <button type="button" class="pano-tool-btn active" id="btn3dMood" aria-label="切换光影氛围">暖阳暮色</button>
               <button type="button" class="pano-tool-btn" id="btn3dCeiling" aria-label="切换室内吊顶">装吊顶</button>
               <button type="button" class="pano-tool-btn" id="btn3dRotate" aria-label="自动旋转">自转</button>

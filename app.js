@@ -1455,6 +1455,11 @@ function initModel3D() {
   const loadingEl = document.getElementById('model3dLoading');
   const loadingTextEl = document.getElementById('model3dLoadingText');
   const hintEl = document.getElementById('model3dHint');
+  const walkHud = document.getElementById('walkHud');
+  const joyEl = document.getElementById('walkJoystick');
+  const knobEl = document.getElementById('walkJoyKnob');
+  const btnWalk = document.getElementById('btn3dWalkToggle');
+  const btnAutoTour = document.getElementById('btn3dAutoTour');
   const btnMode = document.getElementById('btn3dModeToggle');
   const btnMood = document.getElementById('btn3dMood');
   const btnCeiling = document.getElementById('btn3dCeiling');
@@ -1462,7 +1467,6 @@ function initModel3D() {
   const btnWide = document.getElementById('btn3dWide');
   const btnFull = document.getElementById('btn3dFullscreen');
 
-  // Default wide mode ON when viewed on a desktop monitor (>= 900px)
   if (window.innerWidth >= 900 && appShell) {
     appShell.classList.add('wide-mode');
     btnWide.classList.add('active');
@@ -1470,14 +1474,32 @@ function initModel3D() {
 
   function sync3dButtons(preset) {
     const isCut = modelViewer ? modelViewer.cutaway : true;
+    const isWalk = modelViewer ? modelViewer.walkMode : false;
+    const isTour = modelViewer ? modelViewer.walkTourActive : false;
+
     btnMode.textContent = isCut ? '开顶沙盘' : '室内无主灯';
-    btnMode.classList.toggle('active', isCut);
+    btnMode.classList.toggle('active', isCut && !isWalk);
     btnCeiling.textContent = isCut ? '装吊顶' : '开顶看';
     btnCeiling.classList.toggle('active', !isCut);
 
+    if (btnWalk) {
+      btnWalk.textContent = isWalk ? '退出漫步' : '🚶 沉浸漫步';
+      btnWalk.classList.toggle('active', isWalk);
+    }
+    if (walkHud) walkHud.classList.toggle('hidden', !isWalk);
+    if (hintEl) hintEl.classList.toggle('hidden', isWalk);
+    if (btnRotate) btnRotate.classList.toggle('hidden', isWalk);
+    if (btnAutoTour) {
+      btnAutoTour.classList.toggle('hidden', !isWalk);
+      btnAutoTour.classList.toggle('active', isTour);
+      btnAutoTour.textContent = isTour ? '暂停巡游' : '自动巡游';
+    }
+
     const p = preset || MODEL_CAMERA_PRESETS.find((x) => x.id === (modelViewer?.activePresetId || 'birdseye')) || MODEL_CAMERA_PRESETS[0];
-    titleEl.textContent = `${p.label} · ${isCut ? '开顶沙盘' : '室内无主灯'}`;
-    captionEl.textContent = p.caption;
+    if (!isWalk) {
+      titleEl.textContent = `${p.label} · ${isCut ? '开顶沙盘' : '室内无主灯'}`;
+      captionEl.textContent = p.caption;
+    }
     presetsEl.querySelectorAll('.pano-pill').forEach((el) => {
       el.classList.toggle('active', el.dataset.presetId === p.id);
     });
@@ -1489,11 +1511,18 @@ function initModel3D() {
 
   modelViewer = new ArchitecturalModelViewer(stageEl, {
     onPresetChange: (preset) => sync3dButtons(preset),
+    onWalkModeChange: () => sync3dButtons(),
+    onWalkLocation: ({ room, note }) => {
+      if (!modelViewer?.walkMode) return;
+      const tourTag = modelViewer.walkTourActive ? '自动回家巡游' : '沉浸漫步';
+      titleEl.textContent = `${tourTag} · ${room}`;
+      captionEl.textContent = note || `当前位于「${room}」：推左下角摇杆、轻点地面或按键盘 WASD 自由走动，滑动屏幕 360° 环顾软装与灯光细节。`;
+    },
     onLoadProgress: (pct) => {
       if (pct < 0) {
         loadingTextEl.textContent = '3D 模型加载失败，请刷新页面重试';
       } else {
-        loadingTextEl.textContent = `正在加载 232㎡ Blender 精细模型与哑光柔光砖 PBR 材质… ${pct}%`;
+        loadingTextEl.textContent = `正在加载 232㎡ 高精软装灯具模型与湘江暮色… ${pct}%`;
       }
     },
     onLoaded: () => {
@@ -1501,6 +1530,8 @@ function initModel3D() {
       const qp = new URLSearchParams(location.search);
       const initPreset = qp.get('preset');
       const initMood = qp.get('mood');
+      const initWalk = qp.get('walk');
+      const initTour = qp.get('tour');
       if (initMood && modelViewer) {
         while (modelViewer.getCurrentMood().id !== initMood) {
           const m = modelViewer.cycleLightingMood();
@@ -1508,7 +1539,11 @@ function initModel3D() {
           if (modelViewer.moodIndex === 0) break;
         }
       }
-      if (initPreset && modelViewer) {
+      if (initTour === '1' && modelViewer) {
+        modelViewer.enterWalkMode([3.68, 9.65], [7.10, 9.65, 1.48], true);
+      } else if (initWalk === '1' && modelViewer) {
+        modelViewer.goToPreset('walk_home', 0);
+      } else if (initPreset && modelViewer) {
         modelViewer.goToPreset(initPreset, 0);
       } else {
         sync3dButtons(MODEL_CAMERA_PRESETS[0]);
@@ -1519,9 +1554,80 @@ function initModel3D() {
     },
   });
 
-  // Bust browser cache on updated v2 high-detail GLB
-  modelViewer.loadModel('./assets/xiangjiangwan_232.glb?v=2');
+  // Bust browser cache on v3 ultra-detailed home model (93,480 polys, 31 PBR & twilight vista maps)
+  modelViewer.loadModel('./assets/xiangjiangwan_232.glb?v=3');
   sync3dButtons(MODEL_CAMERA_PRESETS[0]);
+
+  // Virtual Thumb Joystick pointer handler
+  if (joyEl && knobEl) {
+    let joyPid = null;
+    const maxR = 26;
+    const updateJoy = (clientX, clientY) => {
+      const rect = joyEl.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      knobEl.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+      if (modelViewer) {
+        modelViewer.setJoystickInput(dx / maxR, -dy / maxR);
+      }
+    };
+    const resetJoy = () => {
+      joyPid = null;
+      knobEl.style.transform = 'translate(0px, 0px)';
+      if (modelViewer) modelViewer.setJoystickInput(0, 0);
+    };
+    joyEl.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      joyPid = e.pointerId;
+      joyEl.setPointerCapture?.(e.pointerId);
+      updateJoy(e.clientX, e.clientY);
+    });
+    joyEl.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== joyPid) return;
+      e.stopPropagation();
+      updateJoy(e.clientX, e.clientY);
+    });
+    joyEl.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== joyPid) return;
+      e.stopPropagation();
+      joyEl.releasePointerCapture?.(e.pointerId);
+      resetJoy();
+    });
+    joyEl.addEventListener('pointercancel', resetJoy);
+  }
+
+  if (btnWalk) {
+    btnWalk.addEventListener('click', () => {
+      if (!modelViewer) return;
+      if (modelViewer.walkMode) {
+        modelViewer.exitWalkMode('birdseye');
+        showToast('已返回全局高精沙盘');
+      } else {
+        modelViewer.goToPreset('walk_home');
+        showToast('已进入第一人称回家漫步：推摇杆或轻点地面自由走动');
+      }
+    });
+  }
+
+  if (btnAutoTour) {
+    btnAutoTour.addEventListener('click', () => {
+      if (!modelViewer) return;
+      if (modelViewer.walkTourActive) {
+        modelViewer.stopAutoWalkTour();
+        showToast('已暂停自动巡游，可自由走动环顾');
+      } else {
+        modelViewer.startAutoWalkTour();
+        showToast('开始全屋自动回家漫步巡游…');
+      }
+    });
+  }
 
   if (btnMood) {
     btnMood.addEventListener('click', () => {
@@ -1543,7 +1649,7 @@ function initModel3D() {
     if (!modelViewer) return;
     modelViewer.setCutaway(!modelViewer.cutaway);
     sync3dButtons();
-    showToast(modelViewer.cutaway ? '已切换为开顶鸟瞰沙盘（隐藏吊顶）' : '已切换为室内实景（显示无主灯吊顶、投影仪与 Bose 950）');
+    showToast(modelViewer.cutaway ? '已切换为开顶鸟瞰沙盘（隐藏吊顶）' : '已切换为室内实景（开启无主灯吊顶与窗外湘江暮色）');
   };
   btnMode.addEventListener('click', toggleCutaway);
   btnCeiling.addEventListener('click', toggleCutaway);
