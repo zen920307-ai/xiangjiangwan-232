@@ -1505,24 +1505,31 @@ function initModel3D() {
     });
   }
 
+  const initialUrlPreset = new URLSearchParams(location.search).get('preset') || 'birdseye';
   presetsEl.innerHTML = MODEL_CAMERA_PRESETS.map(
-    (p, idx) => `<button type="button" class="pano-pill ${idx === 0 ? 'active' : ''}" data-preset-id="${p.id}">${escapeHtml(p.label)}</button>`
+    (p) => `<button type="button" class="pano-pill ${p.id === initialUrlPreset ? 'active' : ''}" data-preset-id="${p.id}">${escapeHtml(p.label)}</button>`
   ).join('');
 
   modelViewer = new ArchitecturalModelViewer(stageEl, {
     onPresetChange: (preset) => sync3dButtons(preset),
     onWalkModeChange: () => sync3dButtons(),
+    onMoodChange: (mood) => {
+      if (btnMood) btnMood.textContent = mood.label;
+    },
+    onSmartInteract: (msg) => {
+      showToast(msg);
+    },
     onWalkLocation: ({ room, note }) => {
       if (!modelViewer?.walkMode) return;
       const tourTag = modelViewer.walkTourActive ? '自动回家巡游' : '沉浸漫步';
       titleEl.textContent = `${tourTag} · ${room}`;
-      captionEl.textContent = note || `当前位于「${room}」：推左下角摇杆、轻点地面或按键盘 WASD 自由走动，滑动屏幕 360° 环顾软装与灯光细节。`;
+      captionEl.textContent = note || `当前位于「${room}」：推摇杆或轻点地面走动，点击墙面智能面板、黄铜开关或壁炉可直接控灯互动。`;
     },
     onLoadProgress: (pct) => {
       if (pct < 0) {
         loadingTextEl.textContent = '3D 模型加载失败，请刷新页面重试';
       } else {
-        loadingTextEl.textContent = `正在加载 232㎡ 高精软装灯具模型与湘江暮色… ${pct}%`;
+        loadingTextEl.textContent = `正在加载 232㎡ 圆弧吊顶、磁吸无主灯与智能面板模型… ${pct}%`;
       }
     },
     onLoaded: () => {
@@ -1554,9 +1561,9 @@ function initModel3D() {
     },
   });
 
-  // Bust browser cache on v3 ultra-detailed home model (93,480 polys, 31 PBR & twilight vista maps)
-  modelViewer.loadModel('./assets/xiangjiangwan_232.glb?v=3');
-  sync3dButtons(MODEL_CAMERA_PRESETS[0]);
+  // Bust browser cache on v4 ultra-tactile curved ceiling, magnetic luminaire & smart switch model
+  modelViewer.loadModel('./assets/xiangjiangwan_232.glb?v=4');
+  sync3dButtons(MODEL_CAMERA_PRESETS.find((p) => p.id === initialUrlPreset) || MODEL_CAMERA_PRESETS[0]);
 
   // Virtual Thumb Joystick pointer handler
   if (joyEl && knobEl) {
