@@ -2064,3 +2064,96 @@ html, body { font-size: 16px; }
   margin: 0 -14px;
   padding: 0 14px 14px;
 }
+
+
+/* ==========================================
+   V3 FIRST-PERSON IMMERSIVE WALKTHROUGH HUD & THUMB JOYSTICK
+   ========================================== */
+.ghost-chip.bronze-cta {
+  background: linear-gradient(135deg, #B58B5D 0%, #8E673E 100%);
+  color: #FFFFFF;
+  border-color: transparent;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(163, 130, 91, 0.28);
+}
+.ghost-chip.bronze-cta.active {
+  background: var(--cognac);
+  box-shadow: 0 3px 12px rgba(176, 91, 59, 0.36);
+}
+
+.pano-tool-btn.hidden,
+.walk-hud.hidden {
+  display: none !important;
+}
+
+.walk-hud {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  z-index: 9;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.walk-joystick {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: rgba(24, 18, 15, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(232, 185, 130, 0.38);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+  touch-action: none;
+  cursor: pointer;
+}
+
+.walk-joy-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.joy-dir {
+  position: absolute;
+  font-size: 8px;
+  color: rgba(232, 185, 130, 0.65);
+  line-height: 1;
+}
+.joy-n { top: 6px; left: 50%; transform: translateX(-50%); }
+.joy-s { bottom: 6px; left: 50%; transform: translateX(-50%); }
+.joy-w { left: 7px; top: 50%; transform: translateY(-50%); }
+.joy-e { right: 7px; top: 50%; transform: translateY(-50%); }
+
+.walk-joy-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  margin-top: -18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #F0CAA0 0%, #A98055 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+  transition: transform 0.05s linear;
+}
+
+.walk-subhint {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(20, 15, 12, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(255, 244, 229, 0.88);
+  font-size: 9.5px;
+  font-weight: 600;
+  pointer-events: none;
+}

@@ -325,3 +325,85 @@ Image.fromarray(ao_rgba, mode="RGBA").save(ao_path, "PNG", optimize=True)
 print(f"Saved contact_ao.png ({os.path.getsize(ao_path)//1024} KB)")
 
 print("ALL V2 HIGH-CONTRAST PBR TEXTURES READY!")
+
+
+# ==============================================================================
+# 8. V3 IMMERSIVE HOME TEXTURES: WAFFLE-KNIT CASHMERE THROW + XIANGJIANG DUSK VISTA
+# ==============================================================================
+# A) Waffle-Knit / Herringbone Cashmere Throw Blanket (512x512)
+TK = 512
+ty, tx = np.mgrid[0:TK, 0:TK]
+# Herringbone chevron knit pattern
+chev = np.sin(((tx % 32 - 16) * np.sign(tx % 32 - 16) + ty) * 2 * np.pi / 10.0)
+knit_rib = np.sin(tx * 2 * np.pi / 6.0) * 0.5 + np.sin(ty * 2 * np.pi / 6.0) * 0.5
+knit_h = np.clip(0.5 + 0.28 * chev + 0.14 * knit_rib + 0.12 * fbm_seamless(TK, octaves=3, base_freq=18), 0, 1)
+# Warm camel-oatmeal cashmere tone (#B89B7A -> #D2BC9F)
+throw_col = np.array([0.68, 0.56, 0.43])[None, None, :] + np.array([0.16, 0.15, 0.14])[None, None, :] * knit_h[:, :, None]
+save_rgb(throw_col, "cashmere_throw_albedo.jpg", quality=92)
+Image.fromarray(height_to_normal(knit_h, strength=3.2)).save(os.path.join(OUT_DIR, "cashmere_throw_normal.png"))
+
+# B) Panoramic 360° Xiangjiang River Blue-Golden Hour Dusk Vista (2048x512)
+# Placed outside all windows in Interior & Walkthrough mode for breathtaking "回家看江景" immersion!
+vw, vh = 2048, 512
+vy, vx = np.mgrid[0:vh, 0:vw] / np.array([float(vh), float(vw)])[:, None, None]
+zenith = np.array([0.055, 0.075, 0.125])     # Deep twilight indigo sky
+mid_sky = np.array([0.18, 0.17, 0.22])       # Warm violet-slate dusk
+glow_hor = np.array([0.78, 0.48, 0.24])      # Golden-amber river sunset horizon
+river_deep = np.array([0.045, 0.055, 0.075]) # Calm dark Xiangjiang water
+
+vista = np.zeros((vh, vw, 3), dtype=np.float64)
+h_line = 0.56
+# Directional sunset glow concentrated toward South-West / River bend
+az_glow = 0.45 + 0.55 * (0.5 + 0.5 * np.cos((vx - 0.35) * 2 * np.pi)) ** 1.8
+above_h = vy <= h_line
+u_sky = np.clip(vy / h_line, 0, 1)
+
+for c in range(3):
+    sky_grad = zenith[c] * ((1 - u_sky) ** 1.4) + mid_sky[c] * (u_sky * (1 - u_sky) * 2.0) + (
+        (mid_sky[c] * 0.4 + glow_hor[c] * az_glow) * (u_sky ** 2.6)
+    )
+    water_u = np.clip((vy - h_line) / (1.0 - h_line), 0, 1)
+    water_grad = river_deep[c] + (glow_hor[c] * az_glow * 0.55) * np.exp(-water_u * 5.2)
+    vista[:, :, c] = np.where(above_h, sky_grad, water_grad)
+
+vista_img = Image.fromarray((np.clip(vista, 0, 1) * 255).astype(np.uint8))
+vdraw = ImageDraw.Draw(vista_img)
+vrng = np.random.default_rng(2026)
+hy_px = int(vh * h_line)
+
+# Distant opposite riverbank hills + illuminated architectural skyline + bridge lights + water reflections
+# Soft undulating Yuelu Mountain silhouette across the opposite bank
+hill_pts = [(0, hy_px)]
+for hx_i in range(0, vw + 16, 16):
+    u_h = hx_i / float(vw)
+    hh = int(18 + 26 * (0.5 + 0.5 * np.sin(u_h * 4 * np.pi - 0.6)) * (0.6 + 0.4 * np.cos(u_h * 6 * np.pi)))
+    hill_pts.append((hx_i, hy_px - hh))
+hill_pts.append((vw, hy_px))
+vdraw.polygon(hill_pts, fill=(22, 21, 28))
+
+cx_p = 0
+while cx_p < vw:
+    bw = int(vrng.integers(6, 16))
+    if 0.16 < (cx_p / vw) < 0.32 or 0.66 < (cx_p / vw) < 0.82:
+        vdraw.line([(cx_p, hy_px - 4), (cx_p + bw, hy_px - 4)], fill=(225, 168, 102), width=1)
+        for lx in range(cx_p, cx_p + bw, 6):
+            vdraw.point((lx, hy_px - 6), fill=(255, 214, 152))
+            vdraw.line([(lx, hy_px + 2), (lx, hy_px + int(vrng.integers(8, 22)))], fill=(185, 132, 78), width=1)
+        cx_p += bw
+        continue
+    bh = int(vrng.integers(8, 46))
+    vdraw.rectangle([cx_p, hy_px - bh, cx_p + bw - 2, hy_px], fill=(17, 17, 23))
+    for wy in range(hy_px - bh + 3, hy_px - 2, 3):
+        for wx in range(cx_p + 2, cx_p + bw - 2, 3):
+            if vrng.random() < 0.24:
+                wc = (248, 198, 132) if vrng.random() < 0.80 else (185, 208, 238)
+                vdraw.point((wx, wy), fill=wc)
+                if vrng.random() < 0.12:
+                    ry_len = int(vrng.integers(6, 30))
+                    vdraw.line([(wx, hy_px + 2), (wx, min(vh - 2, hy_px + ry_len))], fill=(195, 140, 82), width=1)
+    cx_p += bw
+
+vista_img = vista_img.filter(ImageFilter.GaussianBlur(radius=0.35))
+vpath = os.path.join(OUT_DIR, "xiangjiang_dusk_vista.jpg")
+vista_img.save(vpath, "JPEG", quality=92, optimize=True)
+print(f"Saved xiangjiang_dusk_vista.jpg ({os.path.getsize(vpath)//1024} KB)")

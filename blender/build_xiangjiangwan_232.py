@@ -473,6 +473,46 @@ MATS = {
         roughness=1.0,
         specular_level=0.0,
     ),
+    # 22) V3 人字纹羊绒针织毛毯 + 窗外湘江暮色全景环幕 + 和纸灯笼 + 琥珀香薰瓶 + 烛火
+    "cashmere_throw": make_pbr_mat(
+        "Mat_HerringboneCashmereThrow",
+        albedo_tex="cashmere_throw_albedo.jpg",
+        normal_tex="cashmere_throw_normal.png",
+        normal_strength=1.55,
+        roughness=0.88,
+        specular_level=0.14,
+    ),
+    "dusk_vista": make_pbr_mat(
+        "Mat_XiangjiangDuskVista",
+        albedo_tex="xiangjiang_dusk_vista.jpg",
+        emission_tex="xiangjiang_dusk_vista.jpg",
+        emission_strength=1.18,
+        roughness=0.95,
+        specular_level=0.0,
+    ),
+    "akari_paper": make_pbr_mat(
+        "Mat_AkariWashiPaperGlow",
+        base_color=(0.98, 0.89, 0.72, 1.0),
+        normal_tex="cream_boucle_normal.png",
+        normal_strength=0.35,
+        roughness=0.74,
+        emission_color=(1.0, 0.78, 0.44),
+        emission_strength=2.9,
+    ),
+    "amber_glass": make_pbr_mat(
+        "Mat_AmberApothecaryGlass",
+        base_color=(0.48, 0.22, 0.07, 1.0),
+        roughness=0.10,
+        alpha=0.68,
+        transmission=0.65,
+    ),
+    "warm_candle": make_pbr_mat(
+        "Mat_CandleFlame2200K",
+        base_color=(1.0, 0.72, 0.28, 1.0),
+        roughness=0.1,
+        emission_color=(1.0, 0.58, 0.16),
+        emission_strength=10.5,
+    ),
 }
 
 
@@ -1420,12 +1460,10 @@ def build_living_room_masterpiece():
     make_tufted_camaleonda_cushion("Camaleonda_Pillow_Cognac", 14.72, 15.04, 2.52, 2.98, 0.40, 0.69, nx_tufts=1, ny_tufts=1, mat_key="cognac_leather")
     make_tufted_camaleonda_cushion("Camaleonda_Pillow_Cashmere", 14.74, 15.05, 4.78, 5.26, 0.40, 0.68, nx_tufts=1, ny_tufts=1, mat_key="taupe_cashmere")
 
-    # Matching Detached Tufted Camaleonda Chaise Ottoman + Draped Cashmere Throw
+    # Matching Detached Tufted Camaleonda Chaise Ottoman (draped with soft-pleated cashmere blanket in v3!)
     ox0, ox1, oy0, oy1 = 13.34, 14.24, 4.46, 5.35
     make_contact_ao("Camaleonda_Ottoman", ox0, ox1, oy0, oy1, pad=0.14, z=0.019)
     make_tufted_camaleonda_cushion("Camaleonda_Ottoman", ox0, ox1, oy0, oy1, 0.06, 0.40, nx_tufts=3, ny_tufts=3)
-    make_box("Camaleonda_DrapedThrow_Top", ox0 - 0.02, ox0 + 0.46, oy0 + 0.14, oy1 - 0.18, 0.39, 0.425, "taupe_cashmere", "05_Furniture_Soft_Decor", bevel=0.015)
-    make_box("Camaleonda_DrapedThrow_Drop", ox0 - 0.03, ox0 + 0.01, oy0 + 0.14, oy1 - 0.18, 0.12, 0.415, "taupe_cashmere", "05_Furniture_Soft_Decor", bevel=0.012)
 
     # North Cantilevered American Black Walnut Architectural Tray + Art Books + Designer Oluce Mushroom Lamp
     make_box("Camaleonda_WalnutTray", sx0 + 0.02, 15.38, 5.35, 5.82, 0.23, 0.285, "black_walnut", "05_Furniture_Soft_Decor", uv_scale=1.0, bevel=0.01)
@@ -1909,7 +1947,6 @@ def build_master_suite_and_bedrooms():
     make_box("Master_Bed_WalnutFrame", 3.82, 6.02, 1.40, 3.56, 0.165, 0.30, "black_walnut", "05_Furniture_Soft_Decor", uv_scale=1.1, bevel=0.022)
     make_box("Master_BringOverMattress", 3.90, 5.90, 1.48, 3.48, 0.30, 0.53, "ivory_linen", "05_Furniture_Soft_Decor", uv_scale=0.8, bevel=0.05)
     make_tufted_camaleonda_cushion("Master_SculptedDuvet", 3.85, 5.36, 1.44, 3.52, 0.45, 0.60, nx_tufts=2, ny_tufts=2, mat_key="ivory_linen")
-    make_box("Master_CashmereRunner", 3.84, 4.44, 1.43, 3.53, 0.50, 0.615, "taupe_cashmere", "05_Furniture_Soft_Decor", bevel=0.03)
     for py in (1.96, 3.00):
         make_tufted_camaleonda_cushion(f"Master_PillowB_{py:.1f}", 5.54, 5.86, py - 0.38, py + 0.38, 0.53, 0.74, nx_tufts=1, ny_tufts=1, mat_key="ivory_linen")
         make_tufted_camaleonda_cushion(f"Master_PillowF_{py:.1f}", 5.30, 5.58, py - 0.30, py + 0.30, 0.53, 0.70, nx_tufts=1, ny_tufts=1, mat_key="cognac_leather")
@@ -1984,7 +2021,6 @@ def build_master_suite_and_bedrooms():
     make_box("BedA_UnderLED", 7.62, 9.56, 1.24, 2.86, 0.14, 0.17, "led_2700k", "05_Furniture_Soft_Decor")
     make_box("BedA_Frame", 7.48, 9.60, 1.15, 2.95, 0.17, 0.30, "black_walnut", "05_Furniture_Soft_Decor", bevel=0.02)
     make_tufted_camaleonda_cushion("BedA_Duvet", 7.52, 9.10, 1.18, 2.92, 0.30, 0.56, nx_tufts=2, ny_tufts=2, mat_key="ivory_linen")
-    make_box("BedA_Runner", 7.50, 8.12, 1.16, 2.94, 0.48, 0.58, "taupe_cashmere", "05_Furniture_Soft_Decor", bevel=0.025)
     make_tufted_camaleonda_cushion("BedA_Pillow1", 9.18, 9.46, 1.35, 1.98, 0.50, 0.68, nx_tufts=1, ny_tufts=1, mat_key="ivory_linen")
     make_tufted_camaleonda_cushion("BedA_Pillow2", 9.18, 9.46, 2.12, 2.75, 0.50, 0.68, nx_tufts=1, ny_tufts=1, mat_key="ivory_linen")
     make_box("BedA_Wardrobe", 6.28, 6.86, 0.45, 3.25, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
@@ -1999,7 +2035,6 @@ def build_master_suite_and_bedrooms():
     make_box("BedB_UnderLED", 9.22, 11.08, 11.80, 13.40, 0.14, 0.17, "led_2700k", "05_Furniture_Soft_Decor")
     make_box("BedB_Frame", 9.08, 11.12, 11.72, 13.48, 0.17, 0.30, "black_walnut", "05_Furniture_Soft_Decor", bevel=0.02)
     make_tufted_camaleonda_cushion("BedB_Duvet", 9.12, 10.62, 11.75, 13.45, 0.30, 0.56, nx_tufts=2, ny_tufts=2, mat_key="ivory_linen")
-    make_box("BedB_Runner", 9.10, 9.68, 11.73, 13.47, 0.48, 0.58, "cognac_leather", "05_Furniture_Soft_Decor", bevel=0.025)
     make_tufted_camaleonda_cushion("BedB_Pillow1", 10.70, 10.98, 11.90, 12.52, 0.50, 0.68, nx_tufts=1, ny_tufts=1, mat_key="ivory_linen")
     make_tufted_camaleonda_cushion("BedB_Pillow2", 10.70, 10.98, 12.68, 13.30, 0.50, 0.68, nx_tufts=1, ny_tufts=1, mat_key="ivory_linen")
     make_box("BedB_Wardrobe", 8.85, 11.18, 10.63, 11.18, 0.0, 2.74, "black_walnut", "04_Millwork_Walnut_Stone", uv_scale=1.1)
@@ -2095,6 +2130,472 @@ def build_ceilings_and_av():
 
 
 # ==============================================================================
+# 10B. V3 IMMERSIVE HOME SOUL: DRAPED BLANKETS, DESIGNER LAMPS, RIVER VISTA & DECOR
+# ==============================================================================
+def make_draped_blanket(
+    name,
+    x0,
+    x1,
+    y0,
+    y1,
+    z_top,
+    drop_axis="x-",
+    drop_len=0.28,
+    both_sides=False,
+    mat_key="cashmere_throw",
+    thickness=0.015,
+):
+    """
+    Generates an organic multi-pleat draped cashmere/bouclé blanket mesh!
+    Smoothly hugs the top cushion/mattress with soft fabric ripples, curves naturally
+    over one or both edges, and hangs vertically with multi-frequency gravity folds.
+    """
+    nu, nv = 28, 18
+    bm = bmesh.new()
+
+    def eval_pt(u, v):
+        # u runs along the draping direction (0..1), v across the blanket width (0..1)
+        ripple = 0.008 * math.sin(v * 4.5 * math.pi + u * 2.0) + 0.004 * math.cos(v * 9.0 * math.pi)
+        fold_wave = 0.018 * math.sin(v * 7.0 * math.pi) + 0.008 * math.cos(v * 13.0 * math.pi + 0.6)
+
+        if both_sides:
+            # e.g. Bed runner overhanging BOTH y0 (u=0) and y1 (u=1) edges!
+            span = y1 - y0 if "y" in drop_axis else x1 - x0
+            edge_frac = 0.19
+            if u < edge_frac:
+                t = (edge_frac - u) / edge_frac  # 0 at corner -> 1 at bottom hem
+                coord = (y0 if "y" in drop_axis else x0) - 0.025 * math.sin(t * math.pi * 0.5) - fold_wave * (t ** 0.8)
+                z = z_top - drop_len * (t ** 1.15)
+            elif u > 1.0 - edge_frac:
+                t = (u - (1.0 - edge_frac)) / edge_frac
+                coord = (y1 if "y" in drop_axis else x1) + 0.025 * math.sin(t * math.pi * 0.5) + fold_wave * (t ** 0.8)
+                z = z_top - drop_len * (t ** 1.15)
+            else:
+                tu = (u - edge_frac) / (1.0 - 2.0 * edge_frac)
+                c0, c1 = (y0, y1) if "y" in drop_axis else (x0, x1)
+                coord = c0 + tu * (c1 - c0)
+                # Gentle pillow crown across mattress center
+                z = z_top + 0.014 * math.sin(tu * math.pi) + ripple
+
+            if "y" in drop_axis:
+                x = x0 + v * (x1 - x0) + 0.012 * math.sin(u * 3.1 * math.pi)
+                return Vector((x, coord, z))
+            else:
+                y = y0 + v * (y1 - y0) + 0.012 * math.sin(u * 3.1 * math.pi)
+                return Vector((coord, y, z))
+        else:
+            # Single-edge cascade drape (x-, x+, y-, or y+)
+            edge_frac = 0.36
+            if u < edge_frac:
+                t = (edge_frac - u) / edge_frac  # 0 at furniture edge -> 1 at hanging hem
+                out = 0.032 * math.sin(t * math.pi * 0.55) + fold_wave * (t ** 0.75)
+                z = z_top - drop_len * (t ** 1.12) + 0.006 * math.cos(v * 8.0 * math.pi) * t
+                if drop_axis == "x-":
+                    return Vector((x0 - out, y0 + v * (y1 - y0), z))
+                elif drop_axis == "x+":
+                    return Vector((x1 + out, y0 + v * (y1 - y0), z))
+                elif drop_axis == "y-":
+                    return Vector((x0 + v * (x1 - x0), y0 - out, z))
+                else:
+                    return Vector((x0 + v * (x1 - x0), y1 + out, z))
+            else:
+                tu = (u - edge_frac) / (1.0 - edge_frac)
+                z = z_top + ripple * (1.0 - 0.3 * tu) + 0.008 * math.sin(tu * math.pi)
+                # Diagonal organic taper on furniture top so it looks casually tossed by a stylist!
+                skew = 0.06 * (tu ** 1.3) * math.sin((v - 0.5) * math.pi)
+                if drop_axis == "x-":
+                    return Vector((x0 + tu * (x1 - x0), y0 + v * (y1 - y0) + skew, z))
+                elif drop_axis == "x+":
+                    return Vector((x1 - tu * (x1 - x0), y0 + v * (y1 - y0) + skew, z))
+                elif drop_axis == "y-":
+                    return Vector((x0 + v * (x1 - x0) + skew, y0 + tu * (y1 - y0), z))
+                else:
+                    return Vector((x0 + v * (x1 - x0) + skew, y1 - tu * (y1 - y0), z))
+
+    top_grid = []
+    for iu in range(nu + 1):
+        row = []
+        for iv in range(nv + 1):
+            row.append(bm.verts.new(eval_pt(iu / nu, iv / nv)))
+        top_grid.append(row)
+
+    top_faces = []
+    for iu in range(nu):
+        for iv in range(nv):
+            top_faces.append(bm.faces.new([top_grid[iu][iv], top_grid[iu + 1][iv], top_grid[iu + 1][iv + 1], top_grid[iu][iv + 1]]))
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    res = bmesh.ops.solidify(bm, geom=list(bm.faces) + list(bm.edges) + list(bm.verts), thickness=thickness)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    for p in mesh.polygons:
+        p.use_smooth = True
+    obj = bpy.data.objects.new(name, mesh)
+    link_obj(obj, "05_Furniture_Soft_Decor")
+    bpy.context.view_layer.update()
+    assign_mat(obj, mat_key, uv_scale=0.55)
+    return obj
+
+
+def build_panthella_lamp(name, cx, cy, z_base, scale=1.0):
+    """Iconic Louis Poulsen Panthella sculptural trumpet-base & hemispherical glowing dome lamp."""
+    make_cylinder(f"{name}_Foot", (cx, cy, z_base + 0.012 * scale), 0.10 * scale, 0.024 * scale, "antique_bronze", "05_Furniture_Soft_Decor", segments=28, r2=0.035 * scale)
+    make_cylinder(f"{name}_Stem", (cx, cy, z_base + 0.15 * scale), 0.014 * scale, 0.26 * scale, "antique_bronze", "05_Furniture_Soft_Decor", segments=16)
+    make_cylinder(f"{name}_InnerGlow", (cx, cy, z_base + 0.24 * scale), 0.11 * scale, 0.07 * scale, "alabaster_glow", "05_Furniture_Soft_Decor", segments=28, r2=0.04 * scale)
+    # Smooth hemispherical brass/opal dome
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=14, radius=0.155 * scale)
+    del_v = [v for v in bm.verts if v.co.z < -0.01 * scale]
+    bmesh.ops.delete(bm, geom=del_v, context='VERTS')
+    bmesh.ops.scale(bm, vec=(1.0, 1.0, 0.78), verts=bm.verts)
+    mesh = bpy.data.meshes.new(f"{name}_Dome")
+    bm.to_mesh(mesh)
+    bm.free()
+    for p in mesh.polygons:
+        p.use_smooth = True
+    dome = bpy.data.objects.new(f"{name}_Dome", mesh)
+    dome.location = (cx, cy, z_base + 0.245 * scale)
+    link_obj(dome, "05_Furniture_Soft_Decor")
+    bpy.context.view_layer.update()
+    assign_mat(dome, "alabaster_glow", uv_scale=0.5)
+
+
+def build_akari_floor_lantern(name, cx, cy):
+    """Iconic Isamu Noguchi Akari ribbed ovoid Japanese washi-paper sculptural floor lantern!"""
+    make_contact_ao(name, cx - 0.22, cx + 0.22, cy - 0.22, cy + 0.22, pad=0.10)
+    # 3 slender splayed black-bronze wire tripod legs
+    for li in range(3):
+        la = li * (2.0 * math.pi / 3.0) + 0.4
+        make_curved_tube(
+            f"{name}_Leg_{li}",
+            [(cx + math.cos(la) * 0.08, cy + math.sin(la) * 0.08, 0.34, 0.007), (cx + math.cos(la) * 0.18, cy + math.sin(la) * 0.18, 0.002, 0.005)],
+            "dark_bronze_frame",
+            "05_Furniture_Soft_Decor",
+            radial_segs=8,
+        )
+    # Organic glowing washi paper ovoid body + delicate horizontal bamboo rib rings
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=0.25)
+    bmesh.ops.scale(bm, vec=(1.0, 1.0, 1.88), verts=bm.verts)
+    mesh = bpy.data.meshes.new(f"{name}_WashiBody")
+    bm.to_mesh(mesh)
+    bm.free()
+    for p in mesh.polygons:
+        p.use_smooth = True
+    body = bpy.data.objects.new(f"{name}_WashiBody", mesh)
+    body.location = (cx, cy, 0.78)
+    link_obj(body, "05_Furniture_Soft_Decor")
+    bpy.context.view_layer.update()
+    assign_mat(body, "akari_paper", uv_scale=0.6)
+
+    for ri in range(-3, 4):
+        zf = ri / 4.2
+        rr = 0.252 * math.sqrt(max(0.05, 1.0 - zf * zf))
+        make_ring_annulus(f"{name}_Rib_{ri+3}", cx, cy, 0.78 + zf * 0.46 - 0.003, 0.78 + zf * 0.46 + 0.003, rr + 0.003, rr - 0.002, "black_walnut", "05_Furniture_Soft_Decor", segments=32)
+
+
+def build_reed_diffuser_and_candle(prefix, cx, cy, z0):
+    """Artisanal amber-glass reed diffuser with 5 rattan sticks + glowing 2200K votive candle."""
+    make_cylinder(f"{prefix}_DiffuserBottle", (cx, cy, z0 + 0.055), 0.034, 0.11, "amber_glass", "03_Windows_Doors_Glass", segments=20, r2=0.022)
+    make_cylinder(f"{prefix}_DiffuserNeck", (cx, cy, z0 + 0.118), 0.015, 0.022, "antique_bronze", "05_Furniture_Soft_Decor", segments=16)
+    for si in range(5):
+        ang = si * (2.0 * math.pi / 5.0) + 0.25
+        make_curved_tube(
+            f"{prefix}_Reed_{si}",
+            [(cx, cy, z0 + 0.10, 0.0022), (cx + math.cos(ang) * 0.045, cy + math.sin(ang) * 0.045, z0 + 0.25, 0.0018)],
+            "black_walnut",
+            "05_Furniture_Soft_Decor",
+            radial_segs=5,
+        )
+    # Smoked glass scented candle + glowing 2200K flame teardrop
+    make_cylinder(f"{prefix}_CandleJar", (cx + 0.095, cy - 0.03, z0 + 0.042), 0.036, 0.084, "amber_glass", "03_Windows_Doors_Glass", segments=20)
+    make_cylinder(f"{prefix}_CandleWax", (cx + 0.095, cy - 0.03, z0 + 0.032), 0.032, 0.060, "ivory_linen", "05_Furniture_Soft_Decor", segments=18)
+    make_cylinder(f"{prefix}_CandleFlame", (cx + 0.095, cy - 0.03, z0 + 0.072), 0.007, 0.022, "warm_candle", "05_Furniture_Soft_Decor", segments=12, r2=0.001, bevel=0.0)
+
+
+def build_open_book(name, cx, cy, z0, rot_deg=12.0):
+    """Builds an open hardcover architecture art monograph with two curved arched page spreads!"""
+    rad = math.radians(rot_deg)
+    ca, sa = math.cos(rad), math.sin(rad)
+    bm = bmesh.new()
+    for side in (-1, 1):
+        prev_row = None
+        for k in range(7):
+            u = k / 6.0
+            lx = side * u * 0.145
+            lz = z0 + 0.012 + 0.018 * math.sin(u * math.pi)
+            p_front = Vector((cx + lx * ca - (-0.105) * sa, cy + lx * sa + (-0.105) * ca, lz))
+            p_back = Vector((cx + lx * ca - (0.105) * sa, cy + lx * sa + (0.105) * ca, lz))
+            row = (bm.verts.new(p_front), bm.verts.new(p_back))
+            if prev_row is not None:
+                if side == 1:
+                    bm.faces.new([prev_row[0], row[0], row[1], prev_row[1]])
+                else:
+                    bm.faces.new([row[0], prev_row[0], prev_row[1], row[1]])
+            prev_row = row
+    bmesh.ops.solidify(bm, geom=list(bm.faces) + list(bm.edges) + list(bm.verts), thickness=0.010)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    for p in mesh.polygons:
+        p.use_smooth = True
+    obj = bpy.data.objects.new(name, mesh)
+    link_obj(obj, "05_Furniture_Soft_Decor")
+    bpy.context.view_layer.update()
+    assign_mat(obj, "ivory_linen", uv_scale=0.4)
+
+
+def build_picture_light(name, cx, cy, z_top, normal_deg, width=0.52):
+    """Slim brushed-antique-bronze gallery picture light bar with downward 2700K wash."""
+    rad = math.radians(normal_deg)
+    nx, ny = math.cos(rad), math.sin(rad)
+    tx, ty = -ny, nx
+    hx = cx + nx * 0.11
+    hy = cy + ny * 0.11
+    make_curved_tube(
+        f"{name}_Arm",
+        [(cx, cy, z_top, 0.010), (cx + nx * 0.06, cy + ny * 0.06, z_top + 0.02, 0.008), (hx, hy, z_top, 0.008)],
+        "antique_bronze",
+        "05_Furniture_Soft_Decor",
+        radial_segs=8,
+    )
+    make_curved_tube(
+        f"{name}_Hood",
+        [(hx - tx * width * 0.5, hy - ty * width * 0.5, z_top, 0.015), (hx + tx * width * 0.5, hy + ty * width * 0.5, z_top, 0.015)],
+        "antique_bronze",
+        "05_Furniture_Soft_Decor",
+        radial_segs=12,
+    )
+    make_curved_tube(
+        f"{name}_Glow",
+        [(hx - tx * width * 0.46, hy - ty * width * 0.46, z_top - 0.012, 0.008), (hx + tx * width * 0.46, hy + ty * width * 0.46, z_top - 0.012, 0.008)],
+        "led_2700k",
+        "05_Furniture_Soft_Decor",
+        radial_segs=8,
+    )
+
+
+def build_immersive_home_soul_and_lamps():
+    # --------------------------------------------------------------------------
+    # 1) 窗外 360° 湘江暮色江景与灯火全景环幕 (Ceiling_Vista_* -> 室内与沉浸漫步自动亮起!)
+    # --------------------------------------------------------------------------
+    vcx, vcy, vr = 8.35, 7.35, 24.0
+    n_vseg = 48
+    bm_v = bmesh.new()
+    uv_v = bm_v.loops.layers.uv.new("UVMap")
+    vb, vt = [], []
+    for i in range(n_vseg + 1):
+        ang = (2.0 * math.pi * i) / n_vseg
+        px = vcx + vr * math.cos(ang)
+        py = vcy + vr * math.sin(ang)
+        vb.append(bm_v.verts.new((px, py, -3.2)))
+        vt.append(bm_v.verts.new((px, py, 8.8)))
+    for i in range(n_vseg):
+        # Inward-facing quad normals toward the residence!
+        f = bm_v.faces.new([vb[i + 1], vb[i], vt[i], vt[i + 1]])
+        u0, u1 = i / n_vseg, (i + 1) / n_vseg
+        for loop, uv in zip(f.loops, [(u1, 0.02), (u0, 0.02), (u0, 0.98), (u1, 0.98)]):
+            loop[uv_v].uv = uv
+    vmesh = bpy.data.meshes.new("Ceiling_Vista_XiangjiangDusk")
+    bm_v.to_mesh(vmesh)
+    bm_v.free()
+    for p in vmesh.polygons:
+        p.use_smooth = True
+    vobj = bpy.data.objects.new("Ceiling_Vista_XiangjiangDusk", vmesh)
+    link_obj(vobj, "07_Ceilings_LED_AV")
+    assign_mat(vobj, "dusk_vista", skip_uv=True)
+
+    # Recessed 2700K Curtain-Pelmet Wash Lights (柔和洗亮每一幅落地蛇形纱帘!)
+    make_box("Ceiling_PelmetLED_EastRiver", 16.46, 16.52, 2.58, 10.45, 2.71, 2.74, "led_2700k", "07_Ceilings_LED_AV")
+    make_box("Ceiling_PelmetLED_SouthRiver", 9.90, 15.10, 0.14, 0.19, 2.71, 2.74, "led_2700k", "07_Ceilings_LED_AV")
+    make_box("Ceiling_PelmetLED_MasterS", 2.40, 5.80, 0.24, 0.29, 2.68, 2.71, "led_2700k", "07_Ceilings_LED_AV")
+
+    # --------------------------------------------------------------------------
+    # 2) 全屋自然褶皱垂坠人字纹羊绒毛毯与床尾搭毯 (make_draped_blanket — 精确贴合凸起软包表面!)
+    # --------------------------------------------------------------------------
+    # Camaleonda Ottoman cascading cashmere throw
+    make_draped_blanket("Throw_Camaleonda_Ottoman", 13.34, 13.96, 4.54, 5.26, 0.436, drop_axis="x-", drop_len=0.30, mat_key="cashmere_throw")
+    # Camaleonda South Sofa Arm cozy folded cream-bouclé shawl
+    make_draped_blanket("Throw_Camaleonda_SouthArm", 14.48, 15.18, 2.16, 2.66, 0.666, drop_axis="y-", drop_len=0.26, mat_key="cream_boucle")
+    # Master King Bed full-width draped cashmere runner overhanging North & South edges!
+    make_draped_blanket("Throw_MasterBed_Runner", 3.88, 4.56, 1.41, 3.55, 0.634, drop_axis="y", drop_len=0.29, both_sides=True, mat_key="cashmere_throw")
+    # Master Window Daybed cozy throw + open book + pillows
+    make_draped_blanket("Throw_Master_Daybed", 3.24, 3.88, 0.31, 0.79, 0.465, drop_axis="x-", drop_len=0.23, mat_key="cashmere_throw")
+    make_tufted_camaleonda_cushion("Master_DaybedPillow1", 4.58, 4.92, 0.36, 0.72, 0.45, 0.64, nx_tufts=1, ny_tufts=1, mat_key="cognac_leather")
+    build_open_book("Master_Daybed_OpenBook", 4.18, 0.55, 0.464, rot_deg=-18.0)
+    # Bedroom A & Bedroom B draped bed runners
+    make_draped_blanket("Throw_BedA_Runner", 7.54, 8.18, 1.15, 2.95, 0.595, drop_axis="y", drop_len=0.26, both_sides=True, mat_key="cashmere_throw")
+    make_draped_blanket("Throw_BedB_Runner", 9.14, 9.74, 11.72, 13.48, 0.595, drop_axis="y", drop_len=0.26, both_sides=True, mat_key="taupe_cashmere")
+    # Esports Bouclé Reading Chair draped throw
+    make_draped_blanket("Throw_Esports_ReadChair", 5.15, 5.62, 11.67, 12.18, 0.436, drop_axis="x-", drop_len=0.22, mat_key="cashmere_throw")
+
+    # --------------------------------------------------------------------------
+    # 3) 推门回家的玄关细节 & 走廊端景画廊 ("沉浸式回家的第一眼温度")
+    # --------------------------------------------------------------------------
+    # Woven sisal welcome mat + 2 pairs of home slippers waiting for Lucien & 拯!
+    make_box("Foyer_WelcomeMat", 3.36, 4.06, 9.28, 10.02, 0.0025, 0.012, "wool_rug", "05_Furniture_Soft_Decor", uv_scale=0.5, bevel=0.004)
+    for pi, (sx, sy, sang, smat) in enumerate([
+        (3.82, 9.48, 12.0, "cognac_leather"),
+        (3.84, 9.60, 8.0, "cognac_leather"),
+        (3.92, 9.80, -10.0, "cream_boucle"),
+        (3.90, 9.91, -14.0, "cream_boucle"),
+    ]):
+        rad = math.radians(sang)
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.scale(bm, vec=(0.25, 0.095, 0.032), verts=bm.verts)
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.014, segments=2, affect='EDGES')
+        smesh = bpy.data.meshes.new(f"Foyer_Slipper_{pi}")
+        bm.to_mesh(smesh)
+        bm.free()
+        sobj = bpy.data.objects.new(f"Foyer_Slipper_{pi}", smesh)
+        sobj.location = (sx, sy, 0.024)
+        sobj.rotation_euler = (0, 0, rad)
+        link_obj(sobj, "05_Furniture_Soft_Decor")
+        bpy.context.view_layer.update()
+        assign_mat(sobj, smat, uv_scale=0.3)
+
+    # Foyer Travertine Niche: Reed diffuser, glowing mini Panthella lamp, stacked art books!
+    build_reed_diffuser_and_candle("Foyer_Niche", 4.18, 9.06, 0.945)
+    build_panthella_lamp("Foyer_NicheLamp", 5.02, 9.06, 0.945, scale=0.68)
+    make_box("Foyer_NicheBook1", 4.72, 4.94, 8.94, 9.18, 0.945, 0.970, "ivory_linen", "05_Furniture_Soft_Decor", bevel=0.004)
+    # North Foyer Wall: Walnut Coat Hooks + Draped Camel Trench Coat & Cognac Tote Bag + Bench Cushion
+    for hx in (5.26, 5.42, 5.58):
+        make_cylinder(f"Foyer_CoatPeg_{hx:.2f}", (hx, 10.43, 1.66), 0.016, 0.07, "black_walnut", "04_Millwork_Walnut_Stone", segments=12, rot_euler=(math.pi * 0.5, 0, 0))
+    make_draped_blanket("Foyer_HangingCamelCoat", 5.20, 5.34, 10.33, 10.42, 1.65, drop_axis="y-", drop_len=0.78, mat_key="cashmere_throw")
+    make_box("Foyer_ToteBag", 5.38, 5.54, 10.32, 10.41, 1.12, 1.42, "cognac_leather", "05_Furniture_Soft_Decor", bevel=0.02)
+    make_tufted_camaleonda_cushion("Foyer_BenchPillow", 3.92, 4.26, 10.14, 10.38, 0.44, 0.62, nx_tufts=1, ny_tufts=1, mat_key="cognac_leather")
+
+    # South Corridor End Focal Art Gallery (x = 7.10, y = 4.54 — greets you looking South from Crossroads!)
+    make_framed_artwork("Art_Corridor_SouthFocal", (7.52, 4.53), 90.0, 0.62, 0.88, 1.62)
+    build_picture_light("PicLight_Corridor_South", 7.52, 4.53, 2.14, 90.0, width=0.42)
+    make_box("Corridor_FocalConsole", 7.22, 7.86, 4.53, 4.76, 0.78, 0.83, "black_walnut", "04_Millwork_Walnut_Stone", bevel=0.008)
+    make_cylinder("Corridor_FocalVase", (7.48, 4.65, 0.94), 0.055, 0.22, "travertine", "05_Furniture_Soft_Decor", segments=20, r2=0.032)
+
+    # --------------------------------------------------------------------------
+    # 4) 客厅设计师灯具、茶歇托盘、落地雕塑花器与自带空气净化器
+    # --------------------------------------------------------------------------
+    # Iconic Noguchi Akari Washi-Paper Floor Sculpture Lantern between Living & Dining!
+    build_akari_floor_lantern("Living_AkariLantern", 15.12, 6.12)
+    # Portable Panthella Mini Lamp on SE Nero Marquina Drink Table
+    build_panthella_lamp("Living_SE_MiniLamp", 14.92, 0.72, 0.464, scale=0.62)
+
+    # Low Movable Roman Travertine & Walnut Cocktail Tray Pouf beside Sofa/Ottoman (NOT a big center coffee table!)
+    tc_x, tc_y = 13.76, 3.85
+    make_contact_ao("Living_TeaTray", tc_x - 0.30, tc_x + 0.30, tc_y - 0.30, tc_y + 0.30, pad=0.10, z=0.019)
+    make_cylinder("Living_TeaPouf_Base", (tc_x, tc_y, 0.13), 0.29, 0.22, "black_walnut", "05_Furniture_Soft_Decor", segments=36, bevel=0.015)
+    make_cylinder("Living_TeaPouf_TravTop", (tc_x, tc_y, 0.255), 0.31, 0.032, "travertine", "04_Millwork_Walnut_Stone", segments=36, bevel=0.008)
+    # Pour-over ceramic coffee carafe + 2 stoneware mugs + open architecture book + scented candle!
+    make_cylinder("Living_CoffeeCarafe", (tc_x - 0.08, tc_y + 0.08, 0.34), 0.048, 0.14, "matte_ceramic", "05_Furniture_Soft_Decor", segments=22, r2=0.026)
+    make_cylinder("Living_Mug1", (tc_x + 0.06, tc_y + 0.11, 0.305), 0.032, 0.068, "matte_ceramic", "05_Furniture_Soft_Decor", segments=18)
+    make_cylinder("Living_Mug2", (tc_x + 0.12, tc_y + 0.01, 0.305), 0.032, 0.068, "travertine", "05_Furniture_Soft_Decor", segments=18)
+    build_open_book("Living_Tray_OpenBook", tc_x - 0.04, tc_y - 0.11, 0.272, rot_deg=24.0)
+    build_reed_diffuser_and_candle("Living_Tray", tc_x + 0.05, tc_y - 0.02, 0.272)
+
+    # Tall Sculptural Travertine Floor Amphora Vase + Dried Arching Stems at SW Living Corner
+    vx, vy = 10.28, 0.62
+    make_contact_ao("Living_Amphora", vx - 0.18, vx + 0.18, vy - 0.18, vy + 0.18, pad=0.09)
+    make_cylinder("Living_AmphoraBody", (vx, vy, 0.34), 0.17, 0.68, "travertine", "05_Furniture_Soft_Decor", segments=28, r2=0.075, bevel=0.02)
+    for si in range(6):
+        sa = si * (math.pi / 3.0) + 0.2
+        make_curved_tube(
+            f"Living_DryStem_{si}",
+            [(vx, vy, 0.66, 0.005), (vx + math.cos(sa) * 0.10, vy + math.sin(sa) * 0.10, 1.15, 0.004), (vx + math.cos(sa) * 0.24, vy + math.sin(sa) * 0.24, 1.48, 0.002)],
+            "cashmere_throw",
+            "06_Greenery_Plants",
+            radial_segs=5,
+        )
+
+    # 自带设备：极简圆柱形白色空气净化器 (Bring-Over Minimalist Air Purifier!)
+    apx, apy = 10.26, 6.72
+    make_contact_ao("BringOver_AirPurifier", apx - 0.16, apx + 0.16, apy - 0.16, apy + 0.16, pad=0.08)
+    make_cylinder("BringOver_AirPurifier_Body", (apx, apy, 0.32), 0.145, 0.64, "matte_ceramic", "05_Furniture_Soft_Decor", segments=32, bevel=0.018)
+    make_cylinder("BringOver_AirPurifier_Grille", (apx, apy, 0.635), 0.125, 0.018, "dark_bronze_frame", "05_Furniture_Soft_Decor", segments=28)
+
+    # --------------------------------------------------------------------------
+    # 5) 餐厅烛光餐桌布置、餐边柜灯具 & 西厨意式咖啡角
+    # --------------------------------------------------------------------------
+    tx, ty = 13.15, 8.55
+    for ci in range(6):
+        cang = ci * (math.pi / 3.0) + math.pi / 6.0
+        px, py = tx + math.cos(cang) * 0.68, ty + math.sin(cang) * 0.68
+        make_cylinder(f"Dining_Placemat_{ci}", (px, py, 0.768), 0.175, 0.004, "taupe_cashmere", "05_Furniture_Soft_Decor", segments=28, bevel=0.0)
+        make_cylinder(f"Dining_SoupBowl_{ci}", (px, py, 0.788), 0.075, 0.032, "matte_ceramic", "05_Furniture_Soft_Decor", segments=22, r2=0.05)
+    # 2 Slender Tapered Brass Candlesticks with Glowing 2200K Candle Flames + Crystal Wine Decanter!
+    for side, dy_c in [("L", -0.24), ("R", 0.24)]:
+        make_cylinder(f"Dining_Candlestick_{side}", (tx + 0.14, ty + dy_c, 0.87), 0.032, 0.16, "antique_bronze", "05_Furniture_Soft_Decor", segments=18, r2=0.010)
+        make_cylinder(f"Dining_TaperCandle_{side}", (tx + 0.14, ty + dy_c, 1.01), 0.008, 0.14, "ivory_linen", "05_Furniture_Soft_Decor", segments=12, bevel=0.0)
+        make_cylinder(f"Dining_CandleFlame_{side}", (tx + 0.14, ty + dy_c, 1.095), 0.006, 0.024, "warm_candle", "05_Furniture_Soft_Decor", segments=10, r2=0.001, bevel=0.0)
+    make_cylinder("Dining_WineDecanter", (tx - 0.22, ty + 0.10, 0.86), 0.075, 0.15, "amber_glass", "03_Windows_Doors_Glass", segments=22, r2=0.022)
+
+    # West Dining Sideboard: Panthella Brass Dome Lamp + Picture Light + Travertine Sculpture
+    build_panthella_lamp("Dining_Sideboard_Lamp", 10.18, 7.22, 0.87, scale=0.88)
+    build_picture_light("PicLight_Dining_West", 9.96, 7.92, 2.34, 0.0, width=0.56)
+    make_ring_annulus("Dining_Sideboard_Sculpture", 10.18, 8.42, 0.87, 1.05, 0.10, 0.055, "travertine", "05_Furniture_Soft_Decor", segments=24)
+
+    # Open Kitchen Italian Espresso Barista Station + Walnut Cutting Board + Cruets
+    make_box("Kitchen_EspressoMachine", 11.48, 11.86, 13.02, 13.38, 0.90, 1.22, "dark_bronze_frame", "05_Furniture_Soft_Decor", bevel=0.015)
+    make_box("Kitchen_EspressoCupTray", 11.80, 11.94, 13.06, 13.34, 0.90, 0.92, "antique_bronze", "05_Furniture_Soft_Decor")
+    make_cylinder("Kitchen_CoffeeGrinder", (11.66, 13.54, 1.06), 0.065, 0.32, "dark_bronze_frame", "05_Furniture_Soft_Decor", segments=20, r2=0.08)
+    make_box("Kitchen_WalnutBoard", 13.15, 13.68, 11.72, 12.14, 0.92, 0.942, "black_walnut", "05_Furniture_Soft_Decor", bevel=0.006)
+    make_cylinder("Kitchen_OliveOilBottle", (11.58, 11.45, 1.01), 0.032, 0.22, "amber_glass", "03_Windows_Doors_Glass", segments=16, r2=0.012)
+
+    # --------------------------------------------------------------------------
+    # 6) 电竞书房屏幕挂灯、竖屏副屏、耳机架与阅读落地灯
+    # --------------------------------------------------------------------------
+    # 2700K Asymmetric Monitor Lightbar atop 49" Curved OLED
+    make_curved_tube("Esports_MonitorLightbar", [(3.56, 12.48, 1.33, 0.011), (3.56, 13.16, 1.33, 0.011)], "dark_bronze_frame", "05_Furniture_Soft_Decor", radial_segs=10)
+    make_curved_tube("Esports_MonitorLightGlow", [(3.575, 12.50, 1.318, 0.006), (3.575, 13.14, 1.318, 0.006)], "led_2700k", "05_Furniture_Soft_Decor", radial_segs=8)
+    # Secondary Vertical Coding/Chat Display on Left
+    make_box("Esports_VertMonitor_Bezel", 3.60, 3.63, 11.54, 11.88, 0.84, 1.36, "dark_bronze_frame", "05_Furniture_Soft_Decor", bevel=0.005)
+    make_fitted_vertical_panel("Esports_VertMonitor_Screen", (3.634, 11.56), (3.634, 11.86), 0.86, 1.34, "monitor_screen", "05_Furniture_Soft_Decor")
+    # Walnut & Brass Headphone Stand + Headphones + Coffee Mug
+    make_cylinder("Esports_HPStand_Base", (3.72, 13.76, 0.78), 0.055, 0.015, "black_walnut", "05_Furniture_Soft_Decor", segments=20)
+    make_cylinder("Esports_HPStand_Rod", (3.72, 13.76, 0.90), 0.008, 0.24, "antique_bronze", "05_Furniture_Soft_Decor", segments=12)
+    make_ring_annulus("Esports_Headphones", 3.72, 13.76, 0.94, 1.04, 0.085, 0.065, "cognac_leather", "05_Furniture_Soft_Decor", segments=20)
+    make_cylinder("Esports_CoffeeMug", (3.88, 12.36, 0.81), 0.034, 0.072, "matte_ceramic", "05_Furniture_Soft_Decor", segments=18)
+    # Slender Brass Reading Floor Lamp beside Reading Chair
+    make_cylinder("Esports_FloorLamp_Foot", (5.68, 11.36, 0.015), 0.13, 0.025, "antique_bronze", "05_Furniture_Soft_Decor", segments=24)
+    make_curved_tube("Esports_FloorLamp_Pole", [(5.68, 11.36, 0.025, 0.011), (5.68, 11.36, 1.48, 0.009), (5.48, 11.66, 1.56, 0.008)], "antique_bronze", "05_Furniture_Soft_Decor", radial_segs=8)
+    make_cylinder("Esports_FloorLamp_Cone", (5.48, 11.66, 1.51), 0.09, 0.09, "alabaster_glow", "05_Furniture_Soft_Decor", segments=22, r2=0.03)
+
+    # --------------------------------------------------------------------------
+    # 7) 主卧全身穿衣镜、挂画灯、衣帽间包包鞋履 & 主卫浴缸红酒香薰毛巾架
+    # --------------------------------------------------------------------------
+    # Leaning Full-Length Black Walnut & Brass Floor Mirror in Master Suite
+    make_box("Master_FloorMirror_Frame", 2.12, 2.20, 4.10, 4.82, 0.02, 2.08, "black_walnut", "04_Millwork_Walnut_Stone", bevel=0.01)
+    make_box("Master_FloorMirror_Glass", 2.20, 2.215, 4.14, 4.78, 0.06, 2.04, "mirror", "04_Millwork_Walnut_Stone")
+    # West Master Wall Horizontal Gallery Art + Picture Light
+    make_framed_artwork("Art_Master_West", (2.08, 2.48), 0.0, 1.26, 0.84, 1.58)
+    build_picture_light("PicLight_Master_West", 2.08, 2.48, 2.08, 0.0, width=0.68)
+    # Bedside Water Carafe & Candle
+    build_reed_diffuser_and_candle("Master_Bedside", 5.72, 1.02, 0.472)
+
+    # Open Walk-in Closet: Structured Leather Handbags & Paired Shoes & Perfume Tray!
+    for wi in range(5):
+        wx_mid = 0.56 + wi * 0.87
+        make_box(f"Closet_Handbag_{wi}", wx_mid - 0.13, wx_mid + 0.13, 6.42, 6.62, 0.99, 1.19, "cognac_leather" if wi % 2 == 0 else "cream_boucle", "05_Furniture_Soft_Decor", bevel=0.025)
+        make_box(f"Closet_ShoeL_{wi}", wx_mid - 0.14, wx_mid - 0.04, 6.38, 6.62, 0.49, 0.57, "dark_bronze_frame" if wi % 2 == 0 else "cognac_leather", "05_Furniture_Soft_Decor", bevel=0.015)
+        make_box(f"Closet_ShoeR_{wi}", wx_mid + 0.02, wx_mid + 0.12, 6.38, 6.62, 0.49, 0.57, "dark_bronze_frame" if wi % 2 == 0 else "cognac_leather", "05_Furniture_Soft_Decor", bevel=0.015)
+    build_reed_diffuser_and_candle("Closet_Vanity", 0.34, 5.26, 0.782)
+
+    # 8.5㎡ Master Bath Spa Details: Rolled Spa Towel, Wine Glass & Glowing Candle on Bathtub Caddy + Walnut Bath Stool + Heated Bronze Towel Rail!
+    make_cylinder("MasterBath_CaddyTowel", (1.02, 0.62, 0.635), 0.038, 0.22, "ivory_linen", "05_Furniture_Soft_Decor", segments=18, rot_euler=(0, math.pi * 0.5, 0))
+    make_cylinder("MasterBath_CaddyCandle", (1.02, 1.02, 0.632), 0.026, 0.06, "warm_candle", "05_Furniture_Soft_Decor", segments=16)
+    make_cylinder("MasterBath_CaddyWine", (1.02, 0.88, 0.65), 0.028, 0.09, "smoked_glass", "03_Windows_Doors_Glass", segments=16, r2=0.034)
+    make_cylinder("MasterBath_WalnutStool", (0.34, 1.12, 0.23), 0.16, 0.46, "black_walnut", "05_Furniture_Soft_Decor", segments=24, r2=0.13, bevel=0.015)
+    # Wall-mounted Brushed-Bronze Heated Towel Rail + Draped Waffle Bath Towel on East Wall
+    for tz in (1.10, 1.35, 1.60):
+        make_curved_tube(f"MasterBath_TowelBar_{tz:.2f}", [(1.92, 1.10, tz, 0.010), (1.84, 1.10, tz, 0.010), (1.84, 1.56, tz, 0.010), (1.92, 1.56, tz, 0.010)], "antique_bronze", "04_Millwork_Walnut_Stone", radial_segs=8)
+    make_draped_blanket("MasterBath_HangingTowel", 1.83, 1.88, 1.16, 1.50, 1.36, drop_axis="x-", drop_len=0.52, mat_key="ivory_linen")
+    build_reed_diffuser_and_candle("MasterBath_Vanity", 0.36, 2.70, 0.852)
+
+
+# ==============================================================================
 # 11. HIGH-CONTRAST ARCHITECTURAL LIGHTING & CAMERAS FOR CYCLES RENDERS
 # ==============================================================================
 def setup_lights_and_cameras():
@@ -2173,6 +2674,7 @@ build_foyer_and_storage_rooms()
 build_esports_study_room()
 build_master_suite_and_bedrooms()
 build_ceilings_and_av()
+build_immersive_home_soul_and_lamps()
 CAMS = setup_lights_and_cameras()
 
 mesh_objs = [o for o in bpy.data.objects if o.type == 'MESH']
